@@ -122,8 +122,8 @@ tr.self td{background:#fff6e0}
 .steps .muted{flex:1;margin-bottom:12px}
 
 /* danh sách bài */
-.lessons{display:flex;flex-direction:column;gap:16px;margin-top:16px}
-.lesson{display:grid;grid-template-columns:290px 1fr auto;gap:22px;align-items:center;background:#fff;border:1px solid var(--line);border-left:7px solid var(--red);border-radius:14px;padding:18px 22px;box-shadow:0 6px 22px rgba(15,42,85,.07)}
+.lessons{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.lesson{display:grid;grid-template-columns:230px 1fr auto;gap:22px;align-items:center;background:#fff;border:1px solid var(--line);border-left:7px solid var(--red);border-radius:14px;padding:12px 20px;box-shadow:0 6px 22px rgba(15,42,85,.07)}
 .lesson.soon{border-left-color:#a9b8cd}
 .lesson .art-l{display:flex;justify-content:center;gap:8px;background:var(--sky);border-radius:12px;padding:8px}
 .lesson .no{font-weight:800;color:var(--red);margin-right:10px}
@@ -276,7 +276,7 @@ a.video:hover{filter:brightness(1.08)}
     <div class="left">
       <img class="banner" data-banner alt="Trường Trung cấp Âu Việt, Au Viet College">
       <h1>Giáo trình điện tử</h1>
-      <p>Khoa Kỹ thuật - Công nghệ<br>Giáo viên: thầy Lê Phát Hiện</p>
+      <p>Khoa Kỹ thuật - Công nghệ<br>Giảng viên: thầy Lê Phát Hiện</p>
       <div class="study"><img data-study alt="Chồng sách, mũ tốt nghiệp, sách mở và ống bút"></div>
     </div>
     <div class="right">
@@ -289,19 +289,19 @@ a.video:hover{filter:brightness(1.08)}
       <p class="muted" id="login-note"></p>
       <button class="ghost hidden" id="btn-reload">Tải lại danh sách</button>
       <button id="btn-login">Vào học</button>
-      <button class="ghost" data-go="teacher">Dành cho giáo viên</button>
+      <button class="ghost" data-go="teacher">Dành cho giảng viên</button>
     </div>
   </div>
 </section>
 
 <section id="v-list" class="hidden">
-  <h1>Danh sách bài học</h1>
+  <h1>Danh sách buổi học</h1>
   <p class="muted" id="list-hello"></p>
   <div class="lessons" id="lessons"></div>
 </section>
 
 <section id="v-home" class="hidden">
-  <div class="bar"><button class="ghost" data-go="list">Về danh sách bài</button></div>
+  <div class="bar"><button class="ghost" data-go="list">Về danh sách buổi</button></div>
   <div class="hero">
     <div>
       <h1>Bài 1: Mô hình mạng và thiết bị mạng cơ bản</h1>
@@ -334,8 +334,6 @@ a.video:hover{filter:brightness(1.08)}
   <div class="panel" style="max-width:640px;margin:0 auto">
     <h1>Trước khi làm bài trắc nghiệm</h1>
     <ul id="rules"></ul>
-    <p><label>Mã mở đề (giáo viên đọc trên lớp)<br><input id="in-code" autocomplete="off"></label></p>
-    <p class="err" id="code-err"></p>
     <button id="btn-start">Bắt đầu làm bài</button>
     <button class="ghost" data-go="home">Quay lại</button>
   </div>
@@ -380,7 +378,7 @@ a.video:hover{filter:brightness(1.08)}
 
 <section id="v-teacher" class="hidden">
   <div class="panel">
-    <h1>Dành cho giáo viên</h1>
+    <h1>Dành cho giảng viên</h1>
     <div id="t-area">
       <p><button id="t-quantri">Quản lý lớp và điểm</button> <button class="ghost" data-go="slides">Trình chiếu slide</button></p>
       <h2>Bảng điểm của lớp</h2>
@@ -403,13 +401,13 @@ a.video:hover{filter:brightness(1.08)}
         <tr><td>30 phút</td><td>Xem cáp, thiết bị thật; chữa bài</td></tr>
       </table>
     </div>
-    <p style="margin-top:16px"><button class="ghost" id="t-thoat">Thoát khu giáo viên</button></p>
+    <p style="margin-top:16px"><button class="ghost" id="t-thoat">Thoát khu giảng viên</button></p>
   </div>
 </section>
 </main>
 <footer><b>Trường Trung cấp Âu Việt</b>, 15 Lương Minh Nguyệt, phường Phú Thạnh, TP.HCM<br>
 auviet.edu.vn, tuyensinh@auviet.edu.vn, (028) 6658.3335 - (028) 3961.8508<br>
-<b>GV biên soạn: Lê Phát Hiện</b></footer>
+<b>Bản quyền thuộc về GV Lê Phát Hiện</b></footer>
 
 <div class="overlay hidden" id="warn">
   <div class="panel"><h2 style="color:var(--red)">Em đã rời màn hình làm bài</h2><p id="warn-text"></p><button id="warn-ok">Quay lại làm bài</button></div>
@@ -424,7 +422,6 @@ auviet.edu.vn, tuyensinh@auviet.edu.vn, (028) 6658.3335 - (028) 3961.8508<br>
 /* ====== THẦY CHỈNH Ở ĐÂY ====== */
 const CONFIG = {
   mon: "Mạng và Quản trị mạng máy tính cơ bản",   // trùng tên môn trong trang quản trị
-  quizCode: "BAI1",        // mã mở đề, đọc cho lớp khi bắt đầu kiểm tra
   supabaseUrl: "https://mvpesfekskwazrdgefck.supabase.co",   // địa chỉ dự án Supabase (Project URL)
   supabaseKey: "sb_publishable_RXYBy_Mk343ULVsILwHUTg_8Ti3NA5p",   // khóa công khai (publishable). KHÔNG dán khóa secret vào đây
   buoiCuaBai: {1: 1, 2: 3, 3: 5},   // bài học nào ghi điểm vào buổi nào của bảng điểm
@@ -527,7 +524,7 @@ $$("[data-ic]").forEach(a => a.innerHTML = ic(a.dataset.ic));
 function show(v){
   if(me && me.quiz && me.quiz.status==="doing" && v!=="quiz") return;
   view = v;
-  if(v==="login") dongQuanTri();   // về màn đăng nhập của học viên là khóa khu giáo viên
+  if(v==="login") dongQuanTri();   // về màn đăng nhập của học viên là khóa khu giảng viên
   document.body.classList.toggle("at-login", v==="login");
   document.body.classList.toggle("at-quiz", v==="quiz");
   $$("main>section").forEach(s => s.classList.toggle("hidden", s.id !== "v-"+v));
@@ -554,7 +551,7 @@ document.addEventListener("click", e => {
   show(v);
 });
 
-/* ---------- khu giáo viên: trang quản trị nằm trong khung riêng, đăng nhập bằng mật khẩu quản trị ---------- */
+/* ---------- khu giảng viên: trang quản trị nằm trong khung riêng, đăng nhập bằng mật khẩu quản trị ---------- */
 let qt = null, slidesTuQuanTri = false;
 function moQuanTri(){
   if(!qt){
@@ -580,7 +577,7 @@ function login(cls, name, id){
   save();
   if(me.quiz && me.quiz.status==="doing") resumeQuiz(); else show("list");
 }
-/* chọn môn -> lớp -> tên. Lớp phải được giáo viên thêm môn đó thì mới vào được */
+/* chọn môn -> lớp -> tên. Lớp phải được giảng viên thêm môn đó thì mới vào được */
 const chuanTen = s => String(s).normalize("NFC").replace(/\s+/g," ").trim().toUpperCase();
 const coBai = mon => chuanTen(mon) === chuanTen(CONFIG.mon);   // web mới có bài của môn này
 // lý do chưa cho vào học; rỗng là chưa vướng gì
@@ -646,22 +643,29 @@ $("#btn-login").onclick = () => {
 };
 
 /* ---------- trang chủ ---------- */
-const LESSONS = [
-  {no:1, ready:true, icons:["router","switch"], title:"Mô hình mạng và thiết bị mạng cơ bản",
-   about:"Mạng máy tính, phân loại, cấu trúc mạng, thiết bị, cáp mạng, mô hình OSI và TCP/IP."},
-  {no:2, ready:false, icons:["pc","switch"], title:"Thiết lập và cấu hình mạng LAN",
-   about:"Dựng mạng LAN, đặt địa chỉ IP, chia sẻ thư mục và phân quyền."},
-  {no:3, ready:false, icons:["laptop","crimp"], title:"Xử lý sự cố mạng thông dụng",
-   about:"Dùng các lệnh kiểm tra mạng để tìm và xử lý lỗi thường gặp."}
+// 10 buổi lên lớp theo lịch mời giảng; muốn mở buổi nào thì đặt ready:true khi buổi đó đã có bài
+const BAI1 = "Mô hình mạng và thiết bị mạng cơ bản", BAI2 = "Thiết lập và cấu hình mạng LAN", BAI3 = "Xử lý sự cố mạng thông dụng";
+const TIEP = n => `Bài ${n}, phần tiếp theo.`;
+const SESSIONS = [
+  {no:1, ready:true, icons:["router","switch"], title:BAI1, about:"Bài 1. Mạng máy tính, phân loại, cấu trúc mạng, thiết bị, cáp mạng, mô hình OSI và TCP/IP."},
+  {no:2, icons:["rj45","crimp"], title:BAI1+" (tiếp theo)", about:TIEP(1)},
+  {no:3, icons:["pc","switch"], title:BAI2, about:"Bài 2. Dựng mạng LAN, đặt địa chỉ IP, chia sẻ thư mục và phân quyền."},
+  {no:4, icons:["server","pc"], title:BAI2+" (tiếp theo)", about:TIEP(2)},
+  {no:5, icons:["laptop","nic"], title:"Kiểm tra lần 1. "+BAI3, about:"Bài 3. Dùng các lệnh kiểm tra mạng để tìm và xử lý lỗi thường gặp."},
+  {no:6, icons:["ap","laptop"], title:BAI3+" (tiếp theo)", about:TIEP(3)},
+  {no:7, icons:["modem","router"], title:BAI3+" (tiếp theo)", about:TIEP(3)},
+  {no:8, icons:["printer","pc"], title:BAI3+" (tiếp theo)", about:TIEP(3)},
+  {no:9, icons:["server","switch"], title:BAI3+" (tiếp theo). Kiểm tra lần 2", about:TIEP(3)},
+  {no:10, icons:["pc","laptop"], title:"Ôn tập và thi cuối kỳ", about:"Ôn tập cuối kỳ, thi kết thúc môn."}
 ];
 function renderLessons(){
-  $("#list-hello").textContent = `Chào ${me.name}. Chọn bài em muốn học.`;
+  $("#list-hello").textContent = `Chào ${me.name}. Chọn buổi em muốn học.`;
   const box = $("#lessons"); box.innerHTML = "";
-  LESSONS.forEach(l => {
+  SESSIONS.forEach(l => {
     const card = document.createElement("article");
     card.className = "lesson" + (l.ready ? "" : " soon");
-    card.innerHTML = `<div class="art-l">${l.icons.map(n=>ic(n,128,96)).join("")}</div>
-      <div><span class="no">Bài ${l.no}</span><span class="state">${l.ready ? "Đã mở" : "Đang soạn"}</span><h3>${l.title}</h3><p>${l.about}</p></div>
+    card.innerHTML = `<div class="art-l">${l.icons.map(n=>ic(n,96,72)).join("")}</div>
+      <div><span class="no">Buổi ${l.no}</span><span class="state">${l.ready ? "Đã mở" : "Đang đóng"}</span><h3>${l.title}</h3><p>${l.about}</p></div>
       <button class="${l.ready ? "" : "ghost"}" ${l.ready ? "" : "disabled"}>${l.ready ? "Vào học" : "Chưa mở"}</button>`;
     card.querySelector("button").onclick = () => show("home");
     box.appendChild(card);
@@ -741,7 +745,7 @@ function encapArt(){
 const plugCol = (name, order) => `<div style="text-align:center"><b>${name}</b><br>${plugSVG(order,null,232).replace(/<rect class="pinhit"[^>]*\/>/g,"")}</div>`;
 
 const SLIDES = [
- {m:1, c:"cover", t:"Bài 1: Mô hình mạng<br>và thiết bị mạng cơ bản", h:`<p style="font-size:30px">Môn Mạng và Quản trị mạng máy tính cơ bản</p><p style="margin-top:50px;color:#c9d6ec">Giáo viên: thầy Lê Phát Hiện<br>Khoa Kỹ thuật - Công nghệ</p>`},
+ {m:1, c:"cover", t:"Bài 1: Mô hình mạng<br>và thiết bị mạng cơ bản", h:`<p style="font-size:30px">Môn Mạng và Quản trị mạng máy tính cơ bản</p><p style="margin-top:50px;color:#c9d6ec">Giảng viên: thầy Lê Phát Hiện<br>Khoa Kỹ thuật - Công nghệ</p>`},
  {m:2, t:"Học xong bài này, em làm được gì?",
   text: ul(["Nói được mạng máy tính là gì, dùng để làm gì","Phân biệt LAN, MAN, WAN; ngang hàng và Client - Server","Nhận ra 4 kiểu cấu trúc mạng","Gọi đúng tên và công dụng các thiết bị mạng","Chọn đúng loại cáp, nhớ màu T568B","Kể được 7 tầng OSI và 4 tầng TCP/IP"]),
   art: `<div class="tiles">` + [["pc","Máy tính"],["switch","Switch"],["router","Router"],["modem","Modem"],["ap","Access Point"],["server","Máy chủ"]].map(([n,t])=>`<div>${ic(n,226,150)}<b>${t}</b></div>`).join("") + `</div>`},
@@ -829,13 +833,11 @@ function renderRules(){
     `Được làm lại để tăng điểm. Mỗi lượt đề được xáo mới, điểm ghi vào sổ là lượt cao nhất.`,
     `Tắt thông báo Zalo và phần mềm khác trước khi bắt đầu.`
   ].map(x=>`<li>${x}</li>`).join("");
-  $("#in-code").value = ""; $("#code-err").textContent = "";
 }
 let qi = 0, tick = null, away = true, wasFull = false, pointer = null, lines = [], lensH = 300;
 function goFull(){ const d = document.documentElement; if(d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen().then(()=>{wasFull=true}).catch(()=>{}); }
 function arm(){ setTimeout(() => { away = false; wasFull = !!document.fullscreenElement; }, 1200); }
 $("#btn-start").onclick = () => {
-  if($("#in-code").value.trim().toUpperCase() !== CONFIG.quizCode.toUpperCase()){ $("#code-err").textContent = "Mã mở đề chưa đúng. Hỏi lại giáo viên."; return; }
   if(me.quiz && me.quiz.status==="doing") return;
   if(me.quiz && !me.best) me.best = me.quiz;   // giữ lượt đã nộp trước khi mở lượt mới
   let items = [];
@@ -1420,7 +1422,7 @@ function renderResult(){
   if(q && q.vio.length) rows.push(["Các lần vi phạm", q.vio.map(v=>v.t+": "+v.why).join("; ")]);
   t.innerHTML = "";
   rows.forEach(r => { const tr = t.insertRow(); tr.appendChild(el("th",{textContent:r[0]})); tr.insertCell().textContent = r[1]; });
-  $("#r-note").textContent = CONFIG.supabaseUrl ? "Điểm được tự lưu vào bảng điểm. Phiếu kết quả là bản dự phòng." : "Làm xong cả hai phần thì tải phiếu và nộp file cho giáo viên.";
+  $("#r-note").textContent = CONFIG.supabaseUrl ? "Điểm được tự lưu vào bảng điểm. Phiếu kết quả là bản dự phòng." : "Làm xong cả hai phần thì tải phiếu và nộp file cho giảng viên.";
   paintSheet();
 }
 const csvLine = r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",");
@@ -1509,7 +1511,7 @@ $("#t-sheet").onclick = async () => {
   }catch(e){ out.textContent = "Chưa nối được: " + e.message; }
 };
 
-/* ---------- giáo viên ---------- */
+/* ---------- giảng viên ---------- */
 $("#t-quantri").onclick = moQuanTri;
 $("#t-thoat").onclick = () => {
   if(qt) qt.contentWindow.postMessage({av:"thoat"}, "*");   // trang quản trị tự đăng xuất rồi báo đóng
