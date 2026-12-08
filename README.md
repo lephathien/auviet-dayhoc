@@ -1,2 +1,2 @@
 # auviet-dayhoc
-Web dạy học - Trường Trung cấp Âu Việt - GV biên soạn: Lê Phát Hiện
+Web dạy học - Trường Trung cấp Âu Việt - Bản quyền thuộc về GV Lê Phát Hiện
