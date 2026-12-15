@@ -355,6 +355,7 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
 .g2q{min-height:200px}
 .g2end{text-align:center;padding:24px 0}
 @media (max-width:760px){.g2hat{grid-template-columns:1fr}}
+#p-body.cover .card.open .opts button{color:inherit!important;text-shadow:none!important}
 
 </style>
 </head>
@@ -1172,11 +1173,8 @@ const SL2 = [
  {m:4, t:"Ví dụ có lời giải",
   text: `<p>Cho <b>192.168.100.5</b> mask <b>255.255.255.0</b>:</p>`+ul(["Giữ 3 nhóm đầu: mạng là <b>192.168.100</b>","Địa chỉ mạng: đổi nhóm cuối thành 0: <b>192.168.100.0</b>","Địa chỉ quảng bá: đổi nhóm cuối thành 255: <b>192.168.100.255</b>","Số máy tối đa: <b>254</b>"]),
   art: exampleArt(), q:"Em tự làm: IP 192.168.10.37, mask 255.255.255.0. Địa chỉ mạng và địa chỉ quảng bá là gì?", a:"Địa chỉ mạng 192.168.10.0, địa chỉ quảng bá 192.168.10.255."},
- {m:4, t:"Lớp địa chỉ: chỉ cần biết lớp C",
-  text: ul(["Nhìn <b>số đầu tiên</b> là biết lớp","Lớp C: số đầu từ <b>192 đến 223</b>, mask 255.255.255.0, dùng cho phòng máy, văn phòng","Lớp B: 128 đến 191, mạng vừa. Lớp A: 1 đến 126, mạng rất lớn","Ở lớp học, em làm việc chủ yếu với <b>lớp C</b>"]) + tip("Đủ nhớ: 192.168.x.x là lớp C."),
-  art: classArt(), q:"192.168.1.20 thuộc lớp nào?", a:"Lớp C, vì số đầu là 192."},
- {m:5, t:"Địa chỉ riêng và địa chỉ công cộng",
-  text: ul(["<b>Địa chỉ riêng:</b> dùng trong LAN (nhà, trường, công ty), nhiều nơi dùng trùng nhau cũng được","<b>Địa chỉ công cộng:</b> do nhà mạng cấp, mỗi địa chỉ chỉ một chủ trên Internet","Dải riêng em hay gặp nhất: <b>192.168.x.x</b>","Hai dải riêng khác: 10.x.x.x và 172.16 đến 172.31","Router đổi IP riêng thành IP công cộng để ra Internet"]) + tip("Địa chỉ lạ 169.254.x.x nghĩa là máy chưa xin được IP."),
+ {m:4, t:"Địa chỉ riêng và địa chỉ công cộng",
+  text: ul(["<b>Địa chỉ riêng:</b> dùng trong mạng LAN (nhà, trường, công ty)","Địa chỉ riêng em gặp nhiều nhất: <b>192.168.x.x</b>","<b>Địa chỉ công cộng:</b> dùng ngoài Internet, ví dụ 8.8.8.8 của Google","Router đổi địa chỉ riêng thành địa chỉ công cộng để các máy ra Internet"]) + tip("Địa chỉ 169.254.x.x nghĩa là máy chưa xin được IP."),
   art: privArt(), q:"192.168.5.9 là địa chỉ riêng hay công cộng?", a:"Riêng, vì thuộc dải 192.168.x.x."},
  {m:4, t:"Gateway và DNS",
   text: ul(["<b>Default Gateway (cổng ra):</b> địa chỉ router, là <b>cửa ra</b> khỏi mạng. Thiếu cửa ra thì chỉ nói chuyện trong mạng mình","<b>DNS:</b> như <b>danh bạ</b>, đổi tên (google.com) thành số IP. Thiếu DNS thì gõ tên không vào được, nhưng gõ IP vẫn vào"]) + tip("Gateway luôn cùng mạng với máy, ví dụ máy 192.168.1.20 thì gateway 192.168.1.1."),
@@ -1214,33 +1212,34 @@ const BANK2 = [
  A_("Để dễ nhớ, người ta so sánh địa chỉ MAC với số căn cước công dân, còn địa chỉ IP với địa chỉ nhà ở. Cách so sánh này đúng ở điểm nào?",
    ["MAC gắn cố định với card mạng, còn IP có thể đổi khi máy sang mạng khác","MAC thay đổi theo từng mạng, còn IP gắn cố định với card mạng","MAC và IP đều do nhà mạng cấp lại mỗi tháng","MAC chỉ có trên máy in, còn IP chỉ có trên máy tính"]),
 
- gq("B", () => { const k = one(["A","B","C"]), a = clsIp(k), b = rint(0,255), c = rint(0,255);
-   return ["Kỹ thuật viên chụp lại kết quả lệnh ipconfig trên một máy ở phòng kế toán (xem hình). Chỉ dựa vào nhóm số đầu tiên của địa chỉ IPv4, máy này thuộc lớp địa chỉ nào?",
-     ["Lớp "+k, ...["A","B","C"].filter(x=>x!==k).map(x=>"Lớp "+x), "Lớp D"], ipcfg(dot(a,b,c,rint(2,250)), MASK[k], gwOf(k,a,b,c))]; }),
  gq("B", () => { const a = one([192,172,10]), b = rint(16,31), c = rint(1,250), h = rint(2,250), ip = dot(a,b,c,h);
    return ["Máy của một học viên có cấu hình như trong hình (subnet mask 255.255.255.0). Học viên cần ghi vào phiếu bảo trì địa chỉ mạng (Network ID) của máy này. Em chọn đáp án nào?",
      [dot(a,b,c,0), dot(a,b,c,255), dot(a,b,0,0), dot(a,b,c,1)], ipcfg(ip, MASK.C, dot(a,b,c,1))]; }),
  gq("B", () => { const a = one([192,172,10]), b = rint(16,31), c = rint(1,250), h = rint(2,250), ip = dot(a,b,c,h);
    return ["Một máy trong phòng lab có cấu hình như trong hình (subnet mask 255.255.255.0). Khi cần gửi một gói tin đến tất cả các máy trong cùng mạng, máy này dùng địa chỉ quảng bá nào?",
      [dot(a,b,c,255), dot(a,b,c,0), dot(a,255,255,255), dot(a,b,c,254)], ipcfg(ip, MASK.C, dot(a,b,c,1))]; }),
- gq("B", () => { const k = one(["A","B","C"]), n = {A:24,B:16,C:8}[k], m = Math.pow(2,n), base = [m-2, m, m-1, m-3];
-   return ["Nhà trường muốn biết một mạng LAN dùng subnet mask như trong hộp thoại cấu hình (xem hình) có thể đặt địa chỉ IP cho tối đa bao nhiêu máy tính?",
-     base.map(th3), WIN("Internet Protocol Version 4 (TCP/IPv4)", [["Subnet mask", MASK[k]],["Số bit phần máy", String(n)]])]; }),
- gq("B", () => { const a = one([192,172,10]), b = rint(16,31), c = rint(1,200), same = Math.random() < 0.5, c2 = same ? c : c + rint(1,3), h1 = rint(2,100), h2 = rint(101,250);
-   const fig = NET([{id:"a",k:"pc",x:.12,y:.5,t:"PC1",s:dot(a,b,c,h1)+"\n255.255.255.0"},{id:"s",k:"switch",x:.5,y:.5,t:"Switch"},{id:"b",k:"pc",x:.88,y:.5,t:"PC2",s:dot(a,b,c2,h2)+"\n255.255.255.0"}],[["a","s"],["s","b"]],170);
-   const q = "Hai máy PC1 và PC2 trong sơ đồ cùng nối vào một switch, cùng subnet mask 255.255.255.0 và chưa có router. Hai máy có trao đổi trực tiếp với nhau được không?";
-   return same ? [q, ["Được, vì cả hai cùng địa chỉ mạng "+dot(a,b,c,0),"Không, vì khác địa chỉ mạng","Không, vì chưa có router","Được, vì phần máy của hai địa chỉ khác nhau"], fig]
-               : [q, ["Không, vì khác địa chỉ mạng ("+dot(a,b,c,0)+" và "+dot(a,b,c2,0)+") nên cần router","Được, vì cùng nối chung một switch","Được, vì hai địa chỉ cùng lớp","Không, vì hai địa chỉ phải giống hệt nhau"], fig]; }),
- gq("B", () => { const b = rint(16,31), c = rint(0,255), d = rint(2,250);
-   return ["Máy chủ của trường có địa chỉ 172."+b+"."+c+"."+d+", subnet mask 255.255.0.0 (xem hình). Địa chỉ mạng và địa chỉ quảng bá của mạng này lần lượt là gì?",
-     ["172."+b+".0.0 và 172."+b+".255.255","172."+b+"."+c+".0 và 172."+b+"."+c+".255","172."+b+".255.255 và 172."+b+".0.0","172.0.0.0 và 172.255.255.255"], ipcfg(dot(172,b,c,d), MASK.B, dot(172,b,0,1))]; }),
- gq("B", () => { const b = rint(1,250), c = rint(1,250), d = rint(2,250);
-   return ["Một công ty dùng mạng riêng với địa chỉ 10."+b+"."+c+"."+d+" và subnet mask 255.0.0.0 (xem hình). Địa chỉ quảng bá và số máy tối đa của mạng này là bao nhiêu?",
-     ["10.255.255.255 và 16.777.214 máy","10.255.255.255 và 254 máy","10.0.0.255 và 16.777.216 máy","10."+b+".255.255 và 65.534 máy"], ipcfg(dot(10,b,c,d), MASK.A, dot(10,0,0,1))]; }),
  gq("B", () => { const n = rint(1,9), pc = rint(3,6), row = (k,v) => [k,v];
    return ["Phòng máy lập bảng quy hoạch địa chỉ như trong hình: router lấy địa chỉ đầu tiên dùng được, các PC đánh số liên tiếp bắt đầu từ .10. Máy PC"+pc+" cần được đặt địa chỉ IP nào?",
      [dot(192,168,n,9+pc), dot(192,168,n,10+pc), dot(192,168,n,pc), dot(192,168,n+1,9+pc)], WIN("Bảng quy hoạch mạng 192.168."+n+".0/24", [["Router (gateway)", dot(192,168,n,1)],["PC1", dot(192,168,n,10)],["PC2", dot(192,168,n,11)],["Subnet mask","255.255.255.0"]])]; }),
 
+ gq("B", () => { const n = rint(1,9), same = Math.random()<0.5, h1 = rint(2,100), h2 = rint(101,250), n2 = same ? n : n + rint(1,3);
+   return ["Phòng máy dùng subnet mask 255.255.255.0. Máy A có địa chỉ 192.168."+n+"."+h1+", máy B có địa chỉ 192.168."+n2+"."+h2+". Hai máy này có cùng mạng không?",
+     same ? ["Cùng mạng, vì 3 nhóm đầu giống nhau","Khác mạng, vì nhóm cuối khác nhau","Khác mạng, vì hai máy có IP khác nhau","Không biết được nếu chưa có gateway"] : ["Khác mạng, vì 3 nhóm đầu không giống nhau","Cùng mạng, vì cùng bắt đầu bằng 192.168","Cùng mạng, vì dùng chung một subnet mask","Không biết được nếu chưa có DNS"]]; }),
+ gq("B", () => { const n = rint(1,9), k = rint(2,200);
+   return ["Em cần đặt IP cho một máy trong mạng 192.168."+n+".0 (subnet mask 255.255.255.0). Địa chỉ nào dưới đây đặt được cho máy tính?",
+     [dot(192,168,n,k), dot(192,168,n,0), dot(192,168,n,255), dot(192,168,n,256)]]; }),
+ gq("B", () => { const n = rint(1,9), h = rint(2,250);
+   return ["Máy tính có địa chỉ IP 192.168."+n+"."+h+" và subnet mask 255.255.255.0. Phần mạng (3 nhóm đầu) của địa chỉ này là gì?",
+     [dot(192,168,n), String(h), dot(168,n,h), "192.168"]]; }),
+ gq("B", () => { const n = rint(1,9), h = rint(2,250);
+   return ["Máy tính có IP 192.168."+n+"."+h+", subnet mask 255.255.255.0. Router của phòng dùng địa chỉ đầu tiên dùng được trong mạng. Default Gateway của máy này là gì?",
+     [dot(192,168,n,1), dot(192,168,n+1,1), dot(192,168,n,255), dot(10,0,0,1)]]; }),
+ gq("B", () => { const n = rint(1,9), h = rint(2,250);
+   return ["Máy 192.168."+n+"."+h+" (mask 255.255.255.0) muốn gửi một tin đến tất cả các máy trong cùng mạng. Máy đó dùng địa chỉ quảng bá nào?",
+     [dot(192,168,n,255), dot(192,168,n,0), dot(192,168,n,1), "255.255.255.0"]]; }),
+ gq("B", () => { const n = rint(1,9), h = rint(2,250);
+   return ["Máy có IP 192.168."+n+"."+h+" và subnet mask 255.255.255.0. Địa chỉ mạng (tên của mạng) mà máy này thuộc về là gì?",
+     [dot(192,168,n,0), dot(192,168,n,h), dot(192,168,n,255), dot(192,168,0,0)]]; }),
  C_("Công ty có nhiều dải địa chỉ khác nhau. Trong bốn địa chỉ sau, địa chỉ nào là địa chỉ IP riêng (private) có thể đặt cho máy trong mạng LAN của công ty?",
    ["172.20.14.5","172.32.1.1","11.0.0.8","192.169.1.1"]),
  C_("Sau khi khởi động, một máy tính hiển thị cấu hình như trong hình (địa chỉ bắt đầu bằng 169.254). Điều này cho em biết điều gì?",
@@ -2223,7 +2222,7 @@ function pickTask(index, key, intro, rows){
   const paint = () => {
     $("#cards").innerHTML = "";
     st.order.forEach(i => {
-      const r = rows[i], card = el("div",{className:"card"});
+      const r = rows[i], card = el("div",{className:"card"+(r.o.every(x=>String(x).length<14)?" open":"")});
       card.innerHTML = `<div class="pic${r.big?" big":""}">${r.pic||""}</div><div class="q">${r.q}</div><div class="opts"></div>`;
       st.opt[i].forEach(o => {
         const b = el("button",{textContent:r.o[o], className: st.pick[i]===o?"on":""});
@@ -2714,26 +2713,25 @@ function bitsTask(i){
   paint();
   commitBtn(i, () => st.nums.filter((n,k) => W8.reduce((a,w,x) => a + (st.bits[k+":"+x] ? w : 0), 0) === n).length / st.nums.length);
 }
-/* Phân loại lớp địa chỉ */
-function taskClass(i){
-  const c = cfg(i, () => {
-    const items = [], ans = {};
-    ["A","B","C"].forEach(k => { for(let n=0;n<3;n++){ const it = mk(ipOf(k)); items.push(it); ans[it.id] = k; } });
-    [dot(127,0,0,1), dot(224,0,0,5)].forEach(v => { const it = mk(v); items.push(it); ans[it.id] = "X"; });
-    return {W:900, H:290, items, ans, zones:[{id:"A",x:6,y:6,w:216,h:278,label:"Lớp A (1 đến 126)",cap:"n"},{id:"B",x:230,y:6,w:216,h:278,label:"Lớp B (128 đến 191)",cap:"n"},{id:"C",x:454,y:6,w:216,h:278,label:"Lớp C (192 đến 223)",cap:"n"},{id:"X",x:678,y:6,w:216,h:278,label:"Không đặt cho máy tính thường",cap:"n"}],
-      intro:"Kéo mỗi địa chỉ IP vào đúng lớp. Nhìn số đầu tiên. Có hai địa chỉ đặc biệt không đặt cho máy tính thường."};
-  });
-  dnd(i, c);
+/* Hai máy có cùng mạng không (mask 255.255.255.0) */
+function taskSame(i){
+  const rows = [];
+  for(let k=0;k<4;k++){
+    const n = rint(1,9), same = k%2===0 ? true : false, n2 = same ? n : n + rint(1,3), h1 = rint(2,100), h2 = rint(101,250);
+    const ok = same ? "Cùng mạng" : "Khác mạng", no = same ? "Khác mạng" : "Cùng mạng";
+    rows.push({q:`Mask 255.255.255.0.<br>Máy A: <b>${dot(192,168,n,h1)}</b><br>Máy B: <b>${dot(192,168,n2,h2)}</b>`, o:[ok, no], pic:ic("pc",80,60)+`<b>?</b>`+ic("pc",80,60)});
+  }
+  pickTask(i, "same"+i, "Nhìn 3 nhóm đầu của hai địa chỉ. Giống nhau là <b>cùng mạng</b>, khác nhau là <b>khác mạng</b>.", rows);
 }
 /* Địa chỉ riêng hay công cộng */
 function taskPrivate(i){
   const c = cfg(i, () => {
-    const priv = [dot(10,rint(0,255),rint(0,255),rint(1,254)), dot(172,rint(16,31),rint(0,255),rint(1,254)), dot(192,168,rint(0,255),rint(1,254)), dot(10,rint(0,255),rint(0,255),rint(1,254)), dot(192,168,rint(0,255),rint(1,254))];
-    const pub = [dot(8,8,rint(4,8),rint(4,8)), dot(172,rint(32,60),rint(0,255),rint(1,254)), dot(192,rint(169,200),rint(0,255),rint(1,254)), dot(203,113,rint(0,255),rint(1,254)), dot(11,rint(0,255),rint(0,255),rint(1,254))];
+    const priv = [0,1,2,3,4].map(() => dot(192,168,rint(0,255),rint(1,254)));
+    const pub = [dot(8,8,rint(4,8),rint(4,8)), dot(203,113,rint(0,255),rint(1,254)), dot(123,rint(20,40),rint(0,255),rint(1,254)), dot(14,rint(160,190),rint(0,255),rint(1,254)), dot(210,rint(10,90),rint(0,255),rint(1,254))];
     const items = [], ans = {};
     priv.forEach(v => { const it = mk(v); items.push(it); ans[it.id] = "R"; }); pub.forEach(v => { const it = mk(v); items.push(it); ans[it.id] = "C"; });
     return {W:900, H:250, items, ans, zones:[{id:"R",x:6,y:6,w:436,h:238,label:"Địa chỉ riêng (private), dùng trong mạng LAN",cap:"n"},{id:"C",x:458,y:6,w:436,h:238,label:"Địa chỉ công cộng (public), dùng trên Internet",cap:"n"}],
-      intro:"Dải riêng gồm 10.x.x.x, từ 172.16.x.x đến 172.31.x.x và 192.168.x.x. Kéo từng địa chỉ vào ô đúng."};
+      intro:"Địa chỉ riêng dùng trong mạng LAN, thường là 192.168.x.x. Địa chỉ công cộng dùng ngoài Internet. Kéo từng địa chỉ vào ô đúng."};
   });
   dnd(i, c);
 }
@@ -2795,7 +2793,7 @@ function taskCmd2(i){
 }
 LES[2].tasks = [
   {name:"Chọn địa chỉ IP đặt được", level:"Dễ", min:5, max:1, run:taskValid},
-  {name:"Phân loại lớp địa chỉ", level:"Dễ", min:8, max:1.5, run:taskClass},
+  {name:"Hai máy cùng mạng hay khác mạng", level:"Dễ", min:6, max:1.5, run:taskSame},
   {name:"Địa chỉ riêng và công cộng", level:"Dễ", min:6, max:1, run:taskPrivate},
   {name:"Trò chơi: Đua xe", level:"Dễ", min:8, max:1.5, run:gamePrac("race")},
   {name:"Đặt IP cho mạng LAN", level:"Vừa", min:10, max:1.5, run:taskAssign},
