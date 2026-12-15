@@ -341,6 +341,21 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fog{background:rgba(232,239,249,.97)}}
 @media print{.fogged{display:none}}
 
+/* thẻ úp: chữ trên thẻ kéo thả và nút lựa chọn bị mờ, rê chuột / chạm / chọn / kéo thì hiện */
+#p-body.cover .dchip:not(:hover):not(.sel):not(:focus) span{filter:blur(6px);opacity:.8}
+#p-body.cover .card .opts button:not(:hover):not(.on):not(:focus){color:transparent;text-shadow:0 0 9px #34507a}
+
+.g2menu{display:flex;gap:10px;flex-wrap:wrap}
+.g2opts{display:flex;flex-direction:column;gap:8px}
+.g2opts button{text-align:left;font-weight:600;font-size:16px;height:auto;padding:11px 14px}
+.g2opts button.g2ok{border-color:#1d7f4a;background:#eaf6ee;color:#14532d}
+.g2opts button.g2no{border-color:#c4313f;background:#fdecee;color:#8a1c27}
+.g2fb{min-height:24px;margin:8px 0 0}
+.g2hat{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:20px;align-items:start}
+.g2q{min-height:200px}
+.g2end{text-align:center;padding:24px 0}
+@media (max-width:760px){.g2hat{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body class="at-login">
@@ -391,6 +406,7 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
     </div>
     <div class="art"></div>
   </div>
+  <div class="panel hidden" id="h-games" style="margin:0 0 14px"></div>
   <div class="panel" id="h-review" style="margin:0 0 14px"></div>
   <ol class="steps">
     <li><span class="ic" data-ic="laptop"></span><b>Học lý thuyết</b><p class="muted"><span id="h-tmin"></span> phút. <span id="h-ns"></span> slide có hình minh họa và câu hỏi nhanh.</p><button data-go="slides">Xem slide</button></li>
@@ -450,6 +466,11 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
   <p class="sheet-status" role="status"></p>
   <div class="pwrap"><div><nav class="plist" id="p-tabs"></nav><div id="p-redo"></div></div><div class="panel" id="p-body"></div></div>
   <div class="veil" id="p-veil"><div class="panel"><h2 style="color:var(--red);margin-top:0">Em vừa rời màn hình thực hành</h2><p id="p-veil-text"></p><button id="p-veil-ok">Quay lại làm bài</button></div></div>
+</section>
+
+<section id="v-game" class="hidden">
+  <div class="bar"><button class="ghost" data-go="home">Quay lại</button><h1 style="margin:0 0 0 6px">Trò chơi củng cố</h1></div>
+  <div class="panel" style="max-width:860px;margin:0 auto"><div id="g2-body"></div></div>
 </section>
 
 <section id="v-review" class="hidden">
@@ -789,7 +810,7 @@ function renderHome(){
   $("#hello").textContent = `Chào ${me.name}. Làm lần lượt ba phần bên dưới.`;
   $("#h-quiz").textContent = best ? `Điểm cao nhất: ${best.score}/10. Làm lại để tăng điểm.` : `${nQ} câu, soi bằng kính lúp, rời màn hình bị trừ điểm.` + (L.quiz.perQ ? ` Mỗi câu ${L.quiz.perQ} giây.` : "");
   $("#h-qbtn").textContent = best ? "Làm lại" : "Làm bài";
-  renderReviewBox();
+  renderReviewBox(); renderGamesBox();
   const st = S();
   $("#h-prac").textContent = st.practice && st.practice.d ? `Điểm cao nhất: ${pracBest()}/${pMax()}.` : `${TASKS.length} câu, có kéo thả sơ đồ mạng và trò chơi.`;
 }
@@ -1260,6 +1281,138 @@ const BANK2 = [
    ["Windows báo xung đột địa chỉ IP, một trong hai thiết bị bị mất kết nối","Cả hai thiết bị chạy nhanh gấp đôi","Máy in tự đổi sang địa chỉ khác và mọi thứ bình thường","Switch tự thêm 1 vào địa chỉ của laptop"])
 ];
 LES[2] = {no:2, bai:"Bài 1 (tiếp theo): Địa chỉ IP và địa chỉ MAC", slides:SL2, bank:BANK2, pick:{A:6, B:8, C:6}, theoryMin:45, practiceMin:60, quiz:{perQ:60, noBack:true}};
+
+/* ================= Buổi 2: ba trò chơi củng cố (đua xe, Chiếc nón kỳ diệu, leo tháp). Không tính điểm, không ghi lên Supabase ================= */
+const G2_POOL = [
+ ["Địa chỉ nào được in sẵn trên card mạng và không đổi?",["Địa chỉ MAC","Địa chỉ IP","Default Gateway","DNS"]],
+ ["Em mang laptop sang một mạng khác. Địa chỉ nào thường bị đổi?",["Địa chỉ IP","Địa chỉ MAC","Không địa chỉ nào đổi","Cả hai bị xóa"]],
+ ["Một địa chỉ IPv4 gồm mấy con số ngăn cách bởi dấu chấm?",["4","3","6","8"]],
+ ["Mỗi con số trong địa chỉ IPv4 lớn nhất là bao nhiêu?",["255","256","100","99"]],
+ ["Địa chỉ nào dưới đây KHÔNG hợp lệ?",["192.168.1.256","10.0.0.1","172.16.5.9","192.168.0.254"]],
+ ["Mỗi con số trong địa chỉ IPv4 gồm mấy bit?",["8 bit","4 bit","16 bit","32 bit"]],
+ ["Cả địa chỉ IPv4 dài bao nhiêu bit?",["32 bit","8 bit","48 bit","128 bit"]],
+ ["Trong 8 ô giá 128, 64, 32, 16, 8, 4, 2, 1: ô 128 và ô 64 sáng, các ô khác tắt. Ra số mấy?",["192","128","64","255"]],
+ ["Ô giá 8 và ô giá 2 sáng, các ô khác tắt. Ra số mấy?",["10","8","2","82"]],
+ ["Phần nào của địa chỉ IP giống như \"tên đường\"?",["Phần mạng","Phần máy","Dấu chấm","Địa chỉ MAC"]],
+ ["Phần nào của địa chỉ IP giống như \"số nhà\", mỗi máy một số khác nhau?",["Phần máy","Phần mạng","Subnet mask","Gateway"]],
+ ["Với mask 255.255.255.0, phần mạng là gì?",["3 nhóm đầu","Nhóm cuối","2 nhóm đầu","Cả 4 nhóm"]],
+ ["/24 là cách viết ngắn của subnet mask nào?",["255.255.255.0","255.255.0.0","255.0.0.0","0.0.0.255"]],
+ ["IP 192.168.10.37, mask 255.255.255.0. Địa chỉ mạng là gì?",["192.168.10.0","192.168.10.37","192.168.10.255","192.168.0.0"]],
+ ["Địa chỉ quảng bá của mạng 192.168.10.0/24 là gì?",["192.168.10.255","192.168.10.0","192.168.10.1","192.168.10.254"]],
+ ["Mạng 192.168.10.0/24 đặt cho máy được từ địa chỉ nào đến địa chỉ nào?",[".1 đến .254",".0 đến .255",".0 đến .254",".1 đến .255"]],
+ ["Mạng /24 có tối đa bao nhiêu máy?",["254","256","255","253"]],
+ ["192.168.1.20 thuộc lớp nào?",["Lớp C","Lớp A","Lớp B","Lớp D"]],
+ ["Số đầu tiên từ 192 đến 223 là lớp nào?",["Lớp C","Lớp B","Lớp A","Lớp E"]],
+ ["Dải nào dưới đây là địa chỉ riêng (dùng trong LAN)?",["192.168.x.x","8.8.8.8","172.32.x.x","203.113.x.x"]],
+ ["Máy có địa chỉ 169.254.x.x cho biết điều gì?",["Máy chưa xin được IP","Máy đã ra Internet","Đó là địa chỉ router","Đó là địa chỉ DNS"]],
+ ["Default Gateway là địa chỉ của thiết bị nào?",["Router","Switch","Máy in","Card mạng"]],
+ ["Gateway giống như thứ gì?",["Cửa ra khỏi mạng","Danh bạ","Số khung xe","Loa phát"]],
+ ["DNS dùng để làm gì?",["Đổi tên (google.com) thành địa chỉ IP","Tự cấp IP cho máy","Chia mạng thành nhiều mạng","Nối dây giữa hai máy"]],
+ ["Ping 8.8.8.8 được nhưng gõ google.com không vào được. Máy đang thiếu gì?",["DNS","Dây mạng","Địa chỉ MAC","Card mạng"]],
+ ["Dịch vụ nào tự cấp IP cho các máy khi nối mạng?",["DHCP","DNS","NAT","FTP"]],
+ ["Thiết bị nào nên đặt IP tĩnh?",["Router, máy in, máy chủ","Điện thoại của học viên","Laptop của khách","Không thiết bị nào"]],
+ ["192.168.1.10 và 192.168.2.10 (mask 255.255.255.0). Hai máy thế nào?",["Khác mạng","Cùng mạng","Trùng địa chỉ","Chung một gateway"]],
+ ["192.168.1.10 và 192.168.1.20 (mask 255.255.255.0). Hai máy thế nào?",["Cùng mạng","Khác mạng","Trùng địa chỉ","Chưa biết được"]],
+ ["Lệnh nào xem IP, mask và gateway của máy mình?",["ipconfig","ping","cls","help"]],
+ ["Lệnh nào xem thêm địa chỉ MAC của card mạng?",["ipconfig /all","ipconfig","ping","tracert"]],
+ ["Kết quả ping hiện \"Reply from\" nghĩa là gì?",["Máy kia có trả lời","Máy kia không trả lời","Sai tên máy","Hết thời gian chờ"]],
+ ["Kết quả ping hiện \"Request timed out\" nghĩa là gì?",["Không thấy máy kia trả lời","Máy kia có trả lời","IP hợp lệ","Đã đổi địa chỉ MAC"]],
+ ["Hai máy trong mạng trùng IP thì xảy ra điều gì?",["Báo lỗi xung đột địa chỉ","Cả hai chạy nhanh hơn","Tự đổi địa chỉ MAC","Một máy thành gateway"]]
+];
+let g2Q = [], g2Mode = "", g2St = null;
+const g2Next = () => { if(!g2Q.length) g2Q = shuffle(G2_POOL); return g2Q.pop(); };
+const g2Box = () => $("#g2-body");
+/* hiện một câu hỏi trong phần tử host, xong thì gọi cb(đúng?) */
+function g2Ask(host, cb, note){
+  const q = g2Next(), opts = shuffle(q[1].map((x,i)=>({x, ok:i===0})));
+  host.innerHTML = `${note?`<p class="muted" style="margin:0 0 6px">${note}</p>`:""}<p style="font-size:19px;margin:0 0 10px"><b>${q[0]}</b></p><div class="g2opts"></div><p class="g2fb" aria-live="polite"></p>`;
+  const bx = host.querySelector(".g2opts");
+  opts.forEach(o => {
+    const b = el("button",{textContent:o.x, className:"ghost"});
+    b.onclick = () => {
+      [...bx.children].forEach((c,i) => { c.disabled = true; if(opts[i].ok) c.classList.add("g2ok"); else if(c===b) c.classList.add("g2no"); });
+      host.querySelector(".g2fb").innerHTML = o.ok ? "<b style='color:#1d7f4a'>Đúng rồi!</b>" : "<b style='color:#c4313f'>Chưa đúng.</b> Đáp án đúng đã tô xanh.";
+      setTimeout(() => cb(o.ok), o.ok ? 900 : 1700);
+    };
+    bx.appendChild(b);
+  });
+}
+function renderGamesBox(){
+  const box = $("#h-games"); box.classList.toggle("hidden", !L.games);
+  if(!L.games) return;
+  box.innerHTML = `<b>Trò chơi củng cố bài</b><p class="muted" style="margin:4px 0 10px">Chơi cho vui và nhớ bài. Không tính điểm, chơi bao nhiêu lần cũng được.</p><div class="g2menu"><button data-g="race">🏎 Đua xe</button><button data-g="hat">🎩 Chiếc nón kỳ diệu</button><button data-g="tower">🗼 Leo tháp</button></div>`;
+  box.querySelectorAll("button").forEach(b => b.onclick = () => { g2Mode = b.dataset.g; show("game"); g2Start(); });
+}
+function g2Start(){
+  ({race:g2Race, hat:g2Hat, tower:g2Tower})[g2Mode]();
+}
+const g2Title = t => `<h2 style="margin:0 0 6px">${t}</h2>`;
+const g2Again = (msg) => `<div class="g2end"><h2 style="margin:0 0 8px">${msg}</h2><button id="g2-again">Chơi lại</button> <button class="ghost" data-go="home">Về trang buổi học</button></div>`;
+
+/* ---- 1. đua xe ---- */
+function g2Car(x, y, col){ return `<g transform="translate(${x} ${y})"><rect x="0" y="10" width="64" height="20" rx="8" fill="${col}"/><path d="M14 10 22 0h22l10 10z" fill="${col}"/><path d="M20 10 25 3h8v7zM36 10V3h8l6 7z" fill="#dff1ff"/><circle cx="16" cy="32" r="8" fill="#222"/><circle cx="48" cy="32" r="8" fill="#222"/><circle cx="16" cy="32" r="3" fill="#bbb"/><circle cx="48" cy="32" r="3" fill="#bbb"/></g>`; }
+function g2Race(){
+  const S = g2St = {me:0, bot:0, n:0, over:false}, GOAL = 10;
+  g2Box().innerHTML = g2Title("Đua xe") + `<p class="muted" style="margin:0 0 8px">Trả lời đúng thì xe xanh của em chạy một bước. Xe đỏ (máy) cũng chạy dần. Ai đến đích trước là thắng.</p><div id="g2-track"></div><div id="g2-q" class="g2q"></div>`;
+  const paint = () => {
+    const X = k => 30 + k*(480/GOAL);
+    $("#g2-track").innerHTML = `<svg viewBox="0 0 620 150" style="width:100%;max-width:720px;background:#eef2f7;border-radius:12px"><rect x="0" y="22" width="620" height="52" fill="#5d6673"/><rect x="0" y="86" width="620" height="52" fill="#5d6673"/><path d="M0 80H620" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/>
+      <rect x="560" y="22" width="14" height="116" fill="repeating-linear-gradient(#000,#fff)" /><path d="M560 22v116" stroke="#fff" stroke-width="12" stroke-dasharray="12 12"/><path d="M572 22v116" stroke="#111" stroke-width="12" stroke-dasharray="12 12" stroke-dashoffset="12"/>
+      <g style="transition:transform .6s">${g2Car(X(S.bot),30,"#d6313f")}</g>${g2Car(X(S.me),94,"#1769b5")}<text x="8" y="16" font-size="13" fill="#d6313f" font-weight="700">Xe máy: ${S.bot}/${GOAL}</text><text x="8" y="148" font-size="13" fill="#1769b5" font-weight="700">Xe của em: ${S.me}/${GOAL}</text></svg>`;
+  };
+  const turn = () => {
+    paint();
+    if(S.me>=GOAL || S.bot>=GOAL){ S.over = true; g2Box().innerHTML = g2Title("Đua xe") + g2Again(S.me>=GOAL && S.me>=S.bot ? "Em thắng cuộc đua!" : "Xe máy về đích trước. Em thử lại nhé!"); $("#g2-again").onclick = g2Race; return; }
+    g2Ask($("#g2-q"), ok => { S.n++; if(ok) S.me++; if(Math.random() < 0.6) S.bot++; turn(); }, `Câu ${S.n+1}`);
+  };
+  turn();
+}
+
+/* ---- 2. Chiếc nón kỳ diệu ---- */
+const G2_SEC = [{t:"10",v:10,c:"#f6c445"},{t:"20",v:20,c:"#7cc79a"},{t:"Mất lượt",v:0,c:"#9aa6b8"},{t:"30",v:30,c:"#6fb2ee"},{t:"50",v:50,c:"#e0701b"},{t:"20",v:20,c:"#7cc79a"},{t:"x2 (40)",v:40,c:"#d6313f"},{t:"10",v:10,c:"#f6c445"}];
+function g2Hat(){
+  const S = g2St = {score:0, spin:0, rot:0, busy:false}, TOTAL = 8;
+  const pt = (a,r) => [(150+r*Math.sin(a*Math.PI/180)).toFixed(1), (150-r*Math.cos(a*Math.PI/180)).toFixed(1)];
+  const wheel = G2_SEC.map((s,i) => { const a0 = i*45, a1 = a0+45, p0 = pt(a0,120), p1 = pt(a1,120), pm = pt(a0+22.5,82);
+    return `<path d="M150 150L${p0}A120 120 0 0 1 ${p1}Z" fill="${s.c}" stroke="#fff" stroke-width="3"/><text x="${pm[0]}" y="${pm[1]}" text-anchor="middle" dominant-baseline="middle" font-size="${s.t.length>3?11:18}" font-weight="800" fill="#172338" transform="rotate(${a0+22.5} ${pm[0]} ${pm[1]})">${s.t}</text>`; }).join("");
+  g2Box().innerHTML = g2Title("Chiếc nón kỳ diệu") + `<p class="muted" style="margin:0 0 8px">Quay nón, nếu trúng ô điểm thì trả lời câu hỏi. Đúng thì được điểm của ô. Có ${TOTAL} lượt quay.</p>
+   <div class="g2hat"><div><svg viewBox="0 0 300 310" style="width:300px;max-width:100%"><circle cx="150" cy="150" r="136" fill="#f3e2b8" stroke="#b98a3a" stroke-width="6"/><g id="g2-wheel" style="transform-origin:150px 150px">${wheel}</g><circle cx="150" cy="150" r="14" fill="#fff" stroke="#b98a3a" stroke-width="4"/><path d="M138 4h24l-12 30z" fill="#c81e2b" stroke="#fff" stroke-width="2"/></svg>
+   <p><button id="g2-spin">Quay nón</button></p></div><div><p style="font-size:20px"><b>Điểm: <span id="g2-sc">0</span></b> · Lượt <span id="g2-n">1</span>/${TOTAL}</p><div id="g2-q" class="g2q"><p class="muted">Bấm "Quay nón" để bắt đầu.</p></div></div></div>`;
+  const upd = () => { $("#g2-sc").textContent = S.score; $("#g2-n").textContent = Math.min(S.spin+1, TOTAL); };
+  const next = () => { S.busy = false; if(S.spin >= TOTAL){ g2Box().innerHTML = g2Title("Chiếc nón kỳ diệu") + g2Again(`Em được ${S.score} điểm sau ${TOTAL} lượt quay`); $("#g2-again").onclick = g2Hat; return; } upd(); $("#g2-q").innerHTML = `<p class="muted">Bấm "Quay nón" để quay tiếp.</p>`; };
+  $("#g2-spin").onclick = () => {
+    if(S.busy || S.spin >= TOTAL) return; S.busy = true;
+    const t = Math.floor(Math.random()*8), land = (360 - (t*45 + 8 + Math.random()*29)) % 360;
+    S.rot += 360*5 + ((land - S.rot%360) + 360)%360;
+    const w = $("#g2-wheel"); w.style.transition = "transform 3.6s cubic-bezier(.15,.7,.2,1)"; w.style.transform = `rotate(${S.rot}deg)`;
+    $("#g2-q").innerHTML = `<p class="muted">Đang quay...</p>`;
+    setTimeout(() => {
+      const s = G2_SEC[t]; S.spin++;
+      if(!s.v){ $("#g2-q").innerHTML = `<p style="font-size:19px"><b>Mất lượt!</b></p>`; setTimeout(next, 1300); return; }
+      g2Ask($("#g2-q"), ok => { if(ok) S.score += s.v; next(); }, `Trúng ô ${s.t}: trả lời đúng được ${s.v} điểm`);
+    }, 3800);
+  };
+  upd();
+}
+
+/* ---- 3. leo tháp ---- */
+function g2Tower(){
+  const S = g2St = {f:0, n:0}, TOP = 10, MAX = 16;
+  g2Box().innerHTML = g2Title("Leo tháp") + `<p class="muted" style="margin:0 0 8px">Trả lời đúng thì leo lên một tầng, sai thì tụt xuống một tầng. Lên tới tầng ${TOP} là thắng. Có tối đa ${MAX} câu.</p><div class="g2hat"><div id="g2-tw"></div><div><p style="font-size:20px"><b>Tầng <span id="g2-f">0</span>/${TOP}</b> · Câu <span id="g2-n">1</span>/${MAX}</p><div id="g2-q" class="g2q"></div></div></div>`;
+  const paint = () => {
+    let h = ""; for(let k=TOP;k>=1;k--){ const y = (TOP-k)*34 + 20; h += `<rect x="40" y="${y}" width="150" height="30" rx="5" fill="${k===S.f?"#f6c445":k<S.f?"#cfe6d6":"#e3e9f2"}" stroke="#7a8da8" stroke-width="1.5"/><text x="115" y="${y+20}" text-anchor="middle" font-size="14" font-weight="700" fill="#172338">Tầng ${k}</text>`; }
+    const fy = S.f ? (TOP-S.f)*34 + 20 : TOP*34 + 24;
+    $("#g2-tw").innerHTML = `<svg viewBox="0 0 230 400" style="width:230px"><path d="M115 2 40 20h150z" fill="#c81e2b"/>${h}<rect x="30" y="${TOP*34+22}" width="170" height="14" fill="#8a6b3b"/><g transform="translate(${S.f?196:8} ${fy-4})"><circle cx="8" cy="6" r="7" fill="#1769b5"/><rect x="2" y="13" width="12" height="14" rx="4" fill="#1769b5"/></g></svg>`;
+    $("#g2-f").textContent = S.f; $("#g2-n").textContent = Math.min(S.n+1, MAX);
+  };
+  const turn = () => {
+    paint();
+    if(S.f >= TOP || S.n >= MAX){ g2Box().innerHTML = g2Title("Leo tháp") + g2Again(S.f>=TOP ? "Em lên tới đỉnh tháp!" : `Hết câu rồi, em lên được tầng ${S.f}. Thử lại nhé!`); $("#g2-again").onclick = g2Tower; return; }
+    g2Ask($("#g2-q"), ok => { S.n++; S.f = ok ? S.f+1 : Math.max(0, S.f-1); turn(); });
+  };
+  turn();
+}
+LES[2].games = true;
 
 /* ================= Buổi 3: Bài 2. Thiết lập và cấu hình mạng LAN ================= */
 const lanArt = () => svg(580,430,
@@ -1947,7 +2100,7 @@ function startPractice(){
   }
   pBlind = false; $("#v-practice").classList.remove("blind");
   clearInterval(pTick); pTick = setInterval(pClock, 500);
-  $("#p-rules").textContent = `Mỗi câu chốt một lần và chỉ báo điểm, không báo chỗ đúng sai. Bảng bài làm bị làm mờ: em rê chuột (hoặc chạm) vào chỗ cần đọc thì chỗ đó mới rõ. Chụp màn hình hoặc rời cửa sổ làm bài sẽ bị ghi nhận (từ lần thứ ${P_FREE+1}, mỗi lần trừ ${P_PEN} điểm).`;
+  $("#p-rules").textContent = `Mỗi câu chốt một lần và chỉ báo điểm, không báo chỗ đúng sai. Chữ trên thẻ bị úp: rê chuột (hoặc chạm) vào thẻ nào thì thẻ đó hiện. Chụp màn hình hoặc rời cửa sổ làm bài sẽ bị ghi nhận (từ lần thứ ${P_FREE+1}, mỗi lần trừ ${P_PEN} điểm).`;
   renderTab();
 }
 function pClock(){
@@ -1992,12 +2145,14 @@ function shell(i, html, game){
   $("#p-body").innerHTML = `<h2 style="margin-top:0">${TASKS[i].name}</h2>` + (fog ? `<div class="fogged" id="p-fogged">${html}<i class="fog" id="p-fog" aria-hidden="true"></i></div>` : html)
     + (game ? "" : `<div class="commit"><button id="chk">Chốt câu này</button><span class="fb" id="fb" aria-live="polite">Chốt xong không sửa được. Web chỉ báo điểm của câu.</span></div>`);
   if(fog) fogShow();
+  $("#p-body").classList.toggle("cover", COVER && !game);
 }
+const COVER = true;   // chữ trên thẻ và nút lựa chọn bị úp, rê chuột hoặc chạm vào thẻ nào thì thẻ đó mới hiện
 
 /* ---------- ẩn hiện: cả bảng bị làm mờ, chỉ vùng quanh con trỏ hoặc ngón tay là rõ ----------
    Ảnh chụp màn hình (hoặc chụp bằng điện thoại) chỉ rõ đúng một vùng nhỏ, phần còn lại là mờ nên đưa cho ChatGPT không đọc được đề.
    Tắt hẳn: đổi on thành false. r là bán kính vùng rõ (px), feather là độ mờ dần ở mép. */
-const FOG = {on:true, r:170, rTouch:140, feather:34, lift:64};
+const FOG = {on:false, r:170, rTouch:140, feather:34, lift:64};
 let fogXY = null, fogTimer = 0;
 function fogClose(){ const f = $("#p-fog"); if(f) f.style.setProperty("--r", "0.1px"); }
 function fogShow(){ if(fogXY && Date.now() - fogXY.t < 2600) fogAt(fogXY.x, fogXY.y, fogXY.touch); }
@@ -2540,7 +2695,7 @@ let _id = 0; const mk = (label, extra={}) => ({id:"i"+(++_id), label, ...extra})
 function bitsTask(i){
   const st = cfg(i, () => ({nums: many([10,172,192,168,200,100,64,224,140,50,255,31,96,128,5,250,12,34],4), bits:{}}));
   const W8 = [128,64,32,16,8,4,2,1];
-  shell(i, `<p>Mỗi bóng đèn là một bit. Bóng sáng là bit 1, bóng tắt là bit 0. Bấm vào bóng để bật hoặc tắt sao cho tạo thành đúng số thập phân ghi bên trái. Web không hiện tổng, em tự cộng các giá trị.</p><div id="bits"></div>`);
+  shell(i, `<p>Bóng sáng là 1, bóng tắt là 0. Bấm bóng để bật hoặc tắt cho ra đúng số bên trái. Em tự cộng giá của các bóng sáng.</p><div id="bits"></div>`);
   const paint = () => {
     $("#bits").innerHTML = "";
     st.nums.forEach((n,k) => {
@@ -2580,7 +2735,7 @@ function taskCalc(i){
   const c = cfg(i, () => {
     const a = one([192,198,200]), b = rint(1,250), cc = rint(1,250), h = rint(5,240), d = rint(16,31), e = rint(1,250), g = rint(5,250);
     const ip1 = dot(a,b,cc,h), ip2 = dot(172,d,e,g);
-    return {intro:`Máy 1: <b>${ip1}</b> mask <b>255.255.255.0</b>. Máy 2: <b>${ip2}</b> mask <b>255.255.0.0</b>. Điền các thông tin còn thiếu (số máy gõ liền, ví dụ 254).`, title:"Phiếu tính địa chỉ mạng",
+    return {intro:`Máy 1: <b>${ip1}</b> mask <b>255.255.255.0</b>. Máy 2: <b>${ip2}</b> mask <b>255.255.0.0</b>. Điền các ô còn thiếu. Số máy gõ liền, ví dụ 254.`, title:"Phiếu tính địa chỉ mạng",
       fields:[{id:"c1",label:"Máy 1 thuộc lớp",opts:["Lớp A","Lớp B","Lớp C"],ans:"Lớp C"},{id:"n1",label:"Địa chỉ mạng của máy 1",ans:dot(a,b,cc,0)},{id:"b1",label:"Địa chỉ quảng bá của máy 1",ans:dot(a,b,cc,255)},{id:"h1",label:"Số máy tối đa của mạng 1",ans:["254"]},
         {id:"n2",label:"Địa chỉ mạng của máy 2",ans:dot(172,d,0,0)},{id:"b2",label:"Địa chỉ quảng bá của máy 2",ans:dot(172,d,255,255)},{id:"h2",label:"Số máy tối đa của mạng 2",ans:["65534","65.534"]}]};
   });
@@ -2598,7 +2753,7 @@ function taskAssign(i){
     const art = line(150,70,350,70,"#d3a500",5)+dev("cloud",120,72,110)+line(450,100,450,200,"#7a8da8",4)+xs.map(x=>line(450,235,x,325,"#7a8da8",3)).join("")
       + dev("router",450,92,110)+dev("switch",450,235,130)+xs.map((x,k)=>dev("pc",x,345,96)).join("") + T(120,128,"Internet",16,"#0f2a55",700);
     return {W:900, H:470, art, items, ans, zones:[{id:"gw",x:520,y:60,w:260,h:70,label:"Router: cổng mặc định, dùng địa chỉ đầu tiên của mạng"}, ...xs.map((x,k)=>({id:"pc"+(k+1),x:x-90,y:392,w:180,h:72,label:"PC"+(k+1)}))],
-      intro:`Mạng LAN dùng dải <b>192.168.${n}.0/24</b>. Kéo địa chỉ IP vào router và 4 PC sao cho cả 5 thiết bị cùng một mạng và không trùng nhau. Có 4 địa chỉ không đặt được.`};
+      intro:`Mạng LAN dùng dải <b>192.168.${n}.0/24</b>. Kéo địa chỉ IP vào router và 4 PC: cùng mạng, không trùng nhau. Có 4 địa chỉ không đặt được.`};
   });
   dnd(i, c);
 }
@@ -2618,7 +2773,7 @@ function gameSame(i){
 /* Cấu hình IPv4 trên Windows */
 function taskCfgIp(i){
   const c = cfg(i, () => { const n = rint(1,9), k = rint(2,5);
-    return {title:"Internet Protocol Version 4 (TCP/IPv4) Properties", intro:`Bảng quy hoạch: mạng <b>192.168.${n}.0/24</b>, router dùng địa chỉ <b>.1</b> làm cổng mặc định, PC1 đặt <b>.10</b>, PC2 <b>.11</b> và cứ thế tăng dần. DNS dùng <b>8.8.8.8</b>. Em điền hộp thoại cấu hình cho <b>PC${k}</b>.`,
+    return {title:"Internet Protocol Version 4 (TCP/IPv4) Properties", intro:`Mạng <b>192.168.${n}.0/24</b>. Router (cổng ra) là <b>.1</b>. PC1 là <b>.10</b>, PC2 là <b>.11</b>, cứ tăng dần. DNS là <b>8.8.8.8</b>. Em điền cấu hình cho <b>PC${k}</b>.`,
       fields:[{id:"mode",label:"Cách đặt địa chỉ",opts:["Obtain an IP address automatically","Use the following IP address"],ans:"Use the following IP address"},{id:"ip",label:"IP address",ans:dot(192,168,n,9+k)},{id:"mask",label:"Subnet mask",ans:"255.255.255.0"},{id:"gw",label:"Default gateway",ans:dot(192,168,n,1)},{id:"dns",label:"Preferred DNS server",ans:"8.8.8.8"}]}; });
   formTask(i, c);
 }
@@ -2683,7 +2838,7 @@ function taskPlan(i){
 }
 function taskCfg3(i){
   const c = cfg(i, () => { const n = rint(1,9), k = rint(1,4);
-    return {title:"Cấu hình PC"+k+" (phòng LAB)", intro:`Bảng quy hoạch: mạng <b>192.168.${n}.0/24</b>, gateway <b>.1</b>, PC1 đến PC4 dùng <b>.11 đến .14</b>, DNS <b>8.8.8.8</b>. Tên máy đặt là <b>LAB-PC0${k}</b> trong nhóm <b>WORKGROUP</b>. Em điền thông tin cấu hình cho <b>PC${k}</b>.`,
+    return {title:"Cấu hình PC"+k+" (phòng LAB)", intro:`Mạng <b>192.168.${n}.0/24</b>. Gateway <b>.1</b>. PC1 đến PC4 là <b>.11 đến .14</b>. DNS <b>8.8.8.8</b>. Tên máy <b>LAB-PC0${k}</b>, nhóm <b>WORKGROUP</b>. Em điền cấu hình cho <b>PC${k}</b>.`,
       fields:[{id:"mode",label:"Cách đặt địa chỉ",opts:["Obtain an IP address automatically","Use the following IP address"],ans:"Use the following IP address"},{id:"ip",label:"IP address",ans:dot(192,168,n,10+k)},{id:"mask",label:"Subnet mask",ans:"255.255.255.0"},{id:"gw",label:"Default gateway",ans:dot(192,168,n,1)},{id:"dns",label:"Preferred DNS server",ans:"8.8.8.8"},{id:"name",label:"Computer name",ans:"LAB-PC0"+k},{id:"wg",label:"Workgroup",ans:"WORKGROUP"}]}; });
   formTask(i, c);
 }
@@ -2699,7 +2854,7 @@ function taskSymptom(i){
 }
 function taskScan(i){
   const c = cfg(i, () => { const n = rint(1,9), base = rint(11,20), ips = [base, base+1, base+2, base+3].map(h=>dot(192,168,n,h)), gw = dot(192,168,n,1), h = parseInt(hash(me.cls+me.id+"m3"), 36), hex = k => ((h>>>k)&255).toString(16).padStart(2,"0").toUpperCase();
-    return {intro:`Em đang ngồi ở máy PC1 (<b>${ips[0]}</b>). Hãy ping gateway và ba máy PC2, PC3, PC4 rồi điền kết quả. Mọi máy đều cắm dây và cùng dải mạng.`, world:{me:{name:"LAB-PC01", ip:ips[0], mask:"255.255.255.0", gw, dns:"8.8.8.8", mac:`3C-7C-3F-${hex(0)}-${hex(8)}-${hex(16)}`, dhcp:false}, up:{[gw]:"Router", [ips[1]]:"PC2", [ips[3]]:"PC4"}, block:[ips[3]], ext:true},
+    return {intro:`Em ngồi ở PC1 (<b>${ips[0]}</b>). Ping gateway và PC2, PC3, PC4 rồi điền kết quả.`, world:{me:{name:"LAB-PC01", ip:ips[0], mask:"255.255.255.0", gw, dns:"8.8.8.8", mac:`3C-7C-3F-${hex(0)}-${hex(8)}-${hex(16)}`, dhcp:false}, up:{[gw]:"Router", [ips[1]]:"PC2", [ips[3]]:"PC4"}, block:[ips[3]], ext:true},
       missions:[{key:"p:"+gw,text:`Ping gateway <b>${gw}</b>`},{key:"p:"+ips[1],text:`Ping PC2 <b>${ips[1]}</b>`},{key:"p:"+ips[2],text:`Ping PC3 <b>${ips[2]}</b>`},{key:"p:"+ips[3],text:`Ping PC4 <b>${ips[3]}</b>`}],
       fields:[{id:"off",label:"Địa chỉ của máy chưa bật hoặc chưa nối (báo Destination host unreachable)",ans:ips[2]},{id:"fw",label:"Địa chỉ của máy bật nhưng chặn ping (báo Request timed out)",ans:ips[3]}]}; });
   cmdTask(i, c);
@@ -2709,7 +2864,7 @@ function gameCable(i){
     const mkc = (a,na,b,nb,right) => ({pic: ic(a,90,68)+`<b>?</b>`+ic(b,90,68), q:`<b>${na}</b> nối với <b>${nb}</b>`, o: right==="t" ? ["Cáp thẳng","Cáp chéo"] : right==="c" ? ["Cáp chéo","Cáp thẳng"] : ["Cáp quang","Cáp thẳng"]});
     const pool = [mkc("pc","PC","switch","Switch","t"), mkc("pc","PC","pc","PC","c"), mkc("laptop","Laptop","laptop","Laptop","c"), mkc("router","Router","switch","Switch","t"), mkc("switch","Switch","switch","Switch","c"), mkc("printer","Máy in","switch","Switch","t"),
       mkc("server","Máy chủ","switch","Switch","t"), mkc("ap","Access Point","switch","Switch","t"), mkc("pc","PC","router","Router","c"), mkc("server","Tòa nhà A","server","Tòa nhà B cách 500 m","q"), mkc("router","Router","router","Router","c"), mkc("pc","PC","laptop","Laptop","c")];
-    return {items: many(pool,10), sec:10, intro:"Trò chơi tốc độ: lắp mạng cần chọn đúng loại cáp. Quy tắc: khác loại thì cáp thẳng, cùng loại thì cáp chéo (PC nối router dùng cáp chéo), xa hơn 100 m thì cáp quang."};
+    return {items: many(pool,10), sec:10, intro:"Chọn đúng loại cáp. Khác loại thiết bị: cáp thẳng. Cùng loại: cáp chéo (PC nối router cũng chéo). Xa hơn 100 m: cáp quang."};
   });
   rapid(i, c);
 }
@@ -2748,7 +2903,7 @@ function t4Matrix(i){
 }
 function t4Unc(i){
   const c = cfg(i, () => { const pc = one(PCN), sh = one(SHN), n = rint(1,9), h = rint(11,40), dr = one(["Z","Y","X"]);
-    return {title:"Run và dòng lệnh", intro:`Máy giảng viên tên <b>${pc}</b>, địa chỉ <b>192.168.${n}.${h}</b>, có thư mục chia sẻ với Share name <b>${sh}</b>. Em điền các thông tin sau (viết đúng dấu gạch chéo ngược).`,
+    return {title:"Run và dòng lệnh", intro:`Máy giảng viên tên <b>${pc}</b>, IP <b>192.168.${n}.${h}</b>, thư mục chia sẻ tên <b>${sh}</b>. Em điền các ô sau, nhớ dấu gạch chéo ngược.`,
       fields:[{id:"unc",label:"Đường dẫn mở theo tên máy",ans:`\\\\${pc}\\${sh}`},{id:"ip",label:"Đường dẫn mở theo địa chỉ IP",ans:`\\\\192.168.${n}.${h}\\${sh}`},{id:"net",label:`Lệnh gán thư mục thành ổ ${dr}:`,ans:`net use ${dr}: \\\\${pc}\\${sh}`},{id:"key",label:"Phím tắt mở hộp thoại Run",ans:["Win+R","Windows+R"]},{id:"ping",label:"Lệnh kiểm tra mạng thông tới máy giảng viên (theo IP)",ans:`ping 192.168.${n}.${h}`}]}; });
   formTask(i, c);
 }
@@ -2777,7 +2932,7 @@ function t4Errors(i){
 function t4Cmd(i){
   const c = cfg(i, () => { const n = rint(1,9), pc = "PC-GV", srv = dot(192,168,n,rint(11,20)), mine_ = dot(192,168,n,rint(30,60)), h = parseInt(hash(me.cls+me.id+"m4"), 36);
     const fa = many(["baitap1.docx","baitap2.docx","diem.xlsx","mau.pptx","ghichu.txt"], rint(2,4)), fb = many(["giaotrinh.pdf","slide.pptx","dethi.docx","baigiang.pdf","sodo.vsdx"], rint(2,4));
-    return {intro:`Em ngồi ở máy học viên <b>${mine_}</b>. Máy giảng viên tên <b>PC-GV</b> có hai thư mục chia sẻ: <b>BaiTap</b> (cho sửa, xóa) và <b>TaiLieu</b> (chỉ cho đọc). Gõ lệnh vào cửa sổ đen, làm 4 việc rồi điền kết quả. Gõ <b>help</b> để xem các lệnh.`,
+    return {intro:`Em ngồi ở máy <b>${mine_}</b>. Máy <b>PC-GV</b> chia sẻ <b>BaiTap</b> (sửa, xóa được) và <b>TaiLieu</b> (chỉ đọc). Gõ lệnh vào cửa sổ đen, làm 4 việc rồi điền kết quả. Gõ <b>help</b> để xem lệnh.`,
       world:{me:{name:"LAB-PC02", ip:mine_, mask:"255.255.255.0", gw:dot(192,168,n,1), dns:"8.8.8.8", mac:"3C-7C-3F-"+((h>>>0)&255).toString(16).padStart(2,"0").toUpperCase()+"-11-22", dhcp:false}, up:{[dot(192,168,n,1)]:"Router", [srv]:"PC-GV"}, names:{"pc-gv":srv}, ext:true, shares:{"pc-gv":{baitap:{ro:false,files:fa}, tailieu:{ro:true,files:fb}}}},
       missions:[{key:"n:pc-gv",text:"Ping tới <b>PC-GV</b> bằng tên máy"},{key:"netuse",text:"Gán thư mục bằng <b>net use Z: \\\\PC-GV\\BaiTap</b>"},{key:"dir",text:"Xem file trong ổ vừa gán bằng <b>dir Z:</b>"},{key:"del",text:"Thử xóa một file trong thư mục chỉ-đọc TaiLieu (gán ổ Y: trước)"}],
       fields:[{id:"nfa",label:"Số file trong thư mục BaiTap",ans:String(fa.length)},{id:"nfb",label:"Số file trong thư mục TaiLieu",ans:String(fb.length)},{id:"msg",label:"Thông báo khi xóa file trong TaiLieu",ans:["Access is denied","Access is denied."]}]}; });
@@ -2837,11 +2992,11 @@ function t5Classify(i){
 function t5Ip(i){
   const c = cfg(i, () => { const n = rint(1,9), h = rint(20,60), kind = one(["gw","apipa"]), mac = "3C-7C-3F-"+(parseInt(hash(me.cls+me.id+"m5"),36)&255).toString(16).padStart(2,"0").toUpperCase()+"-5A-0"+rint(1,9), good = dot(192,168,n,1), up = {[good]:"Router"};
     if(kind==="gw"){ const wrong = dot(192,168,n+1,1), ip = dot(192,168,n,h);
-      return {kind, intro:`Máy học viên không ra được Internet. Bảng quy hoạch của phòng: gateway là <b>${good}</b>. Hãy gõ lệnh để xem cấu hình và thử ping, rồi điền thông tin.`, world:{me:{name:"LAB-PC05", ip, mask:"255.255.255.0", gw:wrong, dns:"8.8.8.8", mac, dhcp:false}, up, ext:true},
+      return {kind, intro:`Máy không ra được Internet. Gateway đúng của phòng là <b>${good}</b>. Gõ lệnh xem cấu hình, thử ping, rồi điền kết quả.`, world:{me:{name:"LAB-PC05", ip, mask:"255.255.255.0", gw:wrong, dns:"8.8.8.8", mac, dhcp:false}, up, ext:true},
         missions:[{key:"ipc",text:"Xem cấu hình bằng <b>ipconfig</b>"},{key:"all",text:"Xem đầy đủ bằng <b>ipconfig /all</b>"},{key:"p:"+wrong,text:`Ping tới gateway đang cấu hình <b>${wrong}</b>`},{key:"p:"+good,text:`Ping tới router theo bảng <b>${good}</b>`}],
         fields:[{id:"ip",label:"Địa chỉ IP của máy",ans:ip},{id:"gw",label:"Default gateway đang cấu hình",ans:wrong},{id:"ok",label:"Default gateway đúng theo bảng",ans:good}]}; }
     const apipa = dot(169,254,rint(1,250),rint(2,250));
-    return {kind, intro:`Máy học viên không vào được mạng, Windows cũng không báo gì thêm. Router của phòng có địa chỉ <b>${good}</b>. Hãy gõ lệnh để xem cấu hình và thử ping, rồi điền thông tin.`, world:{me:{name:"LAB-PC05", ip:apipa, mask:"255.255.0.0", gw:"", dns:"", mac, dhcp:true}, up, ext:true},
+    return {kind, intro:`Máy không vào được mạng. Router của phòng là <b>${good}</b>. Gõ lệnh xem cấu hình, thử ping, rồi điền kết quả.`, world:{me:{name:"LAB-PC05", ip:apipa, mask:"255.255.0.0", gw:"", dns:"", mac, dhcp:true}, up, ext:true},
       missions:[{key:"ipc",text:"Xem cấu hình bằng <b>ipconfig</b>"},{key:"all",text:"Xem đầy đủ bằng <b>ipconfig /all</b>"},{key:"p:"+good,text:`Ping tới router <b>${good}</b>`}],
       fields:[{id:"ip",label:"Địa chỉ IP của máy đang có",ans:apipa},{id:"dh",label:"DHCP Enabled là Yes hay No",ans:["Yes"]},{id:"why",label:"Địa chỉ dạng 169.254.x.x cho biết máy chưa nhận được IP từ dịch vụ nào (gõ tên viết tắt)",ans:["DHCP"]}]}; });
   cmdTask(i, c);
