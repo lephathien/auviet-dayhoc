@@ -1158,11 +1158,8 @@ const SL2 = [
   text: ul(["<b>MAC:</b> số in sẵn trên card mạng, như <b>số khung xe</b>. Đi đâu cũng không đổi","<b>IP:</b> địa chỉ của máy trong mạng, như <b>địa chỉ nhà</b>. Chuyển sang mạng khác thì đổi","Trong cùng một mạng, switch tìm máy bằng MAC","Giữa các mạng, router tìm đường bằng IP"]) + tip("Nhớ nhanh: MAC là tên cố định, IP là chỗ ở tạm."),
   art: macIpArt(), q:"Em mang laptop từ trường về nhà, nối Wi-Fi nhà. Địa chỉ nào đổi, địa chỉ nào giữ nguyên?", a:"IP đổi vì mạng mới cấp địa chỉ khác. MAC giữ nguyên vì gắn với card mạng."},
  {m:4, t:"Địa chỉ IP trông như thế nào?",
-  text: ul(["Gồm <b>4 con số</b>, ngăn cách bằng dấu chấm","Ví dụ: <b>192.168.10.37</b>","Mỗi con số chỉ được từ <b>0 đến 255</b>","Số 256 trở lên là <b>sai</b>"]) + tip("Bên trong máy tính, mỗi con số được viết bằng 8 số 0 và 1 (gọi là 8 bit). Vì vậy tối đa là 255."),
+  text: ul(["Gồm <b>4 con số</b>, ngăn cách bằng dấu chấm","Ví dụ: <b>192.168.10.37</b>","Mỗi con số chỉ được từ <b>0 đến 255</b>","Số 256 trở lên là <b>sai</b>"]) + tip("Mỗi con số lớn nhất là 255. Số 256 trở lên không đặt được."),
   art: octArt(), q:"Địa chỉ 192.168.1.256 có đặt được không? Vì sao?", a:"Không, vì mỗi con số tối đa là 255."},
- {m:5, t:"Đổi số 0 và 1 ra số thường (không bắt buộc nhớ)",
-  text: `<p>Mỗi con số có 8 ô. Mỗi ô có một <b>giá</b>:</p>`+ul(["128, 64, 32, 16, 8, 4, 2, 1","Ô nào là <b>1</b> thì cộng giá của ô đó","<b>11000000</b>: 128 + 64 = <b>192</b>","<b>00001010</b>: 8 + 2 = <b>10</b>"]) + tip("Chỉ cần biết cộng các ô sáng. Câu này sẽ có hướng dẫn khi làm bài."),
-  art: bitArt(), q:"Ô giá 128 và ô giá 8 là 1, các ô khác là 0. Ra số mấy?", a:"128 + 8 = 136."},
  {m:4, t:"Địa chỉ IP có hai phần",
   text: ul(["Giống địa chỉ nhà: <b>tên đường</b> + <b>số nhà</b>","<b>Phần mạng</b> giống tên đường","<b>Phần máy</b> giống số nhà, mỗi máy một số khác nhau","Cùng tên đường là hàng xóm, nói chuyện trực tiếp được"]) + tip("192.168.10.<b>37</b>: 192.168.10 là đường, 37 là số nhà."),
   art: splitArt(), q:"192.168.10.5 và 192.168.10.9 có cùng đường (cùng mạng) không?", a:"Có, vì cùng 192.168.10."},
@@ -1207,10 +1204,6 @@ const BANK2 = [
    ["Địa chỉ IP thay đổi, địa chỉ MAC của card mạng vẫn giữ nguyên","Địa chỉ MAC thay đổi, địa chỉ IP vẫn giữ nguyên","Cả địa chỉ IP và địa chỉ MAC đều giữ nguyên","Cả địa chỉ IP và địa chỉ MAC đều thay đổi"]),
  A_("Thầy giáo viết lên bảng bốn địa chỉ IPv4 rồi hỏi lớp: địa chỉ nào trong bốn địa chỉ sau KHÔNG THỂ đặt cho một máy tính, vì viết sai quy tắc của địa chỉ IPv4?",
    ["192.168.10.300","10.0.0.15","172.16.254.1","192.168.0.254"]),
- A_("Trong bài học hôm nay, thầy nhắc rằng địa chỉ IPv4 được viết thành bốn nhóm số ngăn cách bởi dấu chấm. Về cấu tạo bên trong, một địa chỉ IPv4 có độ dài và cách chia nhóm như thế nào?",
-   ["32 bit, chia thành 4 nhóm, mỗi nhóm 8 bit","32 bit, chia thành 8 nhóm, mỗi nhóm 4 bit","48 bit, chia thành 6 nhóm, mỗi nhóm 8 bit","128 bit, chia thành 8 nhóm, mỗi nhóm 16 bit"]),
- A_("Nhiều bạn thắc mắc vì sao trong địa chỉ IPv4 không bao giờ có nhóm số lớn hơn 255, ví dụ không thể có địa chỉ 192.168.1.256. Cách giải thích nào dưới đây là đúng?",
-   ["Mỗi nhóm chỉ có 8 bit, giá trị lớn nhất là 11111111 tức 255","Mỗi nhóm có 9 bit nên chỉ chứa được tới 256","Số 256 bị cấm vì đã dành riêng cho địa chỉ quảng bá","Mỗi nhóm chỉ được viết tối đa hai chữ số"]),
  A_("Một gói tin được gửi từ máy tính ở phòng máy của trường đến một máy chủ đặt ở Hà Nội, đi qua rất nhiều mạng khác nhau. Địa chỉ nào giúp gói tin tìm đường giữa các mạng, và địa chỉ nào chỉ có tác dụng bên trong một mạng LAN?",
    ["Địa chỉ IP dùng đi giữa các mạng, địa chỉ MAC chỉ dùng trong cùng mạng LAN","Địa chỉ MAC dùng đi giữa các mạng, địa chỉ IP chỉ dùng trong cùng mạng LAN","Cả hai đều chỉ có tác dụng trong cùng mạng LAN","Cả hai đều dùng để đi giữa các mạng"]),
  A_("Khi cấu hình card mạng trên Windows, ngoài địa chỉ IP em còn phải khai báo Subnet mask. Subnet mask thực chất dùng để làm gì trong cấu hình đó?",
@@ -1238,12 +1231,6 @@ const BANK2 = [
    const q = "Hai máy PC1 và PC2 trong sơ đồ cùng nối vào một switch, cùng subnet mask 255.255.255.0 và chưa có router. Hai máy có trao đổi trực tiếp với nhau được không?";
    return same ? [q, ["Được, vì cả hai cùng địa chỉ mạng "+dot(a,b,c,0),"Không, vì khác địa chỉ mạng","Không, vì chưa có router","Được, vì phần máy của hai địa chỉ khác nhau"], fig]
                : [q, ["Không, vì khác địa chỉ mạng ("+dot(a,b,c,0)+" và "+dot(a,b,c2,0)+") nên cần router","Được, vì cùng nối chung một switch","Được, vì hai địa chỉ cùng lớp","Không, vì hai địa chỉ phải giống hệt nhau"], fig]; }),
- gq("B", () => { const t = one([["11000000",192,"C"],["10101100",172,"B"],["00001010",10,"A"],["10010000",144,"B"],["11000100",196,"C"],["01111110",126,"A"],["10000010",130,"B"],["11011100",220,"C"]]);
-   const wrongs = shuffle([[t[1]+4,t[2]],[t[1]-2,t[2]],[t[1],{A:"B",B:"C",C:"A"}[t[2]]],[t[1]+16,{A:"C",B:"A",C:"B"}[t[2]]]]).slice(0,3);
-   return ["Nhóm đầu tiên của một địa chỉ IPv4 được viết ở dạng nhị phân là "+t[0]+". Giá trị thập phân của nhóm này là bao nhiêu và địa chỉ thuộc lớp nào?",
-     [t[1]+", lớp "+t[2], ...wrongs.map(w=>w[0]+", lớp "+w[1])]]; }),
- gq("B", () => { const n = one([10,172,192,168,200,100,64,224,140,50]), bin = toBin(n), flip = i => bin.slice(0,i)+(bin[i]==="1"?"0":"1")+bin.slice(i+1), wr = many([0,1,2,3,4,5,6,7].filter(i=>true),3).map(flip);
-   return ["Để đặt địa chỉ IP bằng tay, kỹ thuật viên cần hiểu đổi số thập phân sang nhị phân. Số "+n+" khi viết thành một nhóm 8 bit sẽ là dãy nào?", [bin, ...wr]]; }),
  gq("B", () => { const b = rint(16,31), c = rint(0,255), d = rint(2,250);
    return ["Máy chủ của trường có địa chỉ 172."+b+"."+c+"."+d+", subnet mask 255.255.0.0 (xem hình). Địa chỉ mạng và địa chỉ quảng bá của mạng này lần lượt là gì?",
      ["172."+b+".0.0 và 172."+b+".255.255","172."+b+"."+c+".0 và 172."+b+"."+c+".255","172."+b+".255.255 và 172."+b+".0.0","172.0.0.0 và 172.255.255.255"], ipcfg(dot(172,b,c,d), MASK.B, dot(172,b,0,1))]; }),
@@ -1319,7 +1306,7 @@ const G2_POOL = [
  ["Kết quả ping hiện \"Request timed out\" nghĩa là gì?",["Không thấy máy kia trả lời","Máy kia có trả lời","IP hợp lệ","Đã đổi địa chỉ MAC"]],
  ["Hai máy trong mạng trùng IP thì xảy ra điều gì?",["Báo lỗi xung đột địa chỉ","Cả hai chạy nhanh hơn","Tự đổi địa chỉ MAC","Một máy thành gateway"]]
 ];
-let g2Q = [], g2Mode = "", g2St = null;
+let g2Q = [], g2Mode = "", g2St = null, g2Prac = null;   // g2Prac: số thứ tự câu thực hành nếu đang chơi trong phần thực hành (có tính điểm)
 const g2Next = () => { if(!g2Q.length) g2Q = shuffle(G2_POOL); return g2Q.pop(); };
 const g2Box = () => $("#g2-body");
 /* hiện một câu hỏi trong phần tử host, xong thì gọi cb(đúng?) */
@@ -1332,7 +1319,7 @@ function g2Ask(host, cb, note){
     b.onclick = () => {
       [...bx.children].forEach((c,i) => { c.disabled = true; if(opts[i].ok) c.classList.add("g2ok"); else if(c===b) c.classList.add("g2no"); });
       host.querySelector(".g2fb").innerHTML = o.ok ? "<b style='color:#1d7f4a'>Đúng rồi!</b>" : "<b style='color:#c4313f'>Chưa đúng.</b> Đáp án đúng đã tô xanh.";
-      setTimeout(() => cb(o.ok), o.ok ? 900 : 1700);
+      setTimeout(() => { if(host.isConnected) cb(o.ok); }, o.ok ? 900 : 1700);
     };
     bx.appendChild(b);
   });
@@ -1344,9 +1331,19 @@ function renderGamesBox(){
   box.querySelectorAll("button").forEach(b => b.onclick = () => { g2Mode = b.dataset.g; show("game"); g2Start(); });
 }
 function g2Start(){
+  g2Prac = null;
   ({race:g2Race, hat:g2Hat, tower:g2Tower})[g2Mode]();
 }
-const g2Title = t => `<h2 style="margin:0 0 6px">${t}</h2>`;
+const g2Title = t => g2Prac!==null ? "" : `<h2 style="margin:0 0 6px">${t}</h2>`;
+function g2Finish(msg, ratio, again){
+  if(g2Prac !== null){
+    const i = g2Prac, pct = Math.round(Math.max(0, Math.min(1, ratio))*100);
+    g2Box().innerHTML = `<div class="g2end"><h2 style="margin:0 0 8px">${msg}</h2><p class="muted">Đang tính điểm...</p></div>`;
+    setTimeout(() => { if(view==="practice" && pTab===i && !PR().d[i]) commit(i, ratio); }, 1800);
+    return;
+  }
+  g2Box().innerHTML = g2Title("") + g2Again(msg); $("#g2-again").onclick = again;
+}
 const g2Again = (msg) => `<div class="g2end"><h2 style="margin:0 0 8px">${msg}</h2><button id="g2-again">Chơi lại</button> <button class="ghost" data-go="home">Về trang buổi học</button></div>`;
 
 /* ---- 1. đua xe ---- */
@@ -1362,7 +1359,7 @@ function g2Race(){
   };
   const turn = () => {
     paint();
-    if(S.me>=GOAL || S.bot>=GOAL){ S.over = true; g2Box().innerHTML = g2Title("Đua xe") + g2Again(S.me>=GOAL && S.me>=S.bot ? "Em thắng cuộc đua!" : "Xe máy về đích trước. Em thử lại nhé!"); $("#g2-again").onclick = g2Race; return; }
+    if(S.me>=GOAL || S.bot>=GOAL){ S.over = true; const win = S.me>=GOAL && S.me>=S.bot; g2Finish(win ? "Em thắng cuộc đua!" : "Xe máy về đích trước.", win ? 1 : S.me/GOAL*0.8, g2Race); return; }
     g2Ask($("#g2-q"), ok => { S.n++; if(ok) S.me++; if(Math.random() < 0.6) S.bot++; turn(); }, `Câu ${S.n+1}`);
   };
   turn();
@@ -1379,7 +1376,7 @@ function g2Hat(){
    <div class="g2hat"><div><svg viewBox="0 0 300 310" style="width:300px;max-width:100%"><circle cx="150" cy="150" r="136" fill="#f3e2b8" stroke="#b98a3a" stroke-width="6"/><g id="g2-wheel" style="transform-origin:150px 150px">${wheel}</g><circle cx="150" cy="150" r="14" fill="#fff" stroke="#b98a3a" stroke-width="4"/><path d="M138 4h24l-12 30z" fill="#c81e2b" stroke="#fff" stroke-width="2"/></svg>
    <p><button id="g2-spin">Quay nón</button></p></div><div><p style="font-size:20px"><b>Điểm: <span id="g2-sc">0</span></b> · Lượt <span id="g2-n">1</span>/${TOTAL}</p><div id="g2-q" class="g2q"><p class="muted">Bấm "Quay nón" để bắt đầu.</p></div></div></div>`;
   const upd = () => { $("#g2-sc").textContent = S.score; $("#g2-n").textContent = Math.min(S.spin+1, TOTAL); };
-  const next = () => { S.busy = false; if(S.spin >= TOTAL){ g2Box().innerHTML = g2Title("Chiếc nón kỳ diệu") + g2Again(`Em được ${S.score} điểm sau ${TOTAL} lượt quay`); $("#g2-again").onclick = g2Hat; return; } upd(); $("#g2-q").innerHTML = `<p class="muted">Bấm "Quay nón" để quay tiếp.</p>`; };
+  const next = () => { if(!$("#g2-q")) return; S.busy = false; if(S.spin >= TOTAL){ g2Finish(`Em được ${S.score} điểm sau ${TOTAL} lượt quay`, Math.min(1, S.score/80), g2Hat); return; } upd(); $("#g2-q").innerHTML = `<p class="muted">Bấm "Quay nón" để quay tiếp.</p>`; };
   $("#g2-spin").onclick = () => {
     if(S.busy || S.spin >= TOTAL) return; S.busy = true;
     const t = Math.floor(Math.random()*8), land = (360 - (t*45 + 8 + Math.random()*29)) % 360;
@@ -1388,7 +1385,7 @@ function g2Hat(){
     $("#g2-q").innerHTML = `<p class="muted">Đang quay...</p>`;
     setTimeout(() => {
       const s = G2_SEC[t]; S.spin++;
-      if(!s.v){ $("#g2-q").innerHTML = `<p style="font-size:19px"><b>Mất lượt!</b></p>`; setTimeout(next, 1300); return; }
+      if(!$("#g2-q")) return; if(!s.v){ $("#g2-q").innerHTML = `<p style="font-size:19px"><b>Mất lượt!</b></p>`; setTimeout(next, 1300); return; }
       g2Ask($("#g2-q"), ok => { if(ok) S.score += s.v; next(); }, `Trúng ô ${s.t}: trả lời đúng được ${s.v} điểm`);
     }, 3800);
   };
@@ -1397,7 +1394,7 @@ function g2Hat(){
 
 /* ---- 3. leo tháp ---- */
 function g2Tower(){
-  const S = g2St = {f:0, n:0}, TOP = 10, MAX = 16;
+  const S = g2St = {f:0, n:0, best:0}, TOP = 10, MAX = 16;
   g2Box().innerHTML = g2Title("Leo tháp") + `<p class="muted" style="margin:0 0 8px">Trả lời đúng thì leo lên một tầng, sai thì tụt xuống một tầng. Lên tới tầng ${TOP} là thắng. Có tối đa ${MAX} câu.</p><div class="g2hat"><div id="g2-tw"></div><div><p style="font-size:20px"><b>Tầng <span id="g2-f">0</span>/${TOP}</b> · Câu <span id="g2-n">1</span>/${MAX}</p><div id="g2-q" class="g2q"></div></div></div>`;
   const paint = () => {
     let h = ""; for(let k=TOP;k>=1;k--){ const y = (TOP-k)*34 + 20; h += `<rect x="40" y="${y}" width="150" height="30" rx="5" fill="${k===S.f?"#f6c445":k<S.f?"#cfe6d6":"#e3e9f2"}" stroke="#7a8da8" stroke-width="1.5"/><text x="115" y="${y+20}" text-anchor="middle" font-size="14" font-weight="700" fill="#172338">Tầng ${k}</text>`; }
@@ -1407,12 +1404,13 @@ function g2Tower(){
   };
   const turn = () => {
     paint();
-    if(S.f >= TOP || S.n >= MAX){ g2Box().innerHTML = g2Title("Leo tháp") + g2Again(S.f>=TOP ? "Em lên tới đỉnh tháp!" : `Hết câu rồi, em lên được tầng ${S.f}. Thử lại nhé!`); $("#g2-again").onclick = g2Tower; return; }
-    g2Ask($("#g2-q"), ok => { S.n++; S.f = ok ? S.f+1 : Math.max(0, S.f-1); turn(); });
+    if(S.f >= TOP || S.n >= MAX){ g2Finish(S.f>=TOP ? "Em lên tới đỉnh tháp!" : `Hết câu rồi, em lên được tầng ${S.best}.`, S.best/TOP, g2Tower); return; }
+    g2Ask($("#g2-q"), ok => { S.n++; S.f = ok ? S.f+1 : Math.max(0, S.f-1); S.best = Math.max(S.best, S.f); turn(); });
   };
   turn();
 }
-LES[2].games = true;
+LES[2].games = false;   // trò chơi nay nằm trong phần thực hành (có tính điểm)
+function gamePrac(kind){ return i => { g2Prac = i; shell(i, `<div id="g2-body"></div>`, true); ({race:g2Race, hat:g2Hat, tower:g2Tower})[kind](); }; }
 
 /* ================= Buổi 3: Bài 2. Thiết lập và cấu hình mạng LAN ================= */
 const lanArt = () => svg(580,430,
@@ -2692,6 +2690,15 @@ const ipOf = (k) => k==="A" ? dot(clsIp("A"),rint(0,255),rint(0,255),rint(1,254)
 let _id = 0; const mk = (label, extra={}) => ({id:"i"+(++_id), label, ...extra});
 
 /* Bật đèn bit: tạo số thập phân từ 8 bit */
+function taskValid(i){
+  const n = rint(1,200), ok = [dot(192,168,n,rint(2,200)), dot(10,rint(0,200),rint(0,200),rint(2,200)), dot(172,rint(16,31),rint(0,200),rint(2,200))];
+  pickTask(i, "valid"+i, "Chọn địa chỉ IP <b>đặt được</b> cho máy tính (viết đúng, không phải địa chỉ đặc biệt).", [
+    {q:"Địa chỉ nào đặt được?", o:[ok[0], dot(192,168,n,256), dot(192,168,n), dot(192,168,n,300)]},
+    {q:"Địa chỉ nào đặt được?", o:[ok[1], dot(10,0,0,256), dot(10,0,0), dot(256,1,1,1)]},
+    {q:"Mạng "+dot(192,168,n,0)+"/24. Địa chỉ nào đặt cho máy được?", o:[dot(192,168,n,50), dot(192,168,n,0), dot(192,168,n,255), dot(192,169,n,50)]},
+    {q:"Mỗi con số trong địa chỉ IPv4 lớn nhất là bao nhiêu?", o:["255","256","100","99"]}
+  ]);
+}
 function bitsTask(i){
   const st = cfg(i, () => ({nums: many([10,172,192,168,200,100,64,224,140,50,255,31,96,128,5,250,12,34],4), bits:{}}));
   const W8 = [128,64,32,16,8,4,2,1];
@@ -2787,13 +2794,13 @@ function taskCmd2(i){
   cmdTask(i, c);
 }
 LES[2].tasks = [
-  {name:"Bật đèn bit", level:"Dễ", min:6, max:1, run:bitsTask},
+  {name:"Chọn địa chỉ IP đặt được", level:"Dễ", min:5, max:1, run:taskValid},
   {name:"Phân loại lớp địa chỉ", level:"Dễ", min:8, max:1.5, run:taskClass},
   {name:"Địa chỉ riêng và công cộng", level:"Dễ", min:6, max:1, run:taskPrivate},
-  {name:"Tính địa chỉ mạng và quảng bá", level:"Vừa", min:10, max:1.5, run:taskCalc},
+  {name:"Trò chơi: Đua xe", level:"Dễ", min:8, max:1.5, run:gamePrac("race")},
   {name:"Đặt IP cho mạng LAN", level:"Vừa", min:10, max:1.5, run:taskAssign},
-  {name:"Trò chơi: cùng mạng hay khác mạng", level:"Dễ", min:6, max:1, run:gameSame},
-  {name:"Cấu hình IPv4 trên Windows", level:"Vừa", min:8, max:1.5, run:taskCfgIp},
+  {name:"Trò chơi: Chiếc nón kỳ diệu", level:"Dễ", min:6, max:1, run:gamePrac("hat")},
+  {name:"Trò chơi: Leo tháp", level:"Dễ", min:8, max:1.5, run:gamePrac("tower")},
   {name:"Lệnh ipconfig và ping", level:"Vừa", min:8, max:1, run:taskCmd2}
 ];
 
