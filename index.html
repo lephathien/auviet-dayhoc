@@ -330,6 +330,18 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
 .zone.row.wide .zl{width:46%;font-size:14.5px}
 .pic pre.mini{margin:0;background:#0c0f14;color:#dfe5ee;font:12.5px/1.45 Consolas,'DejaVu Sans Mono',monospace;padding:8px 10px;border-radius:8px;width:100%;white-space:pre-wrap;text-align:left}
 
+/* ---- thực hành: ẩn hiện (làm mờ cả bảng, chỉ rõ quanh con trỏ) ---- */
+.fogged{position:relative}
+.fog{position:absolute;inset:-6px;z-index:6;display:block;pointer-events:none;border-radius:12px;--r:.1px;--f:34px;--mx:-999px;--my:-999px;
+  background:rgba(232,239,249,.5);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  -webkit-mask-image:radial-gradient(circle at var(--mx) var(--my),transparent calc(var(--r) - var(--f)),#000 var(--r));
+  mask-image:radial-gradient(circle at var(--mx) var(--my),transparent calc(var(--r) - var(--f)),#000 var(--r))}
+.fog::after{content:"Rê chuột hoặc chạm vào bảng để đọc";position:absolute;left:50%;top:8px;transform:translateX(-50%);background:var(--navy);color:#fff;font:600 13px/1 system-ui,sans-serif;padding:7px 12px;border-radius:99px;white-space:nowrap}
+.fog.on::after{display:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.fog{background:rgba(232,239,249,.97)}}
+@media print{.fogged{display:none}}
+
 </style>
 </head>
 <body class="at-login">
@@ -380,6 +392,7 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
     </div>
     <div class="art"></div>
   </div>
+  <div class="panel" id="h-review" style="margin:0 0 14px"></div>
   <ol class="steps">
     <li><span class="ic" data-ic="laptop"></span><b>Học lý thuyết</b><p class="muted"><span id="h-tmin"></span> phút. <span id="h-ns"></span> slide có hình minh họa và câu hỏi nhanh.</p><button data-go="slides">Xem slide</button></li>
     <li><span class="ic" data-ic="pc"></span><b id="h-qname">Trắc nghiệm</b><p class="muted"><span id="h-qmin"></span> phút. <span id="h-quiz"></span></p><button data-go="quizintro" id="h-qbtn">Làm bài</button></li>
@@ -438,6 +451,11 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
   <p class="sheet-status" role="status"></p>
   <div class="pwrap"><div><nav class="plist" id="p-tabs"></nav><div id="p-redo"></div></div><div class="panel" id="p-body"></div></div>
   <div class="veil" id="p-veil"><div class="panel"><h2 style="color:var(--red);margin-top:0">Em vừa rời màn hình thực hành</h2><p id="p-veil-text"></p><button id="p-veil-ok">Quay lại làm bài</button></div></div>
+</section>
+
+<section id="v-review" class="hidden">
+  <div class="bar"><button class="ghost" data-go="home">Quay lại</button><h1 style="margin:0 0 0 6px">Ôn bài cũ</h1><span class="sp"></span><span class="stat">Câu<b id="rv-no"></b></span></div>
+  <div class="panel" style="max-width:760px;margin:0 auto"><div id="rv-body"></div></div>
 </section>
 
 <section id="v-result" class="hidden">
@@ -772,10 +790,53 @@ function renderHome(){
   $("#hello").textContent = `Chào ${me.name}. Làm lần lượt ba phần bên dưới.`;
   $("#h-quiz").textContent = best ? `Điểm cao nhất: ${best.score}/10. Làm lại để tăng điểm.` : `${nQ} câu, soi bằng kính lúp, rời màn hình bị trừ điểm.` + (L.quiz.perQ ? ` Mỗi câu ${L.quiz.perQ} giây.` : "");
   $("#h-qbtn").textContent = best ? "Làm lại" : "Làm bài";
+  renderReviewBox();
   const st = S();
   $("#h-prac").textContent = st.practice && st.practice.d ? `Điểm cao nhất: ${pracBest()}/${pMax()}.` : `${TASKS.length} câu, có kéo thả sơ đồ mạng và trò chơi.`;
 }
 
+/* ---------- ôn bài cũ: 10 câu của buổi trước, không tính điểm, không ghi lên Supabase, báo đúng sai để ôn ---------- */
+let rvSet = [], rvK = 0, rvOk = 0;
+function reviewPool(n){
+  const P = LES[n]; if(!P) return [];
+  const out = [];
+  P.bank.forEach(q => {
+    if(Array.isArray(q)){ if(!q[3]) out.push({t:q[1], o:q[2]}); }
+    else { try{ const a = q.gen(); if(!a[2]) out.push({t:a[0], o:a[1]}); }catch(e){} }
+  });
+  return out;
+}
+function renderReviewBox(){
+  const box = $("#h-review"), prev = reviewPool(lessonNo-1);
+  box.classList.toggle("hidden", !prev.length);
+  if(!prev.length) return;
+  box.innerHTML = `<b>Ôn bài cũ trước khi học bài mới</b><p class="muted" style="margin:4px 0 10px">10 câu của Buổi ${lessonNo-1}. Không tính điểm, làm xong có báo đúng sai để em ôn lại.</p><button id="rv-go">Ôn 10 câu</button>`;
+  $("#rv-go").onclick = () => {
+    rvSet = shuffle(prev).slice(0,10).map(q => ({t:q.t, o:shuffle(q.o.map((x,i)=>({x,ok:i===0})))})); rvK = 0; rvOk = 0;
+    show("review"); renderReview();
+  };
+}
+function renderReview(){
+  const body = $("#rv-body");
+  if(rvK >= rvSet.length){
+    $("#rv-no").textContent = "Xong";
+    body.innerHTML = `<h2 style="margin-top:0">Em đúng ${rvOk}/${rvSet.length} câu</h2><p class="muted">Phần ôn không tính điểm. Em vào học bài mới nhé.</p><p><button id="rv-done">Về trang buổi học</button> <button class="ghost" id="rv-again">Ôn lại bộ khác</button></p>`;
+    $("#rv-done").onclick = () => show("home"); $("#rv-again").onclick = () => $("#rv-go") ? $("#rv-go").click() : show("home");
+    return;
+  }
+  const q = rvSet[rvK]; $("#rv-no").textContent = `${rvK+1}/${rvSet.length}`;
+  body.innerHTML = `<p style="font-size:18px;margin-top:0">${q.t}</p><div class="choices" id="rv-ch" style="display:flex;flex-direction:column;gap:8px"></div><p id="rv-fb" class="fb" aria-live="polite"></p>`;
+  q.o.forEach(o => {
+    const b = el("button",{textContent:o.x, className:"ghost"}); b.style.cssText = "text-align:left;font-weight:400;font-size:16px;height:auto;padding:12px 14px";
+    b.onclick = () => {
+      if(q.done) return; q.done = true; if(o.ok) rvOk++;
+      [...$("#rv-ch").children].forEach((c,i) => { c.disabled = true; if(q.o[i].ok) c.style.borderColor = "#1d7f4a", c.style.background = "#eaf6ee"; else if(c===b) c.style.borderColor = "#c4313f", c.style.background = "#fdecee"; });
+      $("#rv-fb").innerHTML = (o.ok ? "<b style='color:#1d7f4a'>Đúng.</b> " : "<b style='color:#c4313f'>Chưa đúng.</b> Đáp án đúng đã tô xanh. ") + `<button id="rv-next">${rvK+1<rvSet.length?"Câu sau":"Xem kết quả"}</button>`;
+      $("#rv-next").onclick = () => { rvK++; renderReview(); };
+    };
+    $("#rv-ch").appendChild(b);
+  });
+}
 function videoLink(){ return `<a class="video" href="${CONFIG.videoBamCap}" target="_blank" rel="noopener">&#9654; Xem video bấm cáp</a>`; }
 /* ---------- slide: bên trái là chữ, bên phải là hình hoặc sơ đồ ---------- */
 const line = (a,b,c,d,col="#7a8da8",w=3) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -1887,7 +1948,7 @@ function startPractice(){
   }
   pBlind = false; $("#v-practice").classList.remove("blind");
   clearInterval(pTick); pTick = setInterval(pClock, 500);
-  $("#p-rules").textContent = `Mỗi câu chốt một lần và chỉ báo điểm, không báo chỗ đúng sai. Chụp màn hình hoặc rời cửa sổ làm bài sẽ bị ghi nhận (từ lần thứ ${P_FREE+1}, mỗi lần trừ ${P_PEN} điểm).`;
+  $("#p-rules").textContent = `Mỗi câu chốt một lần và chỉ báo điểm, không báo chỗ đúng sai. Bảng bài làm bị làm mờ: em rê chuột (hoặc chạm) vào chỗ cần đọc thì chỗ đó mới rõ. Chụp màn hình hoặc rời cửa sổ làm bài sẽ bị ghi nhận (từ lần thứ ${P_FREE+1}, mỗi lần trừ ${P_PEN} điểm).`;
   renderTab();
 }
 function pClock(){
@@ -1928,8 +1989,41 @@ function lockedView(i){
 }
 /* khung một câu: tiêu đề, nội dung, nút Chốt câu (bấm hai lần để chốt) */
 function shell(i, html, game){
-  $("#p-body").innerHTML = `<h2 style="margin-top:0">${TASKS[i].name}</h2>${html}` + (game ? "" : `<div class="commit"><button id="chk">Chốt câu này</button><span class="fb" id="fb" aria-live="polite">Chốt xong không sửa được. Web chỉ báo điểm của câu.</span></div>`);
+  const fog = FOG.on && !game;     // câu thường: bảng bị làm mờ, chỉ rõ quanh con trỏ. Trò chơi có đồng hồ thì để nguyên.
+  $("#p-body").innerHTML = `<h2 style="margin-top:0">${TASKS[i].name}</h2>` + (fog ? `<div class="fogged" id="p-fogged">${html}<i class="fog" id="p-fog" aria-hidden="true"></i></div>` : html)
+    + (game ? "" : `<div class="commit"><button id="chk">Chốt câu này</button><span class="fb" id="fb" aria-live="polite">Chốt xong không sửa được. Web chỉ báo điểm của câu.</span></div>`);
+  if(fog) fogShow();
 }
+
+/* ---------- ẩn hiện: cả bảng bị làm mờ, chỉ vùng quanh con trỏ hoặc ngón tay là rõ ----------
+   Ảnh chụp màn hình (hoặc chụp bằng điện thoại) chỉ rõ đúng một vùng nhỏ, phần còn lại là mờ nên đưa cho ChatGPT không đọc được đề.
+   Tắt hẳn: đổi on thành false. r là bán kính vùng rõ (px), feather là độ mờ dần ở mép. */
+const FOG = {on:true, r:170, rTouch:140, feather:34, lift:64};
+let fogXY = null, fogTimer = 0;
+function fogClose(){ const f = $("#p-fog"); if(f) f.style.setProperty("--r", "0.1px"); }
+function fogShow(){ if(fogXY && Date.now() - fogXY.t < 2600) fogAt(fogXY.x, fogXY.y, fogXY.touch); }
+function fogAt(x, y, touch){
+  const f = $("#p-fog"); fogXY = {x, y, touch, t: Date.now()};
+  if(!f) return;
+  const b = f.getBoundingClientRect();
+  if(x < b.left-30 || x > b.right+30 || y < b.top-30 || y > b.bottom+30){ fogClose(); return; }
+  f.style.setProperty("--mx", (x-b.left)+"px"); f.style.setProperty("--my", (y-b.top-(touch?FOG.lift:0))+"px");
+  f.style.setProperty("--r", (touch?FOG.rTouch:FOG.r)+"px"); f.style.setProperty("--f", FOG.feather+"px"); f.classList.add("on");
+  clearTimeout(fogTimer); if(touch) fogTimer = setTimeout(fogClose, 2600);   // ngón tay nhấc lên thì vùng rõ tắt sau 2,6 giây
+}
+let fogRaf = 0;
+const fogMove = (x, y, touch) => { if(view!=="practice") return; cancelAnimationFrame(fogRaf); fogRaf = requestAnimationFrame(() => fogAt(x, y, touch)); };
+document.addEventListener("pointermove", e => fogMove(e.clientX, e.clientY, e.pointerType==="touch"));
+document.addEventListener("pointerdown", e => fogMove(e.clientX, e.clientY, e.pointerType==="touch"));
+document.addEventListener("touchmove", e => { const t = e.touches[0]; if(t) fogMove(t.clientX, t.clientY, true); }, {passive:true});
+document.addEventListener("pointerleave", () => fogClose());
+document.addEventListener("mouseleave", () => fogClose());
+addEventListener("scroll", () => { if(view==="practice" && fogXY && Date.now()-fogXY.t < 2600) fogAt(fogXY.x, fogXY.y, fogXY.touch); }, true);
+document.addEventListener("focusin", e => {      // dùng bàn phím (Tab, gõ vào ô): vùng rõ chạy theo ô đang chọn
+  if(view!=="practice" || !e.target.closest || !e.target.closest("#p-fogged")) return;
+  const r = e.target.getBoundingClientRect(); if(fogXY && Date.now()-fogXY.t < 1500) return;
+  fogAt(r.left + r.width/2, r.top + r.height/2, false);
+});
 function commitBtn(i, grade){
   const b = $("#chk"); let armed = 0;
   b.onclick = () => {
