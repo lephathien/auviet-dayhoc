@@ -357,6 +357,12 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
 @media (max-width:760px){.g2hat{grid-template-columns:1fr}}
 #p-body.cover .card.open .opts button{color:inherit!important;text-shadow:none!important}
 
+/* chiếu màn hình giảng viên */
+#live{position:fixed;inset:0;z-index:2000;background:#000;display:flex;align-items:center;justify-content:center}
+#live.hidden{display:none}
+#live video{width:100%;height:100%;object-fit:contain;background:#000}
+#live-t{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(15,42,85,.85);color:#fff;padding:6px 16px;border-radius:99px;font-weight:600;font-size:14px}
+
 </style>
 </head>
 <body class="at-login">
@@ -490,11 +496,16 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
   </div>
 </section>
 
+<div id="live" class="hidden" role="dialog" aria-label="Màn hình giảng viên"><video id="live-v" autoplay playsinline muted></video><div id="live-t">Thầy đang chiếu màn hình</div></div>
+
 <section id="v-teacher" class="hidden">
   <div class="panel">
     <h1>Dành cho giảng viên</h1>
     <div id="t-area">
       <p><button id="t-quantri">Quản lý lớp và điểm</button> <button class="ghost" data-go="slides">Trình chiếu slide</button></p>
+      <h2>Chiếu màn hình cho cả lớp</h2>
+      <p>Chọn lớp, bấm Bắt đầu chiếu, rồi chọn cửa sổ hoặc màn hình cần chiếu. Máy học viên của lớp đang mở web sẽ tự hiện màn hình của thầy. Máy đang làm trắc nghiệm thì chờ làm xong. Việc này không ảnh hưởng điểm.</p>
+      <p><select id="lv-cls" aria-label="Chọn lớp"></select> <button id="lv-go">Bắt đầu chiếu</button> <button class="ghost hidden" id="lv-stop">Dừng chiếu</button> <span id="lv-info" class="muted"></span></p>
       <h2>Bảng điểm của lớp</h2>
       <p><button class="ghost" id="t-sheet">Kiểm tra kết nối và cập nhật danh sách</button> <span id="t-sheet-msg"></span></p>
       <h2>Gộp điểm cả lớp</h2>
@@ -650,6 +661,7 @@ $$("[data-ic]").forEach(a => a.innerHTML = ic(a.dataset.ic));
 function show(v){
   if(me && doingNo() && v!=="quiz") return;
   view = v;
+  if(v==="teacher" && typeof lvFillCls==="function") lvFillCls();
   if(v==="login") dongQuanTri();   // về màn đăng nhập của học viên là khóa khu giảng viên
   document.body.classList.toggle("at-login", v==="login");
   document.body.classList.toggle("at-quiz", v==="quiz");
@@ -801,6 +813,7 @@ function renderLessons(){
   });
 }
 $("#h-qmin").textContent = CONFIG.quizMinutes;
+$("#lv-go").onclick = () => lvStart(); $("#lv-stop").onclick = () => lvStop();
 const quizCount = () => Object.values(L.pick).reduce((a,b)=>a+b,0);
 function setLesson(n){ lessonNo = n; L = LES[n]; SLIDES = L.slides; BANK = L.bank; TASKS = L.tasks; sIdx = 0; }
 function openLesson(n){ setLesson(n); show("home"); }
@@ -1413,6 +1426,119 @@ function g2Tower(){
 }
 LES[2].games = false;   // trò chơi nay nằm trong phần thực hành (có tính điểm)
 function gamePrac(kind){ return i => { g2Prac = i; shell(i, `<div id="g2-body"></div>`, true); ({race:g2Race, hat:g2Hat, tower:g2Tower})[kind](); }; }
+
+/* ================= Chiếu màn hình giảng viên cho cả lớp (WebRTC) =================
+   Hình đi thẳng từ máy thầy sang máy học viên. Tín hiệu bắt tay đi qua kênh Broadcast của Supabase Realtime
+   (kênh tạm, không ghi bảng nào, không đụng vào điểm). Máy đang làm trắc nghiệm thì chờ, không bị ngắt giờ. */
+const LV = {ws:null, topic:"", role:"", cls:"", ready:false, ref:0, hb:null, retry:0, closed:true, onmsg:null, onready:null};
+const lvUrl = () => window.LV_WS_TEST || (CONFIG.supabaseUrl.replace(/^http/,"ws").replace(/\/+$/,"") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(CONFIG.supabaseKey) + "&vsn=1.0.0");
+const lvIce = {iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+function lvClose(){
+  LV.closed = true; LV.ready = false; clearInterval(LV.hb); clearTimeout(LV.rt);
+  if(LV.ws){ try{ LV.ws.onclose = null; LV.ws.close(); }catch(e){} LV.ws = null; }
+}
+function lvOpen(cls, role, onmsg, onready){
+  lvClose(); LV.closed = false; LV.role = role; LV.cls = cls; LV.onmsg = onmsg; LV.onready = onready;
+  LV.topic = "realtime:live-" + String(cls).toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  let ws; try{ ws = new WebSocket(lvUrl()); }catch(e){ return lvRetry(); }
+  LV.ws = ws;
+  ws.onopen = () => {
+    ws.send(JSON.stringify({topic:LV.topic, event:"phx_join", payload:{config:{broadcast:{self:false, ack:false}, presence:{key:""}, postgres_changes:[], private:false}}, ref:"join"}));
+    LV.hb = setInterval(() => { try{ ws.send(JSON.stringify({topic:"phoenix", event:"heartbeat", payload:{}, ref:"hb"+(++LV.ref)})); }catch(e){} }, 25000);
+  };
+  ws.onmessage = e => {
+    let m; try{ m = JSON.parse(e.data); }catch(_){ return; }
+    if(m.event==="phx_reply" && m.ref==="join"){ if(m.payload && m.payload.status==="ok"){ LV.ready = true; LV.retry = 0; if(LV.onready) LV.onready(); } }
+    else if(m.event==="broadcast" && m.topic===LV.topic && m.payload && m.payload.event==="sig"){ try{ LV.onmsg(m.payload.payload || {}); }catch(err){ console.warn(err); } }
+  };
+  ws.onclose = () => { LV.ready = false; clearInterval(LV.hb); if(!LV.closed) lvRetry(); };
+  ws.onerror = () => {};
+}
+function lvRetry(){ clearTimeout(LV.rt); LV.rt = setTimeout(() => { if(!LV.closed) lvOpen(LV.cls, LV.role, LV.onmsg, LV.onready); }, Math.min(15000, 1500*(++LV.retry))); }
+function lvSend(obj){ if(LV.ready && LV.ws && LV.ws.readyState===1) LV.ws.send(JSON.stringify({topic:LV.topic, event:"broadcast", payload:{type:"broadcast", event:"sig", payload:obj}, ref:String(++LV.ref)})); }
+const lvIceDone = (pc, ms) => new Promise(res => { if(pc.iceGatheringState==="complete") return res(); const t = setTimeout(res, ms); pc.addEventListener("icegatheringstatechange", () => { if(pc.iceGatheringState==="complete"){ clearTimeout(t); res(); } }); });
+
+/* ---------- máy giảng viên ---------- */
+const LT = {stream:null, peers:{}, on:false, announce:null, chain:Promise.resolve(), tick:null};
+function lvFillCls(){
+  const sel = $("#lv-cls"); if(!sel || sel.options.length) return;
+  const names = (typeof dm !== "undefined" && dm && dm.lop) ? Object.keys(dm.lop) : [];
+  names.forEach(n => sel.appendChild(new Option(n, n)));
+  if(!names.length) sel.appendChild(new Option("Chưa có danh sách lớp", ""));
+}
+async function lvStart(){
+  const cls = $("#lv-cls").value, info = $("#lv-info");
+  if(!cls){ info.textContent = "Chọn lớp trước."; return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){ info.textContent = "Trình duyệt này không hỗ trợ chia sẻ màn hình. Dùng Chrome hoặc Edge."; return; }
+  try{ LT.stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:12, max:15}}, audio:false}); }
+  catch(e){ info.textContent = "Chưa chọn màn hình để chiếu."; return; }
+  LT.on = true; LT.peers = {};
+  LT.stream.getVideoTracks()[0].addEventListener("ended", lvStop);
+  $("#lv-go").classList.add("hidden"); $("#lv-stop").classList.remove("hidden"); $("#lv-cls").disabled = true;
+  lvOpen(cls, "T", lvTeacherMsg, () => { lvSend({t:"live"}); });
+  clearInterval(LT.announce); LT.announce = setInterval(() => lvSend({t:"live"}), 5000);
+  clearInterval(LT.tick); LT.tick = setInterval(() => {
+    const n = Object.values(LT.peers).filter(p => p.connectionState==="connected").length;
+    $("#lv-info").textContent = LV.ready ? `Đang chiếu cho lớp ${cls}. Đã nối: ${n} máy.` : "Đang nối máy chủ tín hiệu...";
+  }, 1000);
+}
+function lvStop(){
+  if(!LT.on) return; LT.on = false;
+  lvSend({t:"stop"}); clearInterval(LT.announce); clearInterval(LT.tick);
+  Object.values(LT.peers).forEach(p => { try{ p.close(); }catch(e){} }); LT.peers = {};
+  if(LT.stream){ LT.stream.getTracks().forEach(t => t.stop()); LT.stream = null; }
+  setTimeout(lvClose, 300);
+  $("#lv-go").classList.remove("hidden"); $("#lv-stop").classList.add("hidden"); $("#lv-cls").disabled = false; $("#lv-info").textContent = "Đã dừng chiếu.";
+}
+function lvTeacherMsg(m){
+  if(!LT.on) return;
+  if(m.t==="join" && m.sid) LT.chain = LT.chain.then(() => lvOffer(m.sid)).then(() => new Promise(r => setTimeout(r, 150))).catch(e => console.warn(e));
+  else if(m.t==="answer" && m.from && LT.peers[m.from] && LT.peers[m.from].signalingState==="have-local-offer") LT.peers[m.from].setRemoteDescription({type:"answer", sdp:m.sdp}).catch(e => console.warn(e));
+}
+async function lvOffer(sid){
+  if(!LT.on || !LT.stream) return;
+  const old = LT.peers[sid]; if(old){ try{ old.close(); }catch(e){} }
+  const pc = new RTCPeerConnection(lvIce); LT.peers[sid] = pc;
+  const tr = LT.stream.getVideoTracks()[0];
+  pc.addTransceiver(tr, {direction:"sendonly", streams:[LT.stream], sendEncodings:[{maxBitrate:900000, scaleResolutionDownBy:1.5, maxFramerate:12}]});
+  pc.onconnectionstatechange = () => { if(["failed","closed"].includes(pc.connectionState) && LT.peers[sid]===pc) delete LT.peers[sid]; };
+  await pc.setLocalDescription(await pc.createOffer());
+  await lvIceDone(pc, 2500);
+  lvSend({t:"offer", to:sid, sdp:pc.localDescription.sdp});
+}
+
+/* ---------- máy học viên ---------- */
+const LS = {id:Math.random().toString(36).slice(2,10), pc:null, asked:0};
+const lvCanShow = () => !(me && doingNo());      // đang làm trắc nghiệm thì để làm xong, không ngắt giờ
+function lvHide(){ $("#live").classList.add("hidden"); const v = $("#live-v"); v.srcObject = null; }
+function lvEnd(){ if(LS.pc){ try{ LS.pc.close(); }catch(e){} LS.pc = null; } lvHide(); }
+function lvStudentMsg(m){
+  if(m.t==="live"){
+    const st = LS.pc && LS.pc.connectionState;
+    if(lvCanShow() && st!=="connected" && st!=="connecting" && Date.now()-LS.asked > 7000){
+      LS.asked = Date.now(); setTimeout(() => lvSend({t:"join", sid:LS.id, name: me ? me.name : ""}), Math.random()*2500);
+    }
+  } else if(m.t==="offer" && m.to===LS.id){ lvAnswer(m.sdp); }
+  else if(m.t==="stop"){ lvEnd(); }
+}
+async function lvAnswer(sdp){
+  if(!lvCanShow()) return;
+  if(LS.pc){ try{ LS.pc.close(); }catch(e){} }
+  const pc = new RTCPeerConnection(lvIce); LS.pc = pc;
+  pc.ontrack = e => { const v = $("#live-v"); v.srcObject = e.streams[0] || new MediaStream([e.track]); $("#live").classList.remove("hidden"); v.play().catch(() => {}); };
+  pc.onconnectionstatechange = () => { if(["failed","closed","disconnected"].includes(pc.connectionState) && LS.pc===pc){ LS.asked = 0; lvEnd(); } };
+  await pc.setRemoteDescription({type:"offer", sdp});
+  await pc.setLocalDescription(await pc.createAnswer());
+  await lvIceDone(pc, 2500);
+  lvSend({t:"answer", from:LS.id, sdp:pc.localDescription.sdp});
+}
+/* học viên đăng nhập thì tự nghe kênh của lớp mình; đăng xuất thì ngắt */
+setInterval(() => {
+  if(LV.role==="T" && LT.on) return;
+  if(me && me.cls){
+    if(LV.closed || LV.role!=="S" || LV.cls!==me.cls) lvOpen(me.cls, "S", lvStudentMsg, () => {});
+  } else if(!LV.closed && LV.role==="S"){ lvClose(); lvEnd(); }
+}, 3000);
 
 /* ================= Buổi 3: Bài 2. Thiết lập và cấu hình mạng LAN ================= */
 const lanArt = () => svg(580,430,
