@@ -344,6 +344,43 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
 /* thẻ úp: chữ trên thẻ kéo thả và nút lựa chọn bị mờ, rê chuột / chạm / chọn / kéo thì hiện */
 #p-body.cover .dchip:not(:hover):not(.sel):not(:focus) span{filter:blur(6px);opacity:.8}
 #p-body.cover .card .opts button:not(:hover):not(.on):not(:focus){color:transparent;text-shadow:0 0 9px #34507a}
+/* thẻ úp cả hình lẫn tên (dnd có flip): đưa chuột hoặc chạm vào thẻ nào thì thẻ đó hiện, vào ô rồi thì lật ra luôn */
+.dchip.flip{width:172px;height:42px;box-sizing:border-box;position:relative}
+.dchip.flip.kin{width:142px;height:36px;justify-content:center}
+.zone .dchip.flip.up{width:auto;height:auto;padding:2px 8px;white-space:nowrap}
+.zone .dchip.flip.up svg{width:36px;height:27px}
+@media (min-width:761px){.dnd.fl .zl{white-space:nowrap;font-size:12px;letter-spacing:-.1px}}
+@media (max-width:760px){.dnd.fl .zone .dchip.flip.up{padding:0 6px}.dnd.fl .zone .dchip.flip.up svg{width:33px;height:25px}.dnd.fl .zone .dchip.flip.up svg~span{display:none}.dnd.fl .zone:has(.dchip) .zl{display:none}.dchip.flip{width:calc(50% - 4px)}.dchip.flip.kin{width:142px}.zone .dchip.flip.kin{width:100%;height:auto;min-height:26px;font-size:12px;padding:0}}
+#p-body.cover .dchip.flip span{filter:none!important;opacity:1!important}
+#p-body.cover .dchip.flip.down>*{visibility:hidden}
+#p-body.cover .dchip.flip.down::after{content:"?";position:absolute;inset:3px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:800;background:var(--navy);box-shadow:inset 0 0 0 2px var(--navy),inset 0 0 0 3px #ffffff59}
+#p-body.cover .dchip.flip.down.sel>*,#p-body.cover .dchip.flip.down:focus-visible>*{visibility:visible}
+#p-body.cover .dchip.flip.down.sel::after,#p-body.cover .dchip.flip.down:focus-visible::after{display:none}
+/* câu chọn đáp án có che (hide): đưa chuột hoặc chạm vào thẻ nào thì câu hỏi thẻ đó mới hiện, đáp án hiện từng cái */
+#p-body.cover .cards.hide .q{position:relative;min-height:64px}
+#p-body.cover .cards.hide .card:not(.look) .q span{visibility:hidden}
+#p-body.cover .cards.hide .card:not(.look) .q::after{content:"Chạm vào đây để xem câu hỏi";text-wrap:balance;position:absolute;inset:0;display:grid;place-items:center;text-align:center;border-radius:8px;background:var(--navy);color:#fff;font-size:13px;font-weight:600;padding:0 10px}
+#p-body.cover .cards.hide .opts button{width:100%;position:relative}
+#p-body.cover .cards.hide .opts button:not(:hover):not(.on):not(:focus-visible){color:transparent;text-shadow:none;background:#e3eaf4}
+#p-body.cover .cards.hide .opts button:not(:hover):not(.on):not(:focus-visible)::after{content:"Đáp án " attr(data-l);position:absolute;inset:0;display:grid;place-items:center;color:#4a5b76}
+.dchip.flip.new{animation:flipin .3s ease-out}
+@keyframes flipin{from{transform:rotateY(85deg)}}
+/* bảng bị che: đưa chuột hoặc chạm vào dòng nào thì địa chỉ dòng đó mới hiện */
+#p-body.cover tr.peek{cursor:help}
+#p-body.cover tr.peek td.hid{position:relative}
+#p-body.cover tr.peek:not(.on) td.hid span{visibility:hidden}
+#p-body.cover tr.peek:not(.on) td.hid::after{content:"Chạm để xem";position:absolute;left:8px;top:50%;transform:translateY(-50%);background:var(--navy);color:#fff;border-radius:6px;padding:5px 12px;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){
+#p-body.cover .cards.hide .card:not(.look) .q::after{content:"Đưa chuột vào đây để xem câu hỏi"}
+#p-body.cover .cards.hide .card:hover .q span{visibility:visible!important}
+#p-body.cover .cards.hide .card:hover .q::after{display:none!important}
+#p-body.cover .dchip.flip.down:hover>*{visibility:visible}
+#p-body.cover .dchip.flip.down:hover::after{display:none}
+#p-body.cover tr.peek:not(.on) td.hid::after{content:"Đưa chuột vào đây để xem"}
+#p-body.cover tr.peek:hover td.hid span{visibility:visible!important}
+#p-body.cover tr.peek:hover td.hid::after{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){.dchip.flip.new{animation:none}}
 
 .g2menu{display:flex;gap:10px;flex-wrap:wrap}
 .g2opts{display:flex;flex-direction:column;gap:8px}
@@ -2342,19 +2379,22 @@ document.addEventListener("keydown", e => {
 const inField = t => t && t.closest && t.closest("input,textarea,select");
 ["contextmenu","copy","cut","dragstart"].forEach(ev => document.addEventListener(ev, e => { if(view==="practice" && !inField(e.target)) e.preventDefault(); }));
 document.addEventListener("selectstart", e => { if(view==="practice" && !inField(e.target)) e.preventDefault(); });
+/* bảng bị che trên điện thoại: chạm dòng nào hiện dòng đó, chạm chỗ khác thì che lại (máy tính chỉ cần đưa chuột vào) */
+document.addEventListener("pointerdown", e => { if(view!=="practice") return; const r = e.target.closest && e.target.closest("tr.peek"), was = r && r.classList.contains("on"); document.querySelectorAll("tr.peek.on").forEach(x => x.classList.remove("on")); if(r && e.pointerType!=="mouse" && !was) r.classList.add("on"); });
 
 /* ---------- câu chọn đáp án theo thẻ ---------- */
 /* Trong mỗi dòng, phương án ĐẦU TIÊN (vị trí 0) là đáp án đúng; web xáo thứ tự khi hiện */
-function pickTask(index, key, intro, rows){
+function pickTask(index, key, intro, rows, hide){
   const st = mine(key, () => ({order: shuffle(rows.map((_,i)=>i)), opt: rows.map(r => r.show || shuffle(r.o.map((_,i)=>i))), pick:{}}));
-  shell(index, `<p>${intro}</p><div class="cards" id="cards"></div>`);
+  shell(index, `<p>${intro}</p><div class="cards${hide?" hide":""}" id="cards"></div>`);
   const paint = () => {
     $("#cards").innerHTML = "";
     st.order.forEach(i => {
-      const r = rows[i], card = el("div",{className:"card"+(r.o.every(x=>String(x).length<14)?" open":"")});
-      card.innerHTML = `<div class="pic${r.big?" big":""}">${r.pic||""}</div><div class="q">${r.q}</div><div class="opts"></div>`;
-      st.opt[i].forEach(o => {
-        const b = el("button",{textContent:r.o[o], className: st.pick[i]===o?"on":""});
+      const r = rows[i], card = el("div",{className:"card"+(!hide && r.o.every(x=>String(x).length<14)?" open":"")+(hide && st.look===i?" look":"")});
+      card.innerHTML = `<div class="pic${r.big?" big":""}">${r.pic||""}</div><div class="q">${hide?`<span>${r.q}</span>`:r.q}</div><div class="opts"></div>`;
+      if(hide) card.onpointerdown = e => { if(e.pointerType==="mouse") return; st.look = i; $("#cards").querySelectorAll(".card").forEach(x => x.classList.toggle("look", x===card)); };   // điện thoại: chạm thẻ nào hiện câu hỏi thẻ đó
+      st.opt[i].forEach((o,k) => {
+        const b = el("button",{textContent:r.o[o], className: st.pick[i]===o?"on":""}); b.dataset.l = "ABCD"[k];
         b.onclick = () => { st.pick[i]=o; paint(); };
         card.querySelector(".opts").appendChild(b);
       });
@@ -2372,19 +2412,21 @@ function dnd(i, c){
   const W = c.W || 900, H = c.H || 400;
   const st = mine("dnd"+i, () => ({place:{}, order: shuffle(c.items.map(x=>x.id)), sel:null}));
   const byId = Object.fromEntries(c.items.map(x=>[x.id,x])), zoneOf = Object.fromEntries(c.zones.map(z=>[z.id,z]));
-  shell(i, `${c.intro?`<p>${c.intro}</p>`:""}<div class="dnd" id="dnd"><div class="board" id="dboard" style="aspect-ratio:${W}/${H}">${c.art?`<svg viewBox="0 0 ${W} ${H}" class="bg" aria-hidden="true">${c.art}</svg>`:""}`
+  shell(i, `${c.intro?`<p>${c.intro}</p>`:""}<div class="dnd${c.flip?" fl":""}" id="dnd"><div class="board" id="dboard" style="aspect-ratio:${W}/${H}">${c.art?`<svg viewBox="0 0 ${W} ${H}" class="bg" aria-hidden="true">${c.art}</svg>`:""}`
     + c.zones.map(z => `<div class="zone${z.cap==="n"?" bin":""}${z.row?" row":""}${z.wide?" wide":""}" data-z="${z.id}" style="left:${z.x/W*100}%;top:${z.y/H*100}%;width:${z.w/W*100}%;height:${z.h/H*100}%"><b class="zl">${z.label||""}</b><div class="zi"></div></div>`).join("")
-    + `</div><p class="muted" style="margin:8px 0 4px">Kéo thẻ vào ô. Hoặc bấm thẻ rồi bấm ô. Kéo thẻ ra ngoài để lấy lại.</p><div class="tray" data-z="tray" id="dtray"></div></div>`);
+    + `</div><p class="muted" style="margin:8px 0 4px">${c.flip ? `Thẻ đang úp, đưa chuột hoặc chạm vào thẻ để xem. Kéo thẻ vào ô${c.flip==="kín" ? "" : " thì thẻ lật ra"}. Hoặc bấm thẻ rồi bấm ô. ` : "Kéo thẻ vào ô. Hoặc bấm thẻ rồi bấm ô. "}Kéo thẻ ra ngoài để lấy lại.</p><div class="tray" data-z="tray" id="dtray"></div></div>`);
   const root = $("#dnd"), tray = $("#dtray");
-  const chip = it => { const d = el("div",{className:"dchip"+(st.sel===it.id?" sel":""), tabindex:0}); d.dataset.id = it.id; d.setAttribute("role","button"); d.innerHTML = (it.icon?ic(it.icon,40,30):"") + `<span>${it.label}</span>`; return d; };
+  const chip = it => { const d = el("div",{className:"dchip"+(c.flip?" flip"+(st.place[it.id] && c.flip!=="kín"?" up"+(st.just===it.id?" new":""):" down")+(c.flip==="kín"?" kin":""):"")+(st.sel===it.id?" sel":""), tabindex:0}); d.dataset.id = it.id; d.setAttribute("role","button"); d.innerHTML = (it.icon?ic(it.icon,40,30):"") + `<span>${it.label}</span>`; return d; };
   const paint = () => {
     root.querySelectorAll(".zone .zi").forEach(z => z.innerHTML = ""); tray.innerHTML = "";
     st.order.forEach(id => { const z = st.place[id]; (z ? root.querySelector(`.zone[data-z="${z}"] .zi`) : tray).appendChild(chip(byId[id])); });
+    st.just = null;
   };
   const put = (id, z) => {
     if(!z) return;
     if(z === "tray"){ delete st.place[id]; return; }
-    if(zoneOf[z].cap !== "n") for(const o in st.place) if(st.place[o]===z && o!==id) delete st.place[o];
+    if(zoneOf[z].cap !== "n") for(const o in st.place) if(st.place[o]===z && o!==id){ if(c.flip && st.place[id]) st.place[o] = st.place[id]; else delete st.place[o]; }   // thẻ úp: hai thẻ trong ô thì đổi chỗ cho nhau
+    if(!st.place[id]) st.just = id;
     st.place[id] = z;
   };
   const zoneAt = (x,y) => { const e = document.elementFromPoint(x,y), t = e && e.closest(".zone,.tray"); return t && root.contains(t) ? t.dataset.z : null; };
@@ -2940,7 +2982,7 @@ function taskChain(i){
     const art = dev("cloud",80,80,120)+label(80,138,"Internet",17)+line(140,80,200,80,"#d3a500",6)+line(380,80,430,80,"#1769b5",5)+line(600,80,660,80,"#1769b5",5)
       + [225,475,725].map(x=>line(755,118,x,270,"#1769b5",3)).join("") + T(290,32,"Ô 1",16,"#5b6b83",700)+T(520,32,"Ô 2",16,"#5b6b83",700)+T(755,32,"Ô 3",16,"#5b6b83",700);
     const z = (id,x,y,label) => ({id,x,y,w:190,h:78,label});
-    return {W:900, H:390, art, items, ans, zones:[z("s1",195,44,"Nối với Internet"),z("s2",425,44,"Phân phối ra mạng"),z("s3",660,44,"Trung tâm của mạng sao"),z("s4",130,275,"Thiết bị 1 vào mạng"),z("s5",380,275,"Thiết bị 2 vào mạng"),z("s6",630,275,"Thiết bị 3 vào mạng")],
+    return {flip:true, W:900, H:390, art, items, ans, zones:[z("s1",195,44,"Nối với Internet"),z("s2",425,44,"Phân phối ra mạng"),z("s3",660,44,"Trung tâm của mạng sao"),z("s4",130,275,"Thiết bị 1 vào mạng"),z("s5",380,275,"Thiết bị 2 vào mạng"),z("s6",630,275,"Thiết bị 3 vào mạng")],
       intro:"Lắp sơ đồ mạng văn phòng: kéo thiết bị vào đúng ô, theo đường từ Internet ra các máy. Có 2 thiết bị không dùng đến."};
   });
   dnd(i, c);
@@ -2965,8 +3007,8 @@ function taskPlan(i){
     add(dot(192,168,n,1),"gw"); [11,12,13,14].forEach((h,k) => add(dot(192,168,n,h),"pc"+(k+1))); add(dot(192,168,n,50),"prn");
     [dot(192,168,n,21), dot(192,168,n+1,13), dot(192,168,n,255)].forEach(v => add(v,null));
     const zs = [["gw","Router (gateway)"],["pc1","PC1 giảng viên"],["pc2","PC2 học viên"],["pc3","PC3 học viên"],["pc4","PC4 học viên"],["prn","Máy in mạng"]];
-    return {W:900, H:250, items, ans, zones: zs.map((q,k)=>({id:q[0],x:6+(k%3)*298,y:6+Math.floor(k/3)*122,w:290,h:112,label:q[1]})),
-      intro:`<table><tr><th>Thiết bị</th><th>Địa chỉ trong bảng quy hoạch</th></tr><tr><td>Router (gateway)</td><td>192.168.${n}.1</td></tr><tr><td>PC1, PC2, PC3, PC4</td><td>192.168.${n}.11, .12, .13, .14</td></tr><tr><td>Máy in mạng</td><td>192.168.${n}.50</td></tr></table><p>Kéo địa chỉ IP vào đúng thiết bị theo bảng. Có 3 địa chỉ không nằm trong bảng.</p>`};
+    return {flip:"kín", W:900, H:250, items, ans, zones: zs.map((q,k)=>({id:q[0],x:6+(k%3)*298,y:6+Math.floor(k/3)*122,w:290,h:112,label:q[1]})),
+      intro:`<table><tr><th>Thiết bị</th><th>Địa chỉ trong bảng quy hoạch</th></tr><tr class="peek"><td>Router (gateway)</td><td class="hid"><span>192.168.${n}.1</span></td></tr><tr class="peek"><td>PC1, PC2, PC3, PC4</td><td class="hid"><span>192.168.${n}.11, .12, .13, .14</span></td></tr><tr class="peek"><td>Máy in mạng</td><td class="hid"><span>192.168.${n}.50</span></td></tr></table><p>Kéo địa chỉ IP vào đúng thiết bị theo bảng. Có 3 địa chỉ không nằm trong bảng.</p>`};
   });
   dnd(i, c);
 }
@@ -2984,7 +3026,7 @@ function taskSymptom(i){
     r(["pc","router"],"Ping được máy trong LAN nhưng không ra Internet.",["Chưa khai báo hoặc sai Default gateway","Hỏng đầu RJ45","Đèn LED switch tắt","Sai tên Workgroup"]),
     r(["pc","pc"],"Ping báo Destination host unreachable tới máy ở dải mạng khác.",["Hai máy khác dải mạng, sai IP hoặc mask","Tường lửa chặn ping","Máy chủ DNS bị hỏng","Đèn nháy bất thường"]),
     r(["pc"],"Ping vào một máy báo Request timed out dù máy đó đang bật và cùng mạng.",["Tường lửa của máy đích chặn ping","Cáp quang bị đứt","Router hết tên miền","Sai tên Workgroup"]),
-    r(["utp","rj45"],"Cáp mới bấm bị chập chờn, lúc nhận lúc không.",["Sai thứ tự màu dây hoặc dây tiếp xúc kém","Sai DNS","Trùng tên máy","Sai gateway"])]);
+    r(["utp","rj45"],"Cáp mới bấm bị chập chờn, lúc nhận lúc không.",["Sai thứ tự màu dây hoặc dây tiếp xúc kém","Sai DNS","Trùng tên máy","Sai gateway"])], true);
 }
 function taskScan(i){
   const c = cfg(i, () => { const n = rint(1,9), base = rint(11,20), ips = [base, base+1, base+2, base+3].map(h=>dot(192,168,n,h)), gw = dot(192,168,n,1), h = parseInt(hash(me.cls+me.id+"m3"), 36), hex = k => ((h>>>k)&255).toString(16).padStart(2,"0").toUpperCase();
