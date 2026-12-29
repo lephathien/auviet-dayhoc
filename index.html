@@ -173,6 +173,363 @@ tr.self td{background:#fff6e0}
 #stage:fullscreen{aspect-ratio:auto;background:#000;border:0;border-radius:0}
 .wire{display:inline-block;width:30px;height:100px;border:1px solid #555;border-radius:4px}
 
+/* ---- phòng máy ảo Buổi 3: nối cáp, đặt IP, ping, tường lửa ---- */
+#slide.lb{padding-top:30px}
+#slide.lb h3{font-size:36px;margin:0 390px 15px 0;padding-bottom:12px}
+#slide .lb-tools{position:absolute;right:64px;top:32px;display:flex;gap:8px}
+#slide .lb-tools button{font-size:17px;padding:10px 16px;border-radius:9px;display:flex;align-items:center;gap:8px}
+#slide .lb-tools svg{width:15px;height:15px;fill:currentColor}
+#slide .lb-tools .on{background:var(--red);border-color:var(--red);color:#fff}
+.lb-grid{position:relative;display:grid;grid-template-columns:392px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:30px;height:504px}
+.lb-grid.wide{grid-template-columns:444px minmax(0,1fr)}
+.lb-grid .txt{font-size:21px;line-height:1.38;display:flex;flex-direction:column;min-width:0;min-height:0}
+.lb-grid .txt p{margin:0 0 6px}
+#slide .lb-grid .txt ul{list-style:none;padding:0;margin:0}
+#slide .lb-grid .txt li{position:relative;margin:0 0 3px;padding:6px 10px 6px 46px;border-radius:10px;transition:background .25s}
+.lb-grid .txt li::before{content:"";position:absolute;left:11px;top:9px;width:23px;height:23px;border-radius:50%;border:2px solid #b7c6da;background:#fff;box-sizing:border-box}
+.lb-grid .txt li.note::before{width:9px;height:9px;left:18px;top:18px;background:var(--blue);border:0}
+#slide .lb-grid .txt li.now{background:#fff1cf}
+.lb-grid .txt li.now::before{border-color:#e0901b;box-shadow:0 0 0 4px #f6c65f66}
+.lb-grid .txt li.done::before{border:0;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.lb-path{padding:7px 12px 7px 46px;border-radius:10px;position:relative}
+.lb-path::before{content:"";position:absolute;left:11px;top:9px;width:23px;height:23px;border-radius:50%;border:2px solid #b7c6da;background:#fff;box-sizing:border-box}
+.lb-path.now{background:#fff1cf}.lb-path.now::before{border-color:#e0901b;box-shadow:0 0 0 4px #f6c65f66}
+.lb-path.done::before{border:0;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.500l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+#slide .lb-grid .tip{font-size:19px;line-height:1.42;margin:auto 0 0;padding:10px 16px}
+.lb-leds{margin-top:12px;background:#1b2432;border-radius:12px;padding:10px 16px;color:#dbe4f0;font-size:18px;line-height:1.35}
+.lb-leds div{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:4px 0;opacity:.72;transition:opacity .2s}
+.lb-leds div.hot{opacity:1}
+.lb-leds b{color:#fff}
+.lb-leds i{width:14px;height:14px;border-radius:50%;margin-top:6px;background:#4a5870}
+.lb-leds .g i{background:#39e27d;box-shadow:0 0 10px #39e27d}
+.lb-leds .y i{background:#ffb53a;box-shadow:0 0 10px #ffb53a;animation:lb-blink .5s steps(2) infinite}
+@keyframes lb-blink{50%{opacity:.15}}
+
+.lab{position:relative;width:100%;height:504px;border-radius:14px;overflow:hidden;background:#e9eff6;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.lb-sc{display:block;width:100%;height:auto;touch-action:none;flex:none}
+.lb-sc text{font-family:inherit}
+.lab .coach{flex:1;position:relative;display:flex;align-items:center;gap:14px;padding:4px 18px 0;background:var(--navy);color:#fff;font-size:20px;line-height:1.3;min-height:60px}
+.lab .coach::before{content:"";position:absolute;left:0;top:0;height:5px;width:var(--p,0%);background:#ffd257;transition:width .5s}
+.lab .coach span{flex:1}
+.lab .coach.good{background:#17693d}
+.lab .coach.hint{background:#8a4f00}
+.lab .coach button{background:#fff;color:var(--navy);border-color:#fff;font-size:17px;padding:10px 16px;white-space:nowrap}
+.lb-hand{position:absolute;left:0;top:0;width:46px;height:54px;margin:-3px 0 0 -14px;z-index:9;pointer-events:none;opacity:0;transition:left .5s cubic-bezier(.3,.8,.3,1),top .5s cubic-bezier(.3,.8,.3,1),opacity .2s;filter:drop-shadow(0 5px 5px rgba(10,25,55,.35))}
+.lb-hand.on{opacity:1}
+.lb-hand.tap svg{animation:lb-tap 1.1s ease-in-out infinite}
+@keyframes lb-tap{0%,100%{transform:translate(5px,8px)}45%{transform:none}55%{transform:scale(.93)}}
+.lb-hand.press svg{animation:none;transform:scale(.86)}
+
+/* cảnh phòng máy */
+.lb-sc [data-h]{cursor:pointer;outline:none}
+.lb-sc [data-h]:focus-visible{outline:3px solid #f29a2e;outline-offset:1px;border-radius:6px}
+.lb-sc .led{fill:#44536a;transition:fill .2s}
+.lb-sc .glow{opacity:0;transition:opacity .25s}
+.lb-sc .up .led{fill:#39e27d}.lb-sc .up .glow{opacity:.55;fill:#39e27d}
+.lb-sc .busy .led{fill:#ffb53a;animation:lb-blink .26s steps(2) infinite}.lb-sc .busy .glow{fill:#ffb53a;opacity:.5}
+.lb-sc .look .ring{opacity:1;animation:lb-ring 1.1s ease-out infinite}
+.lb-sc .ring{opacity:0;fill:none;stroke:#ffd23f;stroke-width:3;transform-box:fill-box;transform-origin:center}
+@keyframes lb-ring{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.9);opacity:0}}
+.lb-sc .need{animation:lb-need 1s ease-in-out infinite alternate}
+@keyframes lb-need{from{opacity:.25}to{opacity:1}}
+.lb-sc .scr{transition:opacity .55s .1s}
+.lb-sc .pw .b{fill:#f4f7fb;stroke:#8292aa;stroke-width:2.5;transition:.2s}
+.lb-sc .pw path{stroke:#52637c;stroke-width:2.6;fill:none;stroke-linecap:round;transition:.2s}
+.lb-sc .pw.on .b{fill:#1769b5;stroke:#9fd0ff}.lb-sc .pw.on path{stroke:#fff}
+.lb-sc .free{cursor:grab}
+.lb-sc .free .fl{animation:lb-float 1.5s ease-in-out infinite alternate}
+@keyframes lb-float{to{transform:translateY(-7px)}}
+.lb-sc .drag{cursor:grabbing}.lb-sc .drag .fl{animation:none}
+.lb-sc .bub{pointer-events:none;animation:lb-pop .22s ease-out}
+@keyframes lb-pop{from{opacity:0;transform:translateY(8px)}}
+
+/* màn hình Windows ở bước đặt IP */
+.lb-mon{flex:none;height:394px;background:#12161d;padding:11px 11px 15px;border-radius:14px 14px 0 0;animation:lb-zoom .5s cubic-bezier(.2,.8,.3,1) both;transform-origin:12% 100%}
+@keyframes lb-zoom{from{transform:scale(.2);opacity:.2}}
+.lb-scr{position:relative;height:100%;border-radius:4px;overflow:hidden;background:linear-gradient(118deg,#23418f,#1c86d2 48%,#74c6e8);font:14.5px/1.4 "Segoe UI","Be Vietnam Pro",Arial,sans-serif;color:#1b1b1b}
+#slide .lb-scr button{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0;text-align:left;cursor:pointer}
+#slide .lb-scr .ico{position:absolute;left:16px;top:16px;width:92px;text-align:center;color:#fff;text-shadow:0 1px 3px #0009;font-size:14px;line-height:1.25;padding:6px 2px;border-radius:4px}
+#slide .lb-scr .ico:hover{background:#ffffff30}
+.lb-scr .ico svg{display:block;margin:0 auto 4px;width:44px;height:40px}
+.lb-win{position:absolute;background:#fff;border:1px solid #7f8da1;box-shadow:0 12px 30px #04102b66}
+.lb-win.new{animation:lb-pop .18s ease-out}
+.lb-win .tb{display:flex;align-items:center;height:29px;padding:0 0 0 10px;font-size:13.5px;white-space:nowrap;overflow:hidden;background:#fff;color:#222}
+.lb-win.back .tb{color:#8a8f98}
+.lb-win .tb::after{content:"";flex:none;width:44px;height:29px;margin-left:auto;background:linear-gradient(45deg,transparent 46%,#444 46% 54%,transparent 54%) center/11px 11px no-repeat,linear-gradient(-45deg,transparent 46%,#444 46% 54%,transparent 54%) center/11px 11px no-repeat}
+.lb-win .ad{margin:0 10px 0;border:1px solid #c9ced6;padding:3px 9px;font-size:13px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-win .in{padding:12px 14px}
+.lb-cp{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+#slide .lb-cp button{display:flex;gap:9px;align-items:center;padding:7px 8px;color:#1a5fb4}
+#slide .lb-win button.hv:hover{background:#e5f1fb}
+.lb-cp i{width:19px;height:19px;border-radius:4px;flex:none}
+.lb-side{display:grid;grid-template-columns:158px 1fr;min-height:200px}
+.lb-side>div:first-child{background:#f3f6fb;padding:12px;border-right:1px solid #e2e7ee;font-size:13.5px;line-height:1.35}
+#slide .lb-side button{color:#1a5fb4;padding:4px 0;display:block}
+.lb-side>div:last-child{padding:12px 16px;font-size:14px}
+.lb-side h4{margin:0 0 10px;font-size:16.5px;font-weight:400;color:#12438c}
+.lb-eth{display:flex;gap:12px;align-items:center;width:268px;padding:9px!important;line-height:1.3}
+.lb-eth svg{width:50px;height:44px;flex:none}
+.lb-eth small{display:block;color:#666;font-size:12.5px}
+#slide .lb-win button.lb-eth.sel{background:#cce8ff;outline:1px solid #99d1ff}
+.lb-menu{position:absolute;z-index:3;background:#f7f7f7;border:1px solid #a8a8a8;box-shadow:3px 4px 8px #0003;padding:3px;width:186px}
+#slide .lb-menu button{display:block;width:100%;padding:4px 12px 4px 26px;font-size:14px}
+#slide .lb-menu button:hover{background:#cfe6fb}
+.lb-menu hr{margin:3px 4px;border:0;border-top:1px solid #d5d5d5}
+.lb-list{border:1px solid #9aa3ae;height:134px;overflow:hidden;margin:6px 0 9px}
+#slide .lb-list button{display:flex;gap:8px;align-items:center;width:100%;padding:3px 6px;font-size:13.5px;white-space:nowrap}
+#slide .lb-list button.sel{background:#0067c0;color:#fff}
+.lb-list button::before{content:"";width:13px;height:13px;border:1px solid #555;background:#fff linear-gradient(45deg,transparent 40%,#0067c0 40% 60%,transparent 60%);flex:none}
+.lb-bt{display:flex;gap:8px;justify-content:flex-end;margin-top:9px}
+#slide .lb-bt button{border:1px solid #9a9a9a;background:#ececec;min-width:84px;text-align:center;padding:4px 10px;font-size:14px}
+#slide .lb-bt button:hover:not(:disabled){background:#dcebf9;border-color:#0067c0}
+#slide .lb-bt button.def{border:2px solid #0067c0;padding:3px 9px}
+.lb-rad{display:flex!important;gap:8px;align-items:center;padding:2px 0!important;font-size:14px}
+.lb-rad i{width:14px;height:14px;border:1px solid #555;border-radius:50%;flex:none;background:#fff}
+.lb-rad.on i{border:4px solid #0067c0}
+.lb-fs{border:1px solid #cfd4db;padding:7px 10px 8px;margin:-1px 0 7px 6px}
+.lb-fs.off{opacity:.42}
+.lb-fs label{display:grid;grid-template-columns:1fr 168px;align-items:center;margin:4px 0;font-size:14px}
+.ipf{display:flex;align-items:center;border:1px solid #8b939e;background:#fff;height:26px;padding:0 4px;position:relative}
+.ipf input{width:35px;border:0;padding:0;text-align:center;font:15px/1 "Segoe UI",Arial,sans-serif;background:none;outline:0;border-radius:0;color:#111}
+.ipf i{font-style:normal;width:4px;text-align:center}
+.ipf:focus-within{border-color:#0067c0;box-shadow:0 0 0 1px #0067c0}
+.ipf.want{box-shadow:0 0 0 3px #f6b73c}
+.ipf.yes{border-color:#1d8a4e;background:#e9f8ef}
+.ipf.no{border-color:#c4313f;background:#fdecee}
+.lb-note{position:absolute;right:12px;top:14px;width:212px;background:#fffdf4;border-radius:3px;box-shadow:0 8px 20px #04102b55;font:14px/1.35 "Be Vietnam Pro","Segoe UI",sans-serif;color:var(--ink);padding:16px 14px 10px}
+.lb-note::before{content:"";position:absolute;left:50%;top:-8px;width:74px;height:19px;margin-left:-37px;background:#f4d98acc;transform:rotate(-2deg)}
+.lb-note h4{margin:0 0 4px;font-size:16px;font-weight:800;color:var(--navy)}
+.lb-note dl{margin:0}
+.lb-note dt{font-size:13px;color:#57657c;margin-top:7px}
+.lb-note dd{margin:0;font:700 16.5px/1.3 Consolas,"DejaVu Sans Mono",monospace;color:#12294f;display:flex;justify-content:space-between}
+.lb-note .hot dd{background:#ffe7a6;margin:0 -6px;padding:0 6px;border-radius:4px}
+.lb-note .yes dd::after{content:"✓";color:#1d8a4e;font-family:inherit}
+.lb-pop{position:absolute;right:12px;bottom:12px;width:330px;background:#1f2937;color:#fff;padding:12px 15px;font-size:14px;line-height:1.35;z-index:6;box-shadow:0 10px 26px #0006;animation:lb-pop .2s ease-out}
+.lb-pop b{display:block;margin-bottom:3px}
+.lb-picks{flex:none;display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#cdd8e6;height:50px}
+#slide .lb-picks button{border:0;border-radius:0;background:#fff;color:var(--navy);padding:0 12px;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;text-align:left;line-height:1.15}
+#slide .lb-picks button small{display:block;font:600 13px/1.25 "Be Vietnam Pro","Segoe UI",sans-serif;color:#5b6b83;white-space:nowrap}
+#slide .lb-picks button.on{background:#dcebfb;box-shadow:inset 0 4px var(--blue)}
+#slide .lb-picks button.yes small{color:#17693d}
+.lb-picks svg{width:42px;height:32px;flex:none}
+
+/* cửa sổ lệnh ở bước ping */
+.lb-term{margin-top:8px;flex:1;min-height:0;border-radius:9px;overflow:hidden;background:#0c0f14;display:flex;flex-direction:column;box-shadow:0 8px 22px rgba(15,42,85,.25)}
+.lb-term .wb{background:#e9edf3;color:#1c2430;font-size:14px;padding:4px 12px;flex:none}
+.lb-term pre{flex:1;min-height:0;margin:0;padding:8px 8px 0;overflow:auto;white-space:pre-wrap;font:13px/1.5 Consolas,"DejaVu Sans Mono",monospace;color:#dfe5ee;scrollbar-width:thin;scrollbar-color:#3a4658 transparent}
+.lb-term pre b{font-weight:700;color:#6fe39b}.lb-term pre u{text-decoration:none;color:#ff9a8d;font-weight:700}.lb-term pre em{font-style:normal;color:#ffd34d}
+.lb-term form{display:flex;flex:none;padding:5px 8px 8px;font:14px/1.42 Consolas,"DejaVu Sans Mono",monospace;color:#dfe5ee;align-items:center}
+.lb-term input{flex:1;min-width:0;background:none;border:0;outline:0;color:#ffd34d;font:inherit;padding:0 0 0 4px;border-radius:0}
+.lb-term form:focus-within{background:#18202c}
+#slide .txt button.lc{font:700 19px/1.3 Consolas,"DejaVu Sans Mono",monospace;background:#0c0f14;color:#ffd34d;border:0;border-radius:6px;padding:2px 9px}
+#slide .txt button.lc:hover{background:#25304a}
+
+/* tường lửa */
+.lb-fwrow{flex:none;display:grid;grid-template-columns:172px 1fr 172px;gap:10px;padding:8px 12px;align-items:center;background:#d9e3ef}
+#slide .lb-fwrow button{font-size:17px;padding:10px 8px}
+.lb-fwrow output{display:flex;align-items:center;background:#0c0f14;color:#dfe5ee;border-radius:6px;font:15px/1.3 Consolas,"DejaVu Sans Mono",monospace;padding:0 12px;height:42px;white-space:nowrap;overflow:hidden}
+.lb-fwrow output.good{color:#6fe39b}.lb-fwrow output.hint{color:#ff9a8d}
+.lb-fww{flex:none;background:#fff;border-top:1px solid #9aa9bd;font:14.5px/1.35 "Segoe UI","Be Vietnam Pro",Arial,sans-serif;display:grid;grid-template-columns:1fr 190px;grid-template-rows:27px auto;color:#1b1b1b}
+.lb-fww .tb{grid-column:1/-1;background:#f0f3f7;border-bottom:1px solid #d5dbe4;padding:4px 12px;font-size:13.5px}
+#slide .lb-fww table{font-size:14.5px;border:0}
+#slide .lb-fww th,#slide .lb-fww td{padding:5px 12px;border-bottom:1px solid #edf0f4}
+#slide .lb-fww th{background:#fff;color:#4c5563;font-weight:600;font-size:13.5px}
+.lb-fww tr{cursor:pointer}
+.lb-fww tbody tr.sel td{background:#cce8ff}
+.lb-fww td i{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:8px;vertical-align:-3px;background:#b9c1cc}
+.lb-fww td.y i{background:#1f9d57}
+.lb-act{border-left:1px solid #dde3ea;padding:7px 10px;font-size:13.5px}
+#slide .lb-act button{display:block;width:100%;margin-top:6px;font-size:15px;padding:8px;border-radius:5px}
+.lb-sc .door{transition:transform .45s cubic-bezier(.3,.8,.3,1)}.lb-sc .door .no{transition:opacity .3s}.lb-sc .door.open{transform:translateY(-54px)}.lb-sc .door.open .no{opacity:0}
+.lb-sc .pass{opacity:0;transition:opacity .3s .2s}.lb-sc .open+.pass,.lb-sc .passon{opacity:1}
+.lb-sc .shake{animation:lb-shake .4s}
+@keyframes lb-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* video xem trước */
+.lb-video{position:absolute;inset:0;z-index:12;background:var(--navy);display:flex;flex-direction:column;outline:0}
+.lb-video video{flex:1;min-height:0;width:100%;background:var(--navy);display:block;outline:0;cursor:pointer}
+.lb-video div{flex:none;display:flex;gap:16px;align-items:center;padding:9px 20px;color:#c9d6ec;font-size:18px}
+.lb-video input{flex:1;min-width:0;height:26px;padding:0;border:0;background:none;accent-color:#ffd257;cursor:pointer}
+#slide .lb-video button{font-size:18px;padding:11px 20px;background:none;color:#fff;border-color:#ffffff80}
+#slide .lb-video .pp{min-width:126px}
+#slide .lb-video .me{background:#fff;color:var(--navy);border-color:#fff}
+#slide .lb-video.end .me{background:#ffd257;border-color:#ffd257;animation:lb-need2 .7s ease-in-out 6 alternate}
+@keyframes lb-need2{to{transform:scale(1.07)}}
+#stage.flow .lb-video div{font-size:14px;padding:8px 10px;gap:9px}
+#stage.flow #slide .lb-video button{font-size:14px;padding:10px 11px;min-width:0}
+
+/* video nằm sẵn trên slide 5 và 6 */
+.lb-cover{position:absolute;inset:0;z-index:8;background:var(--navy);display:flex;flex-direction:column}
+#slide .lb-cover .pic{flex:1;border:0;border-radius:0;padding:0;background:#dfe7f1 center/cover no-repeat;display:grid;place-items:center;cursor:pointer}
+.lb-cover .pic i{width:104px;height:104px;border-radius:50%;background:#dc3545;display:grid;place-items:center;box-shadow:0 0 0 9px #ffffffd9,0 16px 34px #04102b66;transition:transform .18s}
+.lb-cover .pic:hover i{transform:scale(1.08)}
+.lb-cover .pic svg{width:42px;height:42px;fill:#fff;margin-left:9px}
+.lb-cover div{flex:none;display:flex;gap:12px;justify-content:flex-end;align-items:center;padding:13px 18px}
+#slide .lb-cover div button{font-size:18px;padding:12px 20px;display:flex;align-items:center;gap:10px;background:#fff;color:var(--navy);border-color:#fff}
+#slide .lb-cover div .go{background:none;color:#fff;border-color:#ffffff80;margin-right:auto}
+.lb-cover div svg{width:15px;height:15px;fill:currentColor}
+.lb-cover div>span{margin-right:auto;color:#fff;font-size:18px;line-height:1.3;display:flex;gap:10px;align-items:center}
+.lb-cover div>span svg{width:22px;height:22px;flex:none}
+.covered .lb-hand{display:none}
+#slide .lb-tools button:disabled{opacity:.45;cursor:default}
+#slide .lb-video.lock .me{background:none;color:#c9d6ec;border-color:#ffffff40;opacity:1;cursor:default}
+.lb-video.lock input{accent-color:#8fa9c9}
+#stage.flow .lb-cover .pic{min-height:0;flex:1 1 0}#stage.flow .lb-cover .pic i{width:74px;height:74px}#stage.flow .lb-cover .pic svg{width:30px;height:30px;margin-left:6px}
+#stage.flow .lb-cover div>span{font-size:14.5px}#stage.flow .lb-cover div{padding:10px 12px;gap:8px;flex-wrap:wrap}#stage.flow #slide .lb-cover div button{font-size:14.5px;padding:11px 13px}
+
+/* slide 12: bàn trống, khay thiết bị, bảng đặt địa chỉ */
+.lb-sc.ow [data-h^=dev]{cursor:grab}.lb-sc.ow.aim [data-h^=dev]{cursor:crosshair}.lb-sc.ow.aim{cursor:crosshair}
+.lb-sc.ow .from{filter:drop-shadow(0 0 6px #ffb53a) drop-shadow(0 0 2px #e0901b)}
+.lb-sc.ow .wait{animation:lb-blink .4s steps(2) infinite}
+.ow-tray{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px 12px;background:#dbe5f1;border-top:1px solid #c2d0e2}
+#slide .ow-tray button{position:relative;background:#fff;color:var(--navy);border:2px solid transparent;border-radius:10px;padding:4px 4px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;font-size:14.5px;font-weight:700;line-height:1.2;height:66px;touch-action:none;cursor:grab;box-shadow:0 1px 3px #0f2a5526}
+#slide .ow-tray button[data-t=t],#slide .ow-tray button[data-t=c],#slide .ow-tray button[data-t=ping]{cursor:pointer}
+#slide .ow-tray button:hover{border-color:#9db8d8}
+#slide .ow-tray button.on{border-color:#e0901b;background:#fff1cf}
+#slide .ow-tray button:disabled{opacity:.5;cursor:default;border-color:transparent}
+.ow-tray svg{height:38px;width:auto;max-width:72px}
+.ow-tray i{position:absolute;right:7px;top:4px;font:700 13px/1.3 inherit;font-family:inherit;font-style:normal;color:#5b6b83}
+.ow-ghost{position:absolute;z-index:11;width:120px;height:90px;margin:-45px 0 0 -60px;pointer-events:none;filter:drop-shadow(0 12px 12px #04102b55)}
+.ow-ip{position:absolute;z-index:6;top:26px;left:20px;width:332px;background:#fff;border:1px solid #9fb2ca;border-radius:12px;box-shadow:0 18px 40px #04102b59;padding:14px 18px 16px;margin:0;animation:lb-pop .18s ease-out}
+.ow-ip.r{left:auto!important;right:20px}
+.ow-ip h4{margin:0 0 8px;font-size:18px;color:var(--navy);display:flex;align-items:center;gap:10px}
+.ow-ip label{display:grid;grid-template-columns:1fr 172px;align-items:center;font-size:15.5px;margin:8px 0;color:var(--ink)}
+.ow-ip .ipf{height:34px}.ow-ip .ipf input{width:36px;height:32px;font-size:17px}
+.ow-ip div{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#slide .ow-ip button{font-size:16px;padding:9px 20px}
+#stage.flow .ow-tray{gap:5px;padding:7px 6px}#stage.flow #slide .ow-tray button{font-size:11.5px;height:62px;padding:3px 1px 5px}#stage.flow .ow-tray svg{height:32px;max-width:54px}
+#stage.flow .ow-ip,#stage.flow .ow-ip.r{left:8px!important;right:8px;width:auto;top:8px}
+#stage.flow .ow-ghost{width:92px;height:69px;margin:-50px 0 0 -46px}
+
+@media (prefers-reduced-motion:reduce){.lab *,.lb-hand svg{animation:none!important}.lb-hand{transition:none}}
+/* khung hẹp (điện thoại): phòng máy ảo lên trước, chữ cỡ thường, xếp dọc */
+#s-lesson{max-width:100%}
+#stage.flow{aspect-ratio:auto;overflow:visible;height:auto}
+#stage.flow #slide{position:relative;width:auto;height:auto;transform:none!important;padding:16px 12px;font-size:16px}
+#stage.flow #slide h3{font-size:22px;margin:0 0 12px}
+#stage.flow .lb-tools{position:static;margin-bottom:12px;flex-wrap:wrap}
+#stage.flow .lb-tools{gap:6px}#stage.flow #slide .lb-tools button{font-size:14.5px;padding:11px 11px}
+#stage.flow .lb-grid{display:flex;flex-direction:column;gap:14px;height:auto}
+#stage.flow .lab{order:-1;height:auto;overflow:clip;border-radius:12px}
+#stage.flow .lab .coach{position:sticky;bottom:0;z-index:7;font-size:16.5px;padding:12px 14px;min-height:72px}
+#stage.flow #slide .lab .coach button{font-size:15px;padding:10px 12px}
+#stage.flow .lb-grid .txt{font-size:16.5px}
+#stage.flow #slide .lb-grid .tip{font-size:15.5px;margin-top:10px}
+#stage.flow .lb-leds{font-size:15px}
+#stage.flow #slide .ask{position:static;margin-top:14px;font-size:16px;padding:12px 14px;flex-wrap:wrap}
+#stage.flow .lb-term{margin-top:10px;flex:none;height:230px}
+#stage.flow .lb-term pre{font-size:12px}
+#stage.flow .lb-hand{width:38px;height:45px;margin:-2px 0 0 -12px}
+/* chữ trong cảnh: máy tính nhỏ lại nên chữ phải to lên */
+.lb-sc .ss{display:none}
+#stage.tiny .lb-sc .st{display:none}#stage.tiny .lb-sc .ss{display:inline}
+#stage.tiny .lb-sc .nm,#stage.tiny .lb-sc .ss{font-size:25px}
+#stage.tiny .lb-sc .no8{font-size:21px;transform:translate(-3px,3px)}
+#stage.tiny .lb-sc .nt{font-size:21px}
+/* Windows: mỗi lúc một cửa sổ, bảng địa chỉ nằm dưới */
+#stage.flow .lb-mon{height:auto;padding:8px 8px 11px}
+#stage.flow .lb-scr{height:486px}#stage.flow .lb-scr.v4{height:566px}
+#stage.flow .lb-win .in{padding-left:9px;padding-right:9px}
+#stage.flow .lb-win{left:6px!important;top:8px!important;width:min(100% - 12px,456px)!important;max-height:none}
+#stage.flow .lb-win.back{display:none}
+#stage.flow .lb-menu{left:46px!important}
+#stage.flow .lb-side{grid-template-columns:128px 1fr}
+#stage.flow .lb-fs{padding:5px 7px 6px;margin-left:0}#stage.flow .lb-fs label{grid-template-columns:1fr 150px;line-height:1.2;margin:3px 0}
+#stage.flow .ipf{height:32px}#stage.flow .ipf input{width:31px;height:30px;font-size:16px}
+#stage.flow #slide .lb-bt button{padding:7px 12px}
+#stage.flow .lb-note{right:8px;left:8px;top:auto;bottom:8px;width:auto;padding:12px 12px 8px}
+#stage.flow .lb-note dl{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+#stage.flow .lb-note dt{font-size:12px;line-height:1.25}
+#stage.flow .lb-pop{left:8px;right:8px;width:auto;bottom:auto;top:8px}
+#stage.flow .lb-picks{height:auto}
+#stage.flow #slide .lb-picks button{flex-direction:column;gap:2px;padding:8px 2px;font-size:14px;text-align:center}
+#stage.flow #slide .lb-picks button small{font-size:10.5px;letter-spacing:-.2px}
+#stage.flow .lb-fwrow{grid-template-columns:1fr 1fr}
+#stage.flow .lb-fwrow output{grid-column:1/-1;grid-row:1;font-size:13px}
+#stage.flow .lb-fww{grid-template-columns:1fr}#stage.flow #slide .lb-fww th,#stage.flow #slide .lb-fww td{padding:7px 9px;font-size:14px}#stage.flow .lb-fww td:last-child{white-space:nowrap}
+#stage.flow .lb-act{border-left:0;border-top:1px solid #dde3ea;padding:8px 12px 12px}
+/* trò chơi Buổi 3 */
+.g3{max-width:1080px;margin:0 auto;user-select:none;-webkit-user-select:none}
+.g3-bar{display:flex;align-items:center;gap:8px 16px;margin-bottom:8px;min-height:44px}
+.g3-bar>b{font-size:19px;color:var(--navy)}
+.g3-hud{display:flex;gap:6px 18px;align-items:center;flex:1;justify-content:flex-end;font-size:17px;color:var(--ink)}
+.g3-hud b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.g3-hud .hp{display:flex;gap:3px}
+.g3-ic{width:44px;height:44px;min-height:44px;padding:0!important;display:grid;place-items:center;flex:none}
+.g3-stage{position:relative;width:min(100%,max(480px,calc((100vh - 150px)*16/9)));width:min(100%,max(480px,calc((100dvh - 150px)*16/9)));aspect-ratio:16/9;margin:0 auto;border-radius:12px;overflow:hidden;background:#dfe7f0;touch-action:none}
+.g3-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.g3-pop{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:rgba(9,20,42,.55);overflow:auto;touch-action:auto;z-index:5}
+.g3-pop[hidden]{display:none}
+.g3-pop.clear,.g3-pop.clear2{background:none}
+.g3-pop.clear .g3-card{background:none;box-shadow:none;padding:0;width:auto}
+.g3-n{font-size:clamp(72px,16vw,150px);line-height:1;font-weight:800;color:#fff;-webkit-text-stroke:.09em #0f2a55;paint-order:stroke fill;display:block;animation:g3n .6s ease-out}
+@keyframes g3n{from{transform:scale(1.7);opacity:0}40%{opacity:1}to{transform:none}}
+.g3-card{background:#fff;color:var(--ink);border-radius:14px;padding:18px 22px;width:min(100%,600px);box-shadow:0 18px 44px rgba(6,18,42,.35);box-sizing:border-box}
+.g3-pop.clear2 .g3-card{width:auto;text-align:center}
+.g3-card h3{margin:0 0 8px;font-size:23px;line-height:1.25;color:var(--navy)}
+.g3-card p{margin:0 0 10px}.g3-card ul{margin:0 0 14px;padding-left:20px}.g3-card li{margin:3px 0}
+.g3-card>p:last-child{margin:0}
+.g3-card kbd{font:700 14px/1 inherit;font-family:inherit;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 7px;background:#f5f8fc}
+.g3-card button{min-height:46px}
+.g3-t{height:6px;border-radius:3px;background:#e2e8f1;overflow:hidden;margin:0 0 12px}
+.g3-t i{display:block;height:100%;background:#d9344a;transform-origin:0 0;animation:g3t linear forwards}
+@keyframes g3t{to{transform:scaleX(0)}}
+.g3-q{font-size:20px;line-height:1.35;font-weight:700;color:var(--navy);margin:0 0 12px!important}
+.g3-a{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.g3-a button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:var(--ink);border:2px solid #c6d3e4;height:auto;min-height:52px;padding:8px 12px;font-size:16.500px;font-weight:600;line-height:1.3;white-space:normal}
+.g3-a button:hover:not(:disabled){border-color:var(--blue);background:#f2f7fd}
+.g3-a u{flex:none;width:28px;height:28px;border-radius:50%;background:#e6eef8;color:var(--navy);display:grid;place-items:center;text-decoration:none;font-weight:800;font-size:14px}
+.g3-a button:disabled{opacity:1}
+.g3-a .ok{border-color:#1d7f4a;background:#e8f6ed;color:#0f4d2c}.g3-a .ok u{background:#1d7f4a;color:#fff}
+.g3-a .no{border-color:#c4313f;background:#fdecee;color:#8a1c27}.g3-a .no u{background:#c4313f;color:#fff}
+.g3-a .dim{color:#667488;border-color:#dfe6ef}
+.g3-w:not(:empty){display:flex;gap:10px 16px;align-items:center;margin-top:12px}.g3-w p{flex:1;margin:0!important;line-height:1.4}.g3-w button{flex:none}
+.g3-w .y{color:#17693d}.g3-w .n{color:#b32233}
+.g3-pop.end .g3-card{max-height:100%;overflow:auto}
+.g3-m{border-top:1px solid var(--line);padding-top:10px;margin-bottom:12px;max-height:190px;overflow:auto}.g3-m p{margin:6px 0 0;line-height:1.4}.g3-m span{color:#17693d;font-weight:700}
+.g3-pad{display:none;gap:12px;margin:12px auto 0;touch-action:none}
+.g3-pad button{height:68px;min-width:0;padding:0;display:grid;place-items:center;touch-action:none;background:#fff}
+.g3-pad button.on{background:var(--navy);color:#fff}
+.g3-pad.two{grid-template-columns:1.4fr .8fr 1.4fr}
+.g3-pad.four{grid-template-columns:repeat(3,84px);justify-content:center;gap:8px}.g3-pad.four button{height:58px}.g3-pad.four [data-k=u]{grid-column:1/-1;width:84px;justify-self:center}
+@media(pointer:coarse){.g3-pad{display:grid}}
+/* chuột */
+.g3-mole .g3-stage{background:#caa274;aspect-ratio:auto;height:max(340px,calc(100vh - 150px));height:max(340px,calc(100dvh - 150px));max-height:640px;width:100%}
+.mo{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px 3% 14px;background:repeating-linear-gradient(90deg,#0000 0 118px,#8a62381f 118px 121px),linear-gradient(#d9b284,#bd9160);cursor:crosshair}
+.ho{all:unset;position:relative;display:block;min-width:0;min-height:0;-webkit-tap-highlight-color:transparent;touch-action:none}
+.ho .hb,.ho .hf{position:absolute;left:50%;bottom:4%;width:min(76%,210px);height:30%;transform:translateX(-50%);border-radius:50%}
+.ho .hb{background:radial-gradient(ellipse at 50% 30%,#1c120a 40%,#3b2716);box-shadow:0 0 0 7px #9a6f43,0 3px 0 8px #7d5630}
+.ho .mk{position:absolute;left:0;right:0;top:-12%;bottom:19%;overflow:hidden;border-radius:0 0 50% 50%/0 0 16% 16%;pointer-events:none}
+.ho .mk img{position:absolute;left:50%;bottom:-6%;height:100%;transform:translate(-50%,106%);transition:transform .16s ease-in;visibility:hidden}
+.ho.up .mk img{transform:translate(-50%,0);transition:transform .17s cubic-bezier(.2,1.5,.5,1);visibility:visible}
+.ho.hit .mk img{animation:hit .26s}
+@keyframes hit{40%{transform:translate(-50%,14%) scaleY(.72) scaleX(1.16)}}
+.ho .hf{display:none}
+.ho em{position:absolute;left:50%;top:0;transform:translateX(-50%);font:800 24px/1 "Be Vietnam Pro",sans-serif;color:#fff;-webkit-text-stroke:5px #0f2a55;paint-order:stroke fill;white-space:nowrap;animation:fl .8s ease-out forwards;pointer-events:none;z-index:3}.ho em.big{color:#ffd34d;font-size:29px}
+@keyframes fl{to{transform:translate(-50%,-46px);opacity:0}}
+.hm{position:absolute;pointer-events:none;opacity:0;z-index:4;transform-origin:85% 95%}
+.hm.go{animation:hm .3s}
+@keyframes hm{0%{opacity:1;transform:rotate(32deg)}45%{opacity:1;transform:rotate(-34deg)}80%{opacity:1;transform:rotate(-20deg)}100%{opacity:0;transform:rotate(0)}}
+@media(max-width:640px){.g3-stage{aspect-ratio:4/4.9;width:100%}.g3-bar{gap:6px 10px;flex-wrap:wrap}.g3-bar>b{flex:1 1 100%;font-size:18px}.g3-hud{justify-content:flex-start;font-size:16px}.g3-card{padding:14px 15px}.g3-a{grid-template-columns:1fr;gap:7px}.g3-a button{min-height:46px;padding:6px 10px;font-size:16px}.g3-q{font-size:18px;margin-bottom:9px!important}.g3-w:not(:empty){margin-top:9px;flex-wrap:wrap}.g3-w p{flex:1 1 200px}.g3-race .g3-bar .g3-hud{flex:1}}
+.mo .cb{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:640px){.g3-mole .g3-stage{height:max(340px,calc(100vh - 215px));height:max(340px,calc(100dvh - 215px))}.g3-race .g3-bar{flex-wrap:nowrap}.g3-race .g3-bar>b{flex:none}.g3-m{max-height:none}}
+/* slide đi theo thầy */
+#lf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-4px 0 14px;padding:9px 12px;background:#eef4fb;border:1px solid var(--line);border-radius:10px}
+#lf.hidden{display:none}
+#lf b{color:var(--navy)}#lf select{max-width:180px}
+#lf.on{background:#e8f6ed;border-color:#9fd0b1}
+#lf-st{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:900;width:max-content;border:2px solid #fff;display:flex;gap:12px;align-items:center;background:var(--navy);color:#fff;border-radius:12px;padding:9px 10px 9px 18px;font-weight:600;box-shadow:0 10px 26px rgba(8,22,50,.32);max-width:calc(100vw - 32px);box-sizing:border-box}
+#lf-st.hidden{display:none}#lf-st button{flex:none;background:#fff;color:var(--navy);border-color:#fff}
+#s-info.theo{color:#17693d;font-weight:700}
+/* khung trò chơi Buổi 3 */
+.g3m{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.g3m button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.g3m button:hover{border-color:var(--blue)}.g3m button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.g3m img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e6edf6}
+.g3m b{display:block;padding:8px 10px;font-size:15px;line-height:1.3;color:var(--navy)}
+#v-game.wide .panel{max-width:1120px!important;padding:14px 16px}
+@media(max-width:760px){.g3m{grid-template-columns:1fr 1fr}#v-game.wide .panel{padding:10px}}
+
 /* trắc nghiệm */
 #lens{width:100%;display:block;background:#fff;border:2px solid var(--navy);border-radius:14px;cursor:none;touch-action:none;user-select:none;margin-top:8px}
 .choices{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
@@ -470,6 +827,7 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
     <button id="s-next">Slide sau</button>
     <button class="ghost" id="s-full">Toàn màn hình</button>
   </div>
+  <div id="lf" class="hidden"><b>Slide cả lớp đi theo</b><select id="lf-cls" aria-label="Chọn lớp đi theo"></select><button id="lf-go">Bắt đầu</button><button class="ghost hidden" id="lf-stop">Dừng</button><span id="lf-info" class="muted">Thầy lật slide thì máy học viên lật theo. Video và phòng máy ảo các em tự bấm.</span></div>
   <div id="stage"><div id="slide"></div></div>
   <p class="muted">Dùng phím mũi tên trái, phải để chuyển slide.</p>
 </section>
@@ -533,6 +891,7 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
   </div>
 </section>
 
+<div id="lf-st" class="hidden" role="status"><span></span><button>Theo thầy</button></div>
 <div id="live" class="hidden" role="dialog" aria-label="Màn hình giảng viên"><video id="live-v" autoplay playsinline muted></video><div id="live-t">Thầy đang chiếu màn hình</div></div>
 
 <section id="v-teacher" class="hidden">
@@ -697,6 +1056,8 @@ $$("[data-ic]").forEach(a => a.innerHTML = ic(a.dataset.ic));
 /* ---------- điều hướng ---------- */
 function show(v){
   if(me && doingNo() && v!=="quiz") return;
+  if(view==="slides" && v!=="slides") LB.off();
+  if(v!=="game") G3.stop();
   view = v;
   if(v==="teacher" && typeof lvFillCls==="function") lvFillCls();
   if(v==="login") dongQuanTri();   // về màn đăng nhập của học viên là khóa khu giảng viên
@@ -826,7 +1187,7 @@ const TIEP = n => `Bài ${n}, phần tiếp theo.`;
 const SESSIONS = [
   {no:1, icons:["router","switch"], title:BAI1, about:"Bài 1. Mạng máy tính, phân loại, cấu trúc mạng, thiết bị, cáp mạng, mô hình OSI và TCP/IP."},
   {no:2, icons:["rj45","crimp"], title:BAI1+" (tiếp theo)", about:"Bài 1 (tiếp theo). Địa chỉ IPv4 và địa chỉ MAC, lớp địa chỉ, subnet mask, địa chỉ riêng và công cộng, gateway, DNS, DHCP."},
-  {no:3, icons:["pc","switch"], title:BAI2, about:"Bài 2. Dựng mạng LAN, đặt địa chỉ IP, chia sẻ thư mục và phân quyền."},
+  {no:3, icons:["pc","switch"], title:BAI2, about:"Bài 2. Dựng mạng LAN, đặt địa chỉ IP, kiểm tra kết nối và dò lỗi."},
   {no:4, icons:["server","pc"], title:BAI2+" (tiếp theo)", about:"Bài 2 (tiếp theo). Tạo tài khoản, chia sẻ thư mục, phân quyền Share và NTFS, truy cập và gán ổ đĩa mạng."},
   {no:5, icons:["laptop","nic"], title:"Kiểm tra lần 1. "+BAI3, about:"Kiểm tra lần 1 (Bài 1 và Bài 2), rồi Bài 3 mở đầu: quy trình xử lý sự cố, ipconfig, ping, tracert, nslookup."},
   {no:6, icons:["ap","laptop"], title:BAI3+" (tiếp theo)", about:TIEP(3)},
@@ -1359,7 +1720,7 @@ const G2_POOL = [
  ["Hai máy trong mạng trùng IP thì xảy ra điều gì?",["Báo lỗi xung đột địa chỉ","Cả hai chạy nhanh hơn","Tự đổi địa chỉ MAC","Một máy thành gateway"]]
 ];
 let g2Q = [], g2Mode = "", g2St = null, g2Prac = null;   // g2Prac: số thứ tự câu thực hành nếu đang chơi trong phần thực hành (có tính điểm)
-const g2Next = () => { if(!g2Q.length) g2Q = shuffle(G2_POOL); return g2Q.pop(); };
+const g2Next = () => { if(!g2Q.length) g2Q = shuffle(lessonNo===3 ? G3.POOL : G2_POOL); return g2Q.pop(); };
 const g2Box = () => $("#g2-body");
 /* hiện một câu hỏi trong phần tử host, xong thì gọi cb(đúng?) */
 function g2Ask(host, cb, note){
@@ -1379,13 +1740,22 @@ function g2Ask(host, cb, note){
 function renderGamesBox(){
   const box = $("#h-games"); box.classList.toggle("hidden", !L.games);
   if(!L.games) return;
+  if(lessonNo===3){
+    box.innerHTML = `<b>Trò chơi củng cố bài</b><p class="muted" style="margin:4px 0 10px">Câu hỏi trong Buổi 3. Không tính điểm, chơi bao nhiêu lần cũng được.</p><div class="g3m">${G3_MENU.map(g => `<button data-g="${g[0]}"><img src="${B3}game-${g[0]}.webp" alt="" loading="lazy"><b>${g[1]}</b></button>`).join("")}</div>`;
+    box.querySelectorAll("button").forEach(b => b.onclick = () => { g2Mode = b.dataset.g; show("game"); g2Start(); }); return;
+  }
   box.innerHTML = `<b>Trò chơi củng cố bài</b><p class="muted" style="margin:4px 0 10px">Chơi cho vui và nhớ bài. Không tính điểm, chơi bao nhiêu lần cũng được.</p><div class="g2menu"><button data-g="race">🏎 Đua xe</button><button data-g="hat">🎩 Chiếc nón kỳ diệu</button><button data-g="tower">🗼 Leo tháp</button></div>`;
   box.querySelectorAll("button").forEach(b => b.onclick = () => { g2Mode = b.dataset.g; show("game"); g2Start(); });
 }
 function g2Start(){
-  g2Prac = null;
-  ({race:g2Race, hat:g2Hat, tower:g2Tower})[g2Mode]();
+  g2Prac = null; g2Q = []; const real = lessonNo===3 && G3[g2Mode]; $("#v-game").classList.toggle("wide", !!real);
+  if(!real){ ({race:g2Race, hat:g2Hat, tower:g2Tower})[g2Mode](); return; }
+  $("#g2-body").innerHTML = `<p class="muted">Đang mở trò chơi...</p>`; const m = g2Mode;
+  g3Art().then(() => { if(view==="game" && g2Mode===m) G3[m]($("#g2-body")); }, () => { $("#g2-body").innerHTML = `<p class="muted">Chưa tải được hình của trò chơi. Em kiểm tra mạng rồi bấm lại.</p>`; });
 }
+/* hình 3D của trò chơi chỉ tải khi mở lần đầu */
+let g3P = null; const g3Art = () => g3P = g3P || new Promise((ok,no) => { const s = document.createElement("script"); s.src = B3+"games_art.js"; s.onload = ok; s.onerror = () => { g3P = null; no(); }; document.head.appendChild(s); });
+const G3_MENU = [["race","Đua xe"],["mole","Đập chuột cắn dây mạng"],["snake","Rắn săn mồi"],["hat","Chiếc nón kỳ diệu"],["tower","Leo tháp"]];
 const g2Title = t => g2Prac!==null ? "" : `<h2 style="margin:0 0 6px">${t}</h2>`;
 function g2Finish(msg, ratio, again){
   if(g2Prac !== null){
@@ -1462,7 +1832,7 @@ function g2Tower(){
   turn();
 }
 LES[2].games = false;   // trò chơi nay nằm trong phần thực hành (có tính điểm)
-function gamePrac(kind){ return i => { g2Prac = i; shell(i, `<div id="g2-body"></div>`, true); ({race:g2Race, hat:g2Hat, tower:g2Tower})[kind](); }; }
+function gamePrac(kind){ return i => { g2Prac = i; g2Q = []; shell(i, `<div id="g2-body"></div>`, true); ({race:g2Race, hat:g2Hat, tower:g2Tower})[kind](); }; }
 
 /* ================= Chiếu màn hình giảng viên cho cả lớp (WebRTC) =================
    Hình đi thẳng từ máy thầy sang máy học viên. Tín hiệu bắt tay đi qua kênh Broadcast của Supabase Realtime
@@ -1497,8 +1867,8 @@ const lvIceDone = (pc, ms) => new Promise(res => { if(pc.iceGatheringState==="co
 
 /* ---------- máy giảng viên ---------- */
 const LT = {stream:null, peers:{}, on:false, announce:null, chain:Promise.resolve(), tick:null};
-function lvFillCls(){
-  const sel = $("#lv-cls"); if(!sel || sel.options.length) return;
+function lvFillCls(sel){
+  sel = sel || $("#lv-cls"); if(!sel || sel.options.length) return;
   const names = (typeof dm !== "undefined" && dm && dm.lop) ? Object.keys(dm.lop) : [];
   names.forEach(n => sel.appendChild(new Option(n, n)));
   if(!names.length) sel.appendChild(new Option("Chưa có danh sách lớp", ""));
@@ -1509,6 +1879,7 @@ async function lvStart(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){ info.textContent = "Trình duyệt này không hỗ trợ chia sẻ màn hình. Dùng Chrome hoặc Edge."; return; }
   try{ LT.stream = await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:12, max:15}}, audio:false}); }
   catch(e){ info.textContent = "Chưa chọn màn hình để chiếu."; return; }
+  if(LF.on && LF.cls!==cls) lfStop();
   LT.on = true; LT.peers = {};
   LT.stream.getVideoTracks()[0].addEventListener("ended", lvStop);
   $("#lv-go").classList.add("hidden"); $("#lv-stop").classList.remove("hidden"); $("#lv-cls").disabled = true;
@@ -1524,10 +1895,11 @@ function lvStop(){
   lvSend({t:"stop"}); clearInterval(LT.announce); clearInterval(LT.tick);
   Object.values(LT.peers).forEach(p => { try{ p.close(); }catch(e){} }); LT.peers = {};
   if(LT.stream){ LT.stream.getTracks().forEach(t => t.stop()); LT.stream = null; }
-  setTimeout(lvClose, 300);
+  setTimeout(() => { if(!LF.on) lvClose(); }, 300);
   $("#lv-go").classList.remove("hidden"); $("#lv-stop").classList.add("hidden"); $("#lv-cls").disabled = false; $("#lv-info").textContent = "Đã dừng chiếu.";
 }
 function lvTeacherMsg(m){
+  if(m.t==="here" && m.sid && LF.on){ LF.seen[m.sid] = m.v || {}; if(view==="slides") lfUi(); return; }
   if(!LT.on) return;
   if(m.t==="join" && m.sid) LT.chain = LT.chain.then(() => lvOffer(m.sid)).then(() => new Promise(r => setTimeout(r, 150))).catch(e => console.warn(e));
   else if(m.t==="answer" && m.from && LT.peers[m.from] && LT.peers[m.from].signalingState==="have-local-offer") LT.peers[m.from].setRemoteDescription({type:"answer", sdp:m.sdp}).catch(e => console.warn(e));
@@ -1557,6 +1929,8 @@ function lvStudentMsg(m){
     }
   } else if(m.t==="offer" && m.to===LS.id){ lvAnswer(m.sdp); }
   else if(m.t==="stop"){ lvEnd(); }
+  else if(m.t==="slide") lfGot(m);
+  else if(m.t==="slide-off") lfEnd();
 }
 async function lvAnswer(sdp){
   if(!lvCanShow()) return;
@@ -1571,10 +1945,10 @@ async function lvAnswer(sdp){
 }
 /* học viên đăng nhập thì tự nghe kênh của lớp mình; đăng xuất thì ngắt */
 setInterval(() => {
-  if(LV.role==="T" && LT.on) return;
+  if(LV.role==="T" && (LT.on || LF.on)) return;
   if(me && me.cls){
     if(LV.closed || LV.role!=="S" || LV.cls!==me.cls) lvOpen(me.cls, "S", lvStudentMsg, () => {});
-  } else if(!LV.closed && LV.role==="S"){ lvClose(); lvEnd(); }
+  } else if(!LV.closed && LV.role==="S"){ lvClose(); lvEnd(); lfEnd(); }
 }, 3000);
 
 /* ================= Buổi 3: Bài 2. Thiết lập và cấu hình mạng LAN ================= */
@@ -1637,13 +2011,938 @@ const SL3 = [
  {m:5, t:"Lỗi thường gặp khi dựng LAN",
   text: ul(["Đèn tắt: lỗi <b>vật lý</b> (dây, cổng)","Trùng IP: Windows báo <b>IP conflict</b>","Destination host unreachable: <b>sai dải mạng</b> hoặc máy đích không nối","Request timed out: máy tắt hoặc <b>tường lửa</b> chặn"]) + tip("Dò lỗi từ dưới lên: dây, rồi địa chỉ, rồi phần mềm."),
   art: errArt(), q:"Máy ở 192.168.2.14 ping 192.168.1.11 không được. Vì sao?", a:"Hai máy khác mạng (192.168.2.0 và 192.168.1.0), phải sửa IP về cùng dải."},
- {m:6, t:"Tự học: dựng mạng bằng Packet Tracer",
-  text: ul(["Kéo <b>1 switch</b> và <b>4 PC</b> vào màn hình","Nối bằng <b>Copper Straight-Through</b>","Đặt IP 192.168.1.10, .20, .30, .40, mask 255.255.255.0","Ping từ PC1 đến các PC còn lại","Chụp màn hình sơ đồ và kết quả ping"]),
+ {m:6, lab:"own", t:"Tự dựng mạng từ bàn trống",
+  text: ul(["Kéo <b>1 switch</b> và <b>2 máy tính</b> ra bàn","Nối mỗi máy vào switch bằng <b>cáp thẳng</b>","Đặt địa chỉ: PC1 <b>192.168.1.10</b>, PC2 <b>192.168.1.20</b>","Từ PC1 <b>ping</b> tới PC2"]),
   art: ptArt(), q:"Hai PC cùng nối một switch nhưng ping không được dù cáp tốt. Em kiểm tra gì?", a:"Địa chỉ IP và mask có cùng mạng không, và tường lửa của máy đích."},
  {m:2, t:"Tóm tắt",
   text: ul(["Lập bảng quy hoạch IP trước","PC nối switch bằng cáp thẳng, nhìn đèn link","Đặt IP tĩnh: IP, mask, gateway, DNS","Kiểm tra bằng ipconfig và ping","Lỗi: dây, địa chỉ, tường lửa"])+tip("<b>Tiếp theo:</b> trắc nghiệm rồi thực hành dựng LAN."),
   art: `<div class="navybox">${netArt()}</div>`}
 ];
+
+/* ================= Phòng máy ảo Buổi 3 (slide 5 đến 8): nối cáp, đặt IP, ping, tường lửa =================
+   Mỗi slide chia thành nhiều việc nhỏ, mỗi lúc chỉ nhắc một việc:
+   b = dòng chữ bên trái được đánh dấu, say = câu nhắc, at = chỗ tay chỉ, ok = đã làm xong chưa,
+   yes = câu khen khi xong, auto = máy tự làm (nút Làm mẫu). Không tính điểm, không ghi lên Supabase. */
+const LB = (() => {
+  const big = () => { const v = q(".lb-sc"); return v && v.clientWidth<480 ? 1.5 : 1; };                    // điện thoại: chữ trong cảnh phóng to
+  const N = 2, ALL = [0,1], W = 730, PW = 190, PY = 256, JY = 252, S = PW/160;                 // phòng có 2 máy
+  const PX = p => 124 + p*50, PCX = k => 96 + k*324, JX = k => PCX(k) + 159;      // cổng switch, máy tính, cổng mạng sau thùng máy
+  const CORD = [["#2472cf","#174f94"],["#d4424c","#9c2833"],["#71839b","#4b5a70"],["#e0a816","#a87a08"],["#93a1b4","#66758b"]];
+  const GW = "192.168.1.1", MASK = "255.255.255.0", DNS = "8.8.8.8";
+  const NM = k => "PC"+(k+1), PLAN = k => "192.168.1."+(11+k);
+  const VIDEO = {};                                                               // {cap:["đường dẫn video", "hình bìa", "dài bao lâu"]}, bước nào chưa có video thì thôi
+  const newLab = () => ({sw:false, sent:false, pcs:ALL.map(k => ({on:false, plug:false, port:null, bad:k===1, tried:0, ip:"", rule:k!==1}))});
+  const book = {cap:newLab(), net:newLab()};                                      // slide 5 giữ riêng; slide 6 đến 8 dùng chung một phòng đã nối dây
+  let st = book.cap, box = null, kind = "", gen = 0, steps = [], cur = -1, end = "", demo = 0, tYes = 0, tHand = 0, tOops = 0, seen = {};
+  const tool = s => document.querySelector("#slide "+s), q = s => box && box.querySelector(s), qa = s => box ? [...box.querySelectorAll(s)] : [];
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const val = x => typeof x==="function" ? x() : x;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const linked = k => { const c = st.pcs[k]; return st.sw && c.on && c.plug && c.port!==null && !c.bad; };
+  const calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const tween = (ms, f) => new Promise(res => {
+    const g = gen, t0 = performance.now(); if(calm()) ms = 1;
+    const step = now => { if(g!==gen) return; const u = Math.min(1, (now-t0)/ms); f(u<.5 ? 2*u*u : 1-Math.pow(-2*u+2,2)/2); u<1 ? requestAnimationFrame(step) : res(); };
+    requestAnimationFrame(step);
+  });
+
+  /* ---------- hình vẽ ---------- */
+  const POWER = `<path d="M-4.200 -2.800A5.400 5.400 0 1 0 4.200 -2.800M0 -6.600V-.6"/>`;
+  const plugArt = ([c,d]) => R(-12,-4,24,28,"#e9f0f8",2.5,"#7f93ae",1.4) + rep(6,i=>R(-9.6+i*3.4,-2,2.1,9,"#d4a017",.5)) + R(-6,10,12,8,"#fff",1.5,"#9db0cb",1)
+    + `<path d="M-11 23h22l-3.500 16h-15z" fill="${c}" stroke="${d}" stroke-width="1.2"/><path d="M-9.500 28.500h19M-8.500 33.500h17" stroke="${d}" stroke-width="1.100" opacity=".6"/>`;
+  const envelope = `<rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#0f2a55" stroke-width="2"/><path d="M-15-9.500 0 2.500 15-9.500" fill="none" stroke="#0f2a55" stroke-width="2"/>`;
+  const HAND = `<svg viewBox="0 0 46 54" width="46" height="54"><path d="M17 3c-3 0-5 2.200-5 5v22l-3.300-3.300c-2.100-2.100-5.300-2-6.900.2-1.400 2-1 4.500.6 6.400L13 46.500c2 2.600 4.600 4 8 4h8.500c7 0 12-5 12-12V25.500c0-2.700-1.800-4.600-4.300-4.600-1.300 0-2.400.4-3.200 1.200-.6-1.900-2.200-3.100-4.300-3.100-1.400 0-2.600.5-3.400 1.500-.7-1.700-2.200-2.600-4.200-2.600-.4 0-.8 0-1.100.1V8c0-2.800-1.900-5-4-5z" fill="#fff" stroke="#0f2a55" stroke-width="2.400" stroke-linejoin="round"/></svg>`;
+  const rope = (x1,y1,x2,y2) => { const d = Math.max(54, Math.min(110, Math.abs(y2-y1)*.55)), f = v => v.toFixed(1); return `M${f(x1)} ${f(y1)}C${f(x1)} ${f(y1+d)} ${f(x2)} ${f(y2-d)} ${f(x2)} ${f(y2)}`; };
+  const cord = (d,[c,e],id) => `<path d="${d}" fill="none" stroke="#0b1a33" stroke-opacity=".13" stroke-width="9" stroke-linecap="round" transform="translate(4 6)"/><path d="${d}" fill="none" stroke="${e}" stroke-width="8" stroke-linecap="round"/><path ${id?`id="${id}"`:""} d="${d}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.800" stroke-linecap="round" transform="translate(-1.300 -.6)"/>`;
+  const pcArt = k => { const X = v => (PCX(k)+v*S).toFixed(1), Y = v => (PY+v*S).toFixed(1);
+    return `<g id="lb-pc${k}" ${kind==="ping"?`data-h="pc:${k}" tabindex="0" role="button" aria-label="Gọi ${NM(k)}"`:""}>${dev("pc", PCX(k)+PW/2, PY+PW*.375, PW)}<polygon id="lb-scr${k}" class="scr" points="${X(6.6)},${Y(10.3)} ${X(109.8)},${Y(5.6)} ${X(108.4)},${Y(62.6)} ${X(10.2)},${Y(71.5)}" fill="#0b1018"/></g>
+    <g id="lb-pw${k}" class="pw" data-h="pw:${k}" tabindex="0" role="button" aria-label="Nút nguồn ${NM(k)}" transform="translate(${PCX(k)+171} ${PY+43})"><circle r="30" fill="transparent"/><circle class="b" r="14.500"/><g transform="scale(1.250)">${POWER}</g></g>
+    <g transform="translate(${PCX(k)+PW/2} 423)">${R(-76,-16,152,34,"#fff",4,"#b08a52",1)}<text id="lb-n${k}" text-anchor="middle" y="6" font-size="16" fill="#0f2a55"></text></g>`; };
+  const portArt = p => `<g id="lb-port${p}" data-h="port:${p}" ${p<7?`tabindex="0"`:""} role="button" aria-label="Cổng ${p+1}" transform="translate(${PX(p)} 0)"><rect x="-25" y="30" width="50" height="80" fill="transparent"/>
+    <text class="no8" x="-10" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#b9c7da">${p+1}</text><circle class="glow" cx="8" cy="46" r="12"/><circle class="led" cx="8" cy="46" r="6.500" stroke="#0009" stroke-width="1"/><circle class="ring" cx="8" cy="46" r="11"/>
+    ${R(-20,59,40,37,"#93a1b5",3,"#c3cedc",1)}<path d="M-16 63h32v20h-7v7H-9v-7h-7z" fill="#04070b"/>${rep(8,i=>R(-13.4+i*3.4,63,2,7,"#d4a017",0))}<rect class="hotp" x="-22" y="57" width="44" height="41" rx="5" fill="none" stroke="#ffd23f" stroke-width="3.500" opacity="0"/></g>`;
+  const scene = () => `<svg class="lb-sc" viewBox="0 0 730 440" role="group" aria-label="Phòng máy ảo: 1 switch, 1 router, 2 máy tính">
+    <defs><linearGradient id="lbw" x2="0" y2="1"><stop stop-color="#fbfcfe"/><stop offset="1" stop-color="#d9e3ee"/></linearGradient><linearGradient id="lbs" x2="0" y2="1"><stop stop-color="#3b4a63"/><stop offset=".12" stop-color="#2a364b"/><stop offset="1" stop-color="#172031"/></linearGradient>
+    <linearGradient id="lbd" x2="0" y2="1"><stop stop-color="#e3c798"/><stop offset="1" stop-color="#f3dfbd"/></linearGradient><linearGradient id="lbf" x2="0" y2="1"><stop stop-color="#cfa871"/><stop offset="1" stop-color="#b68d57"/></linearGradient></defs>
+    <rect width="730" height="444" fill="url(#lbw)"/>
+    <path d="M0 340H730V402H0z" fill="url(#lbd)"/><path d="M0 402H730V444H0z" fill="url(#lbf)"/><path d="M0 402H730" stroke="#fff4dd" stroke-width="2"/>
+    <rect x="16" y="124" width="700" height="10" fill="#0b1a33" opacity=".1"/>${R(12,111,706,13,"#d9b781",2)}${R(12,111,706,3,"#f4dfba",1)}
+    <g>${dev("router", 634, 62, 148)}<text class="nt" x="668" y="146" text-anchor="middle" font-size="15" font-weight="800" fill="#0f2a55">Router</text><text class="st" x="668" y="164" text-anchor="middle" font-size="14" font-weight="600" fill="#0f2a55">${GW}</text></g>${kind==="ping"?`<rect data-h="gw:0" tabindex="0" role="button" aria-label="Gọi router" x="558" y="4" width="160" height="150" fill="transparent"/>`:""}
+    <path d="M46 14H522L538 28H30Z" fill="#53637d"/>${R(30,28,508,84,"url(#lbs)",3)}${R(30,28,508,1.6,"#7587a3",0)}${R(36,112,40,3,"#0c121b",0)}${R(492,112,40,3,"#0c121b",0)}
+    <text x="62" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#e8eef7">Switch</text>
+    <g id="lb-pwsw" class="pw" data-h="pw:sw" tabindex="0" role="button" aria-label="Nút nguồn switch" transform="translate(62 80)"><circle r="31" fill="transparent"/><circle class="b" r="15"/><g transform="scale(1.250)">${POWER}</g></g>
+    ${rep(8,portArt)}${rep(5,i=>R(508,46+i*11,20,3,"#0b111b",1.5))}
+    ${cord("M474 106C474 184 612 184 612 112",CORD[4],"lb-up")}<g transform="translate(474 68)">${plugArt(CORD[4])}</g>${R(603,94,18,20,CORD[4][0],3,CORD[4][1],1.2)}
+    ${rep(N,k=>`<g transform="translate(${JX(k)} ${JY})">${R(-14,-5,28,42,"#c4cedb",2,"#7b8aa0",1.2)}<path d="M-9.500-1h19v13h-4.500v4.500H-5V12h-4.500z" fill="#04070b"/>${rep(5,i=>R(-6.8+i*3.1,-1,1.8,5,"#d4a017",0))}<rect class="jhot" x="-17" y="-8" width="34" height="30" rx="5" fill="none" stroke="#e0901b" stroke-width="3.500" opacity="0"/></g>`)}
+    ${rep(N,k=>`<g id="lb-c${k}"></g>`)}${rep(N,pcArt)}${kind==="cap" ? rep(N,k=>`<rect data-h="jack:${k}" tabindex="0" role="button" aria-label="Cổng mạng của ${NM(k)}" x="${JX(k)-34}" y="${JY-30}" width="68" height="46" rx="8" fill="transparent"/>`) : ""}${rep(N,k=>`<g id="lb-p${k}"></g>`)}
+    <g id="lb-swap" data-h="swap:1" tabindex="0" role="button" aria-label="Thay dây" style="display:none">${R(-56,-20,112,40,"#dc3545",20,"#fff",3)}<text text-anchor="middle" y="6" font-size="17" font-weight="800" fill="#fff">Thay dây</text></g>
+    <g id="lb-air" pointer-events="none"></g></svg>`;
+
+  /* ---------- câu nhắc, tay chỉ, đánh dấu việc ---------- */
+  function say(t, tone="", btn){
+    const c = q(".coach"); if(!c) return;
+    c.className = "coach "+tone; c.style.setProperty("--p", steps.length ? Math.round(steps.filter(s => s.ok()).length/steps.length*100)+"%" : "0%"); c.innerHTML = `<span aria-live="polite">${t}</span>`;
+    if(btn){ const b = document.createElement("button"); b.textContent = btn[0]; b.onclick = btn[1]; c.appendChild(b); }
+  }
+  function where(t){
+    const b = box.getBoundingClientRect(), K = b.width/box.offsetWidth || 1;
+    if(t.el){ const r = t.el.getBoundingClientRect(); return [(r.left+r.width*(t.fx ?? .5)-b.left)/K, (r.top+r.height*(t.fy ?? .6)-b.top)/K]; }
+    const r = q(".lb-sc").getBoundingClientRect(); return [(r.left+t.x/W*r.width-b.left)/K, (r.top+t.y/W*r.width-b.top)/K];
+  }
+  let move1 = null;
+  function hand(t){
+    const h = q(".lb-hand"); if(!h) return;
+    clearTimeout(tHand); if(move1){ move1.cancel(); move1 = null; }
+    if(!t || (t.el===null)){ h.classList.remove("on","tap"); return; }
+    const p = where(t); h.style.left = p[0]+"px"; h.style.top = p[1]+"px"; h.classList.add("on"); h.classList.toggle("tap", !t.to);
+    if(t.to && !calm()){ const z = where(t.to), m = `translate(${z[0]-p[0]}px,${z[1]-p[1]}px)`;
+      move1 = h.animate([{transform:"none",opacity:0},{transform:"none",opacity:1,offset:.12},{transform:m,opacity:1,offset:.72},{transform:m,opacity:0}], {duration:2300, iterations:Infinity, easing:"ease-in-out"}); }
+  }
+  const row = b => b==="p" ? q(".lb-path") : qa(".txt li")[b];
+  function guide(){
+    if(!box) return;
+    clearTimeout(tYes); clearTimeout(tOops);
+    const was = cur; cur = steps.findIndex(s => !s.ok());
+    new Set(steps.map(s => s.b).filter(b => b!=null)).forEach(b => { const l = row(b); if(!l) return;
+      const all = steps.filter(s => s.b===b).every(s => s.ok()); l.classList.toggle("done", all); l.classList.toggle("now", !all && cur>=0 && steps[cur].b===b); });
+    hand(null); const praise = was>=0 && was!==cur && steps[was].ok() && val(steps[was].yes);
+    if(praise){ say(praise, steps[was].yesTone || "good"); tYes = setTimeout(nudge, steps[was].hold || 2000); } else nudge();
+  }
+  function nudge(){
+    if(!box) return; const s = steps[cur];
+    if(!s){ say(end, "good"); return; }
+    say(val(s.say), val(s.tone)||"", val(s.btn)); if(kind==="cap" && !sending) legend(val(s.tone)==="hint" ? "x" : st.pcs.some((_,k) => linked(k)) ? "g" : ""); const t = () => box && steps[cur]===s && hand(s.at());
+    clearTimeout(tHand); if(val(s.slow) && !demo) tHand = setTimeout(t, 7000); else t();
+  }
+  const quiet = () => { [tYes,tOops,tHand].forEach(clearTimeout); hand(null); };
+  function oops(t, ms=3600){ if(!box) return; clearTimeout(tYes); say(t, "hint"); clearTimeout(tOops); tOops = setTimeout(nudge, ms); }
+
+  /* ---------- nút Làm mẫu: máy tự làm lần lượt từng việc ---------- */
+  async function play(){
+    if(demo) return halt(); if(q(".lb-cover") && locked(kind)) return; uncover();
+    if(steps.every(s => s.ok())) reset();
+    const my = demo = Date.now(); const b = tool("#lb-demo"); b.classList.add("on"); b.lastChild.textContent = "Dừng";
+    while(box && demo===my){
+      clearTimeout(tYes); nudge(); await wait(1500); if(demo!==my) return;
+      const s = steps[cur]; if(!s) break;
+      const h = q(".lb-hand"); h.classList.add("press"); await wait(160); h.classList.remove("press"); if(demo!==my) return;
+      await s.auto(); if(demo!==my) return; await wait(val(s.hold) || 1900);
+      if(!steps.some(s => !s.ok())) break;
+    }
+    if(demo===my) halt();
+  }
+  function halt(){ if(!demo) return; demo = 0; const b = tool("#lb-demo"); if(b){ b.classList.remove("on"); b.lastChild.textContent = "Làm mẫu"; } }
+
+  /* ---------- dây, cổng, nguồn ---------- */
+  const loose = {}, rest = k => [JX(k)-(k ? 190 : 64), 150];
+  function drawCord(k){
+    const c = st.pcs[k], a = q("#lb-c"+k), b = q("#lb-p"+k); if(!a) return;
+    if(!c.plug){ a.innerHTML = b.innerHTML = ""; return; }
+    const [x,y] = c.port!==null ? [PX(c.port),68] : loose[k] || rest(k);
+    a.innerHTML = cord(rope(x, y+38, JX(k), JY-30), CORD[k], "lb-w"+k) + `<g transform="translate(${JX(k)} ${JY+9}) scale(1 -1)">${plugArt(CORD[k])}</g>`;
+    const cls = c.port===null ? "free" + (drag && drag.k===k ? " drag" : "") : "";
+    if(b.dataset.c!==cls || !b.firstChild){ b.dataset.c = cls; b.innerHTML = `<g data-h="plug:${k}" class="${cls}" tabindex="0" role="button" aria-label="Đầu dây của ${NM(k)}"><rect x="-22" y="-14" width="44" height="62" fill="transparent"/><g class="fl">${plugArt(CORD[k])}</g></g>`; }
+    b.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  }
+  const stateOf3 = k => { const c = st.pcs[k];
+    if(kind==="ping") return !c.on ? "đang tắt" : c.port===null ? "dây bị rời" : c.ip;
+    return linked(k) ? "đã vào mạng" : !c.plug ? "chưa có dây" : c.port===null ? "còn 1 đầu dây" : !c.on ? "chưa bật máy" : !st.sw ? "switch chưa bật" : "đèn đang tắt"; };
+  function paint(){
+    if(!q(".lb-sc") || kind==="fw" || kind==="own") return;
+    for(let p=0; p<8; p++){ const k = st.pcs.findIndex(c => c.port===p); q("#lb-port"+p).classList.toggle("up", p===7 ? st.sw : k>=0 && linked(k)); }
+    q("#lb-pwsw").classList.toggle("on", st.sw);
+    st.pcs.forEach((c,k) => { q("#lb-scr"+k).style.opacity = c.on ? 0 : 1; q("#lb-pw"+k).classList.toggle("on", c.on); drawCord(k);
+      q("#lb-n"+k).innerHTML = `<tspan class="nm" font-weight="800">${NM(k)}</tspan><tspan class="st" dx="7" font-size="13.500" font-weight="600" fill="${linked(k) ? "#17693d" : "#6a5230"}">${stateOf3(k)}</tspan>${kind==="ping" ? `<tspan class="ss" dx="9" font-weight="600" fill="#17693d">.${11+k}</tspan>` : ""}`; });
+    const w = q("#lb-swap"), c = st.pcs[1], show = c.bad && c.plug && c.port!==null && c.on && st.sw && kind==="cap";
+    w.style.display = show ? "" : "none"; if(show) w.setAttribute("transform", `translate(${((PX(c.port)+JX(1))/2).toFixed(0)} 166) scale(${big()})`);
+  }
+  const after = () => { paint(); guide(); };
+  const taken = p => st.pcs.some(c => c.port===p);
+  const near = ([x,y]) => { if(y<8 || y>168) return -1; const p = Math.round((x-124)/50); return p>=0 && p<8 && Math.abs(x-PX(p))<27 ? p : -1; };
+  function hot(p){ qa(".hotp").forEach((r,i) => r.setAttribute("opacity", i===p ? 1 : 0)); }
+  function plugIn(k){ const c = st.pcs[k]; if(c.plug) return; c.plug = true; c.port = null; loose[k] = null; }
+  async function toPort(k, p){
+    const c = st.pcs[k], a = loose[k] || (c.port!==null ? [PX(c.port),68] : rest(k)), z = [PX(p),68]; c.port = null;
+    await tween(320, u => { loose[k] = [a[0]+(z[0]-a[0])*u, a[1]+(z[1]+10-a[1])*u]; drawCord(k); });
+    await tween(130, u => { loose[k] = [z[0], z[1]+10*(1-u)]; drawCord(k); });
+    c.port = p; c.tried++; loose[k] = null; after();
+  }
+  async function fallBack(k){ const a = loose[k], z = rest(k); if(!a) return after(); await tween(300, u => { loose[k] = [a[0]+(z[0]-a[0])*u, a[1]+(z[1]-a[1])*u]; drawCord(k); }); loose[k] = null; paint(); }
+  function power(w){ if(w==="sw") st.sw = !st.sw; else st.pcs[w].on = !st.pcs[w].on; after(); }
+  function tryPort(k, p){
+    if(p===7){ oops("Cổng 8 đã cắm router rồi. Em chọn cổng khác."); return fallBack(k); }
+    if(taken(p)){ oops(`Cổng ${p+1} đã có dây. Em chọn cổng còn trống.`); return fallBack(k); }
+    return toPort(k, p);
+  }
+  let drag = null;
+  const pos = e => { const r = q(".lb-sc").getBoundingClientRect(); return [(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.width*W]; };
+  function wires(svg){
+    svg.addEventListener("pointerdown", e => {
+      const h = e.target.closest("[data-h]"); if(!h) return; const [t,n] = h.dataset.h.split(":"), k = +n; halt();
+      if(t!=="jack" && t!=="plug") return; if(kind==="ping" && (busy || st.pcs[k].port!==null)) return;
+      e.preventDefault(); const c = st.pcs[k];
+      if(t==="jack" && c.plug){ if(c.port===null) oops("Đầu dây này cắm rồi. Em kéo <b>đầu còn lại</b> lên switch.", 2800); return; }
+      drag = {k, x:e.clientX, y:e.clientY, moved:false, port:c.port, first:!c.plug};
+      if(!c.plug){ plugIn(k); paint(); } svg.setPointerCapture(e.pointerId); hand(null);
+    });
+    svg.addEventListener("pointermove", e => {
+      if(!drag || (!drag.moved && Math.hypot(e.clientX-drag.x, e.clientY-drag.y)<6)) return;
+      const c = st.pcs[drag.k], p = pos(e); if(!drag.moved){ drag.moved = true; if(c.port!==null){ c.port = null; loose[drag.k] = p; paint(); } }
+      loose[drag.k] = [Math.max(16, Math.min(W-16, p[0])), Math.max(6, Math.min(330, p[1]-14))]; drawCord(drag.k); hot(near(p));
+    });
+    const up = e => {
+      if(!drag) return; const d = drag; drag = null; hot(-1); const c = st.pcs[d.k];
+      if(!d.moved){ if(!d.first && d.port!==null){ c.port = null; loose[d.k] = null; } return after(); }
+      const p = near(pos(e)); if(p>=0) return tryPort(d.k, p);
+      fallBack(d.k); if(kind==="cap") guide(); oops("Chưa trúng cổng. Kéo đầu dây vào một ô có số trên switch.", 2800);
+    };
+    svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+    const tap = h => { const [t,n] = h.dataset.h.split(":");
+      if(t==="pw") return power(n==="sw" ? "sw" : +n);
+      if(t==="swap"){ const c = st.pcs[1]; c.bad = false; return after(); }
+      if(t==="port" && !busy){ const k = st.pcs.findIndex(c => c.plug && c.port===null); return k>=0 ? tryPort(k, +n) : kind==="cap" ? oops("Em cắm một đầu dây vào máy tính trước.") : null; }
+      if(t==="pc" && kind==="ping") return run("ping "+(+n===0 ? "127.0.0.1" : st.pcs[+n].ip));
+      if(t==="gw") return run("ping "+GW); };
+    svg.addEventListener("click", e => { const h = e.target.closest("[data-h]"); if(h) tap(h); });
+    svg.addEventListener("keydown", e => { if(e.key!=="Enter" && e.key!==" ") return; const h = e.target.closest("[data-h]"); if(!h) return; e.preventDefault(); const [t,n] = h.dataset.h.split(":");
+      if(t==="plug" && kind==="ping") return; if(t==="jack" || t==="plug"){ const c = st.pcs[+n]; if(!c.plug) plugIn(+n); else if(t==="plug") c.port = null; return after(); } tap(h); });
+  }
+
+  /* ---------- gói tin chạy trên dây ---------- */
+  const seg = (el, back) => ({el, back});
+  function carry(node, segs, ms){
+    const L = segs.map(s => s.el.getTotalLength()), sum = L.reduce((a,b) => a+b, 0);
+    return tween(ms, u => { let d = u*sum, i = 0; while(i<L.length-1 && d>L[i]) d -= L[i++]; const p = segs[i].el.getPointAtLength(segs[i].back ? L[i]-d : d); node.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`); });
+  }
+  const mkNode = html => { const g = document.createElementNS("http://www.w3.org/2000/svg","g"); g.innerHTML = html; q("#lb-air").appendChild(g); return g; };
+  const portOf = who => who==="gw" ? 7 : st.pcs[who].port;
+  const lineOf = who => q(who==="gw" ? "#lb-up" : "#lb-w"+who);
+  const bridge = (a,b) => { const g = mkNode(`<path d="M${PX(portOf(a))} 106V78H${PX(portOf(b))}V106" fill="none"/>`); return g.firstChild; };
+  const blink = (who, on) => { const p = q("#lb-port"+portOf(who)); p && p.classList.toggle("busy", on); };
+  async function send(a, b, ms){
+    const pk = mkNode(envelope), br = bridge(a,b); blink(a,true); blink(b,true);
+    await carry(pk, [seg(lineOf(a), a!=="gw"), seg(br), seg(lineOf(b), false)].map((s,i) => i===0 ? seg(lineOf(a), true) : s), ms);
+    pk.remove(); br.parentNode.remove(); blink(a,false); blink(b,false);
+  }
+  function bubble(who, t, ms=1500, dy=0){
+    const gw = who==="gw", x = gw ? 652 : PCX(who)+70, y = gw ? 222 : PY-4-dy, f = big(), w = (t.length*9.4+26)*f, m = Math.max(w/2+4, Math.min(W-w/2-4, x)), h = 36*f, top = gw ? y-48 : y-12-h;
+    const g = mkNode(`<g class="bub"><path d="M${x-9} ${gw?y-47:y-13}l9 ${gw?-14:14} 9 ${gw?14:-14}z" fill="#0f2a55"/>${R(m-w/2,top,w,h,"#0f2a55",10)}<text x="${m}" y="${top+24*f}" text-anchor="middle" font-size="${17*f}" font-weight="700" fill="#fff">${t}</text></g>`);
+    setTimeout(() => g.remove(), ms); return g;
+  }
+
+  /* ---------- slide 5: nối cáp và nhìn đèn ---------- */
+  const first = () => { const i = st.pcs.findIndex(c => c.plug); return i<0 ? 0 : i; };
+  const jackAt = k => ({x:JX(k), y:JY+4}), plugAt = k => { const l = rest(k); return {x:l[0], y:l[1]+14, to:{x:PX(freePort()), y:84}}; }, pwAt = w => w==="sw" ? {x:62,y:80} : {x:PCX(w)+171,y:PY+43};
+  const freePort = () => { for(let p=0; p<7; p++) if(!taken(p)) return p; return 0; };
+  /* việc đang dang dở của một máy */
+  function wireJob(k){
+    const c = st.pcs[k], n = NM(k);
+    if(!c.plug) return {say:`Bấm vào <b>cổng mạng</b> sau thùng máy ${n} để cắm đầu dây thứ nhất.`, at:()=>jackAt(k), auto:async()=>{ plugIn(k); after(); }};
+    if(c.port===null) return {say:`Kéo đầu dây còn lại lên một <b>cổng trống</b> của switch.`, at:()=>plugAt(k), auto:()=>toPort(k, freePort())};
+    if(!st.sw) return {say:"Bấm nút nguồn để <b>bật switch</b>.", at:()=>pwAt("sw"), auto:async()=>power("sw")};
+    if(!c.on) return {say:`Bấm nút nguồn để <b>bật ${n}</b>.`, at:()=>pwAt(k), auto:async()=>power(k)};
+    if(c.bad && c.tried<2) return {say:`Đèn cổng ${c.port+1} <b>vẫn tắt</b>. Không sao, em kéo dây qua cổng khác thử.`, tone:"hint", at:()=>({x:PX(c.port), y:90, to:{x:PX(freePort()), y:84}}), auto:()=>toPort(k, freePort())};
+    if(c.bad) return {say:"Đổi cổng rồi mà đèn vẫn tắt. Vậy là <b>dây hỏng</b>, em bấm Thay dây.", tone:"hint", at:()=>({x:(PX(c.port)+JX(1))/2, y:170}), auto:async()=>{ c.bad = false; after(); }};
+    return {say:"", at:()=>null, auto:async()=>{}};
+  }
+  const chain = (k, b, ok, yes) => ({b, ok, yes, say:()=>wireJob(k()).say, tone:()=>wireJob(k()).tone, at:()=>wireJob(k()).at(), auto:()=>wireJob(k()).auto()});
+  const other = () => 1-first();
+  const capSteps = () => { const f = first, c = () => st.pcs[f()];
+    return [
+      chain(f, 0, () => c().plug, () => `Đúng rồi. Một đầu dây đã vào ${NM(f())}.`),
+      chain(f, 1, () => c().port!==null, () => `Dây đã nối ${NM(f())} với cổng ${c().port+1}. Giờ bật điện lên.`),
+      chain(f, 2, () => st.sw && c().on, null),
+      {b:3, ok:()=>!!seen.led, say:()=>`Nhìn <b>đèn cổng ${(c().port ?? 0)+1}</b>: xanh là ${NM(f())} đã vào mạng.`, tone:"good", at:()=>({x:PX(c().port ?? 0)+8, y:52}), btn:()=>["Em thấy rồi", ()=>{ seen.led = 1; look(null); guide(); }], auto:async()=>{ await wait(1400); seen.led = 1; look(null); guide(); }},
+      {ok:()=>linked(other()), yes:()=>other()===1 ? "Đèn xanh rồi. Lỗi nằm ở sợi dây, máy và switch vẫn tốt." : `${NM(other())} cũng đã vào mạng.`, hold:2600, slow:()=>!st.pcs[other()].bad,
+        say:()=>{ const k = other(), j = wireJob(k); return (st.pcs[k].plug ? "" : `Tới ${NM(k)}. `)+j.say; }, tone:()=>wireJob(other()).tone, at:()=>wireJob(other()).at(), auto:()=>wireJob(other()).auto()},
+      {ok:()=>st.sent, say:"Cả hai máy đã có đèn xanh. Bấm <b>Gửi thử</b> để xem đèn nháy.", at:()=>({el:q(".coach button"), fy:.8}), btn:()=>["Gửi thử", traffic], auto:traffic}
+    ]; };
+  const look = p => { qa("[id^=lb-port]").forEach(g => g.classList.remove("look")); if(p!=null) q("#lb-port"+p).classList.add("look"); };
+  let sending = false;
+  async function traffic(){
+    if(sending) return; sending = true; const g = gen; quiet(); say("Đèn cổng đang <b>nháy</b>: dữ liệu đang chạy giữa PC1 và PC2."); legend("y");
+    for(const k of [1,0,1]){ await send(1-k, k, 1500); if(g!==gen){ sending = false; return; } bubble(k, "Nhận rồi!", 1100); await wait(350); }
+    sending = false; st.sent = true; legend("g"); guide();
+  }
+  const legend = t => qa(".lb-leds div").forEach(d => d.classList.toggle("hot", d.className[0]===t));
+
+  /* ---------- slide 6: đặt IP trong Windows ---------- */
+  let ip = null;
+  const LV = {desk:0, cp:1, nsc:2, nc:3, eth:4, v4:5}, FLD = [["ip","IP address","số nhà của máy"],["mask","Subnet mask","3 số đầu là tên đường"],["gw","Default gateway","cửa ra, là router"],["dns","Preferred DNS server","danh bạ tên miền"]];
+  const newIp = (k, w="desk") => ({k, w, menu:false, item:"", mode:"auto", v:{ip:["","","",""],mask:["","","",""],gw:["","","",""],dns:["","","",""]}, no:"", clash:false});
+  const want = k => ({ip:PLAN(k), mask:MASK, gw:GW, dns:DNS});
+  const typed = f => ip.v[f].join(".");
+  const NETI = `<svg viewBox="0 0 50 44"><rect x="6" y="3" width="30" height="22" rx="2" fill="#2f7fd0" stroke="#1c4f8a" stroke-width="2"/><path d="M16 25v5h10v-5M12 31h18" stroke="#5b6b83" stroke-width="3" fill="none"/><rect x="24" y="22" width="22" height="18" rx="2" fill="#d9e2ec" stroke="#66758b" stroke-width="1.500"/><path d="M28 26h14v7h-3v3h-8v-3h-3z" fill="#1c2430"/></svg>`;
+  const WIN = {
+    cp: () => `<div class="lb-win" style="left:116px;top:12px;width:356px"><div class="tb">Control Panel</div><div class="ad">Control Panel ▸ All Control Panel Items</div><div class="in lb-cp">${[["Device Manager","#7d8da3"],["Mouse","#9aa7b8"],["Network and Sharing Center","#2f7fd0","nsc"],["Power Options","#4aa564"],["Programs and Features","#d28a2c"],["System","#5876a3"],["User Accounts","#4a9fa8"],["Windows Tools","#8894a5"]].map(x=>`<button class="hv" data-w="${x[2]||"no"}"><i style="background:${x[1]}"></i>${x[0]}</button>`).join("")}</div></div>`,
+    nsc: () => `<div class="lb-win" style="left:20px;top:22px;width:452px"><div class="tb">Network and Sharing Center</div><div class="ad">Control Panel ▸ Network and Sharing Center</div><div class="lb-side" style="margin-top:9px"><div><button data-w="no">Control Panel Home</button><button data-w="nc"><b style="font-weight:600">Change adapter settings</b></button><button data-w="no">Change advanced sharing settings</button></div><div><h4>View your basic network information</h4><p style="margin:0">View your active networks</p><p style="margin:8px 0 0"><b>Unidentified network</b><br>Connections: Ethernet</p></div></div></div>`,
+    nc: () => `<div class="lb-win ${LV[ip.w]>3?"back":""}" style="left:16px;top:12px;width:${LV[ip.w]>3?456:456}px;height:264px"><div class="tb">Network Connections</div><div class="ad">Control Panel ▸ Network Connections</div><div class="in" style="position:relative"><button class="hv lb-eth ${ip.menu||LV[ip.w]>3?"sel":""}" data-w="eth">${NETI}<span><b style="font-weight:600">Ethernet</b><small>${st.pcs[ip.k].ip?"Network":"Unidentified network"}</small><small>Realtek PCIe GbE Controller</small></span></button>${ip.menu?`<div class="lb-menu" style="left:128px;top:50px"><button data-w="no">Disable</button><button data-w="no">Status</button><button data-w="no">Diagnose</button><hr><button data-w="no">Rename</button><hr><button data-w="prop"><b style="font-weight:600">Properties</b></button></div>`:""}</div></div>`,
+    eth: () => `<div class="lb-win ${ip.w==="v4"?"back":""}" style="left:66px;top:34px;width:362px"><div class="tb">Ethernet Properties</div><div class="in" style="padding-top:4px"><div style="font-size:13.5px">This connection uses the following items:</div><div class="lb-list">${[["Client for Microsoft Networks","c"],["File and Printer Sharing for Microsoft Networks","f"],["QoS Packet Scheduler","q"],["Internet Protocol Version 4 (TCP/IPv4)","v4"],["Internet Protocol Version 6 (TCP/IPv6)","v6"]].map(x=>`<button class="${ip.item===x[1]?"sel":""}" data-i="${x[1]}">${x[0]}</button>`).join("")}</div><div class="lb-bt" style="margin-top:0"><button disabled>Install...</button><button disabled>Uninstall</button><button data-w="v4" ${ip.item?"":"disabled"}>Properties</button></div><div class="lb-bt" style="margin-top:14px"><button class="def" data-w="no">OK</button><button data-w="back">Cancel</button></div></div></div>`,
+    v4: () => { const on = ip.mode==="static", f = id => `<span class="ipf ${ip.no===id?"no":typed(id)===want(ip.k)[id]?"yes":""}" data-f="${id}">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="3" value="${ip.v[id][i]}" ${on?"":"disabled"} aria-label="${id} số ${i+1}">`).join("<i>.</i>")}</span>`;
+      return `<div class="lb-win" style="left:84px;top:8px;width:376px"><div class="tb">Internet Protocol Version 4 (TCP/IPv4) Properties</div><div class="in" style="padding:6px 14px 10px">
+        <button class="lb-rad ${on?"":"on"}" data-m="auto"><i></i>Obtain an IP address automatically</button><button class="lb-rad ${on?"on":""}" data-m="static"><i></i>Use the following IP address:</button>
+        <div class="lb-fs ${on?"":"off"}"><label>IP address:${f("ip")}</label><label>Subnet mask:${f("mask")}</label><label>Default gateway:${f("gw")}</label></div>
+        <span class="lb-rad ${on?"on":""}"><i></i>Use the following DNS server addresses:</span><div class="lb-fs ${on?"":"off"}"><label>Preferred DNS server:${f("dns")}</label></div>
+        <div class="lb-bt"><button class="def" data-w="ok">OK</button><button data-w="back">Cancel</button></div></div></div>`; }
+  };
+  const ipPane = () => `<div class="lb-mon"><div class="lb-scr" id="lb-scr"></div></div><div class="lb-picks">${ALL.map(k=>`<button data-k="${k}">${ic("pc",42,32)}<span>${NM(k)}<small></small></span></button>`).join("")}</div><div class="coach"></div>`;
+  function drawIp(){
+    const s = q("#lb-scr"); if(!s) return; const l = LV[ip.w], grow = l>(ip.drawn||0); ip.drawn = l; s.classList.toggle("v4", ip.w==="v4");
+    s.innerHTML = `<button class="ico" data-w="cp"><svg viewBox="0 0 44 40"><rect x="3" y="4" width="38" height="28" rx="3" fill="#cfe6fb" stroke="#2c6aa8" stroke-width="2"/><circle cx="15" cy="17" r="7" fill="#2f7fd0"/><path d="M15 17V10a7 7 0 0 1 7 7z" fill="#ffd257"/><path d="M27 12h10M27 18h10M27 24h7" stroke="#2c6aa8" stroke-width="2.400"/></svg>Control Panel</button>`
+      + (l===1 ? WIN.cp() : l===2 ? WIN.nsc() : l>=3 ? WIN.nc() + (l>=4 ? WIN.eth() : "") + (l>=5 ? WIN.v4() : "") : "")
+      + `<div class="lb-note"><h4>Địa chỉ của ${NM(ip.k)}</h4><dl>${FLD.map(([id,n,vn])=>`<div data-n="${id}"><dt>${n}: ${vn}</dt><dd>${want(ip.k)[id]}</dd></div>`).join("")}</dl></div>`
+      + (ip.clash ? `<div class="lb-pop"><b>Windows has detected an IP address conflict</b>Another computer on this network has the same IP address as this computer.</div>` : "");
+    if(grow){ const w = qa(".lb-win"); w.length && w[w.length-1].classList.add("new"); }
+    noteMarks();
+    qa(".lb-picks button").forEach((b,k) => { b.classList.toggle("on", k===ip.k); b.classList.toggle("yes", !!st.pcs[k].ip); b.querySelector("small").textContent = st.pcs[k].ip ? st.pcs[k].ip+" ✓" : "chưa có địa chỉ"; });
+  }
+  function noteMarks(){ const on = ip.w==="v4" && ip.mode==="static", next = FLD.find(([id]) => typed(id)!==want(ip.k)[id]);
+    qa(".lb-note [data-n]").forEach(d => { const id = d.dataset.n, ok = !!st.pcs[ip.k].ip || typed(id)===want(ip.k)[id]; d.classList.toggle("yes", ok); d.classList.toggle("hot", on && !ok && next && next[0]===id); });
+    qa(".ipf").forEach(p => { const id = p.dataset.f; p.classList.toggle("yes", typed(id)===want(ip.k)[id]); p.classList.toggle("want", on && !!next && next[0]===id && ip.no!==id); p.classList.toggle("no", ip.no===id); }); }
+  const goWin = w => { ip.w = w; ip.menu = false; drawIp(); guide(); };
+  let finger = false;
+  function ipEvents(){
+    const s = q("#lb-scr");
+    s.addEventListener("pointerdown", e => { finger = e.pointerType==="touch"; halt(); });
+    s.addEventListener("contextmenu", e => { e.preventDefault(); if(e.target.closest(".lb-eth") && ip.w==="nc"){ halt(); ip.menu = true; drawIp(); guide(); } });
+    s.addEventListener("click", e => {
+      const b = e.target.closest("button"); if(!b || b.disabled) return;
+      if(b.dataset.m){ ip.mode = b.dataset.m; drawIp(); guide(); if(ip.mode==="static" && !demo) focusOn("ip"); return; }
+      if(b.dataset.i){ ip.item = b.dataset.i; drawIp(); if(ip.item!=="v4") return oops(ip.item==="v6" ? "Đó là Version 6. Em chọn dòng <b>Version 4</b> ở ngay phía trên." : "Chưa đúng dòng. Em chọn <b>Internet Protocol Version 4</b>."); return guide(); }
+      const w = b.dataset.w;
+      if(w==="cp") return goWin("cp"); if(w==="nsc") return goWin("nsc"); if(w==="nc") return goWin("nc"); if(w==="prop") return goWin("eth");
+      if(w==="eth"){ if(finger || demo){ ip.menu = true; drawIp(); return guide(); } if(ip.menu){ ip.menu = false; drawIp(); } return oops("Vừa rồi là chuột trái. Em bấm chuột <b>phải</b> vào Ethernet."); }
+      if(w==="v4") return ip.item==="v4" ? goWin("v4") : oops("Em chọn dòng <b>Internet Protocol Version 4</b> trước.");
+      if(w==="back") return goWin(ip.w==="v4" ? "eth" : "nc");
+      if(w==="ok") return saveIp();
+      if(w==="no") return oops("Chưa đúng chỗ. Em nhìn theo bàn tay chỉ nhé.");
+    });
+    s.addEventListener("input", e => { const p = e.target.closest(".ipf"); if(!p) return; const id = p.dataset.f, all = [...p.querySelectorAll("input")], i = all.indexOf(e.target), jump = /[.,\s]/.test(e.target.value);
+      e.target.value = e.target.value.replace(/\D/g,""); ip.v[id][i] = e.target.value; ip.no = "";
+      if(+e.target.value>255){ ip.no = id; noteMarks(); return oops("Mỗi số chỉ từ 0 đến 255. Em gõ lại số này."); }
+      noteMarks(); if((jump && e.target.value) || e.target.value.length===3){ if(i<3) all[i+1].focus(), all[i+1].select(); }
+      if(typed(id)===want(ip.k)[id]) guide(); });
+    s.addEventListener("focusin", e => { const p = e.target.closest(".ipf"); if(p && p.dataset.f==="mask" && !ip.v.mask.join("") && ip.v.ip[0]){ ip.v.mask = MASK.split("."); [...p.querySelectorAll("input")].forEach((x,i) => x.value = ip.v.mask[i]); noteMarks(); guide(); } });
+    s.addEventListener("keydown", e => { const p = e.target.closest(".ipf"); if(!p) return; e.stopPropagation(); const all = [...p.querySelectorAll("input")], i = all.indexOf(e.target);
+      if(e.key==="Enter"){ e.preventDefault(); const n = FLD.findIndex(f => f[0]===p.dataset.f); typed(p.dataset.f)===want(ip.k)[p.dataset.f] && n<3 ? focusOn(FLD[n+1][0]) : saveIp(); }
+      if((e.key==="." || e.key===",") && !e.target.value){ e.preventDefault(); }
+      if((e.key==="Backspace" || e.key==="ArrowLeft") && e.target.selectionStart===0 && e.target.selectionEnd===0 && i>0){ e.preventDefault(); all[i-1].focus(); }
+      if(e.key==="ArrowRight" && e.target.selectionStart===e.target.value.length && i<3){ e.preventDefault(); all[i+1].focus(); } });
+    qa(".lb-picks button").forEach(b => b.onclick = () => { halt(); pick(+b.dataset.k); });
+  }
+  const focusOn = id => { const i = q(`.ipf[data-f=${id}] input`); i && i.focus({preventScroll:true}); };
+  function pick(k){ ip = newIp(k, k===0 && !st.pcs[0].ip ? "desk" : "nc"); drawIp(); guide(); }
+  /* kiểm tra khi bấm OK: nói rõ sai ở đâu và gõ lại số nào */
+  function saveIp(){
+    const w = want(ip.k), n = NM(ip.k), bad = id => { ip.no = id; noteMarks(); };
+    for(const [id,name] of FLD){ const v = typed(id); if(v===w[id]) continue; bad(id);
+      if(ip.v[id].some(x => x==="")) return oops(`Ô <b>${name}</b> còn thiếu số. Em gõ ${w[id]}.`, 5000);
+      if(id==="ip"){ const a = ip.v.ip.map(Number), who = v===GW ? "Router" : ALL.filter(k => k!==ip.k && st.pcs[k].ip===v).map(NM)[0];
+        if(who){ ip.clash = true; drawIp(); setTimeout(() => { if(ip){ ip.clash = false; drawIp(); } }, 5600); return oops(`Trùng với <b>${who}</b> rồi. Mỗi máy một số riêng, em gõ ${w.ip}.`, 5600); }
+        if(a.slice(0,3).join(".")!=="192.168.1") return oops(`<b>Khác đường</b> rồi. Cả phòng dùng 192.168.1, em gõ ${w.ip}.`, 5600);
+        if(a[3]===0 || a[3]===255) return oops(a[3] ? `Số .255 dành cho cả mạng, không đặt cho máy. Em gõ ${w.ip}.` : `Số .0 là tên của mạng, không đặt cho máy. Em gõ ${w.ip}.`, 5600);
+        return oops(`Số này khác bảng địa chỉ. Trong phòng này ${n} là <b>${w.ip}</b>.`, 5000); }
+      return oops(`Ô <b>${name}</b> chưa đúng. Em gõ ${w[id]}.`, 5000); }
+    st.pcs[ip.k].ip = w.ip; ip.w = "nc"; ip.menu = false; drawIp(); guide();
+  }
+  async function fillField(id){ const w = want(ip.k)[id].split("."); const g = gen;
+    for(let i=0;i<4;i++){ ip.v[id][i] = w[i]; const x = qa(`.ipf[data-f=${id}] input`)[i]; if(x) x.value = w[i]; noteMarks(); await wait(150); if(g!==gen) return; } guide(); }
+  /* việc nhỏ kế tiếp khi đặt IP cho máy k */
+  const el1 = (s,o={}) => () => ({el:q(s), ...o});
+  function ipJobs(k){ const n = NM(k), past = i => !!st.pcs[k].ip || (ip.k===k && LV[ip.w]>=i), w = want(k), f = id => !!st.pcs[k].ip || (ip.k===k && typed(id)===w[id]);
+    return [
+      {b:"p", ok:()=>past(1), say:"Bấm vào <b>Control Panel</b>.", at:el1(".ico"), auto:async()=>goWin("cp")},
+      {b:"p", ok:()=>past(2), say:"Bấm <b>Network and Sharing Center</b>.", at:el1("[data-w=nsc]",{fx:.3}), auto:async()=>goWin("nsc")},
+      {b:"p", ok:()=>past(3), say:"Nhìn cột bên trái, bấm <b>Change adapter settings</b>.", at:el1(".lb-side [data-w=nc]"), auto:async()=>goWin("nc")},
+      {b:0, ok:()=>past(4) || (ip.k===k && ip.menu), say:"Bấm chuột <b>phải</b> vào <b>Ethernet</b>. Đó là card mạng của máy.", at:el1(".lb-eth",{fx:.3}), auto:async()=>{ ip.menu = true; drawIp(); guide(); }},
+      {b:0, ok:()=>past(4), say:"Chọn dòng cuối: <b>Properties</b>.", at:el1("[data-w=prop]",{fx:.4}), auto:async()=>goWin("eth")},
+      {b:1, ok:()=>past(5) || (ip.k===k && ip.item==="v4"), say:"Bấm chọn dòng <b>Internet Protocol Version 4</b>.", at:el1("[data-i=v4]",{fx:.45}), auto:async()=>{ ip.item = "v4"; drawIp(); guide(); }},
+      {b:1, ok:()=>past(5), say:"Bấm nút <b>Properties</b>.", at:el1(".lb-bt [data-w=v4]"), auto:async()=>goWin("v4")},
+      {b:2, ok:()=>!!st.pcs[k].ip || (ip.k===k && ip.mode==="static"), say:"Chọn <b>Use the following IP address</b> để tự gõ địa chỉ.", at:el1("[data-m=static]",{fx:.3}), auto:async()=>{ ip.mode = "static"; drawIp(); guide(); }},
+      {b:3, ok:()=>f("ip"), say:`<b>IP address</b> là số nhà của ${n}. Em gõ <b>${w.ip}</b>.`, at:el1(".ipf[data-f=ip]",{fx:.92,fy:.8}), auto:()=>fillField("ip")},
+      {b:3, ok:()=>f("mask"), say:`<b>Subnet mask</b> cho biết 3 số đầu là tên đường. Em bấm vào ô này.`, at:el1(".ipf[data-f=mask]",{fx:.92,fy:.8}), auto:()=>fillField("mask")},
+      {b:3, ok:()=>f("gw"), say:`<b>Default gateway</b> là cửa ra, chính là router. Em gõ <b>${GW}</b>.`, at:el1(".ipf[data-f=gw]",{fx:.92,fy:.8}), auto:()=>fillField("gw")},
+      {b:3, ok:()=>f("dns"), say:`<b>DNS</b> là danh bạ tên miền. Em gõ <b>${DNS}</b>.`, at:el1(".ipf[data-f=dns]",{fx:.92,fy:.8}), auto:()=>fillField("dns")},
+      {b:3, ok:()=>!!st.pcs[k].ip, say:"Bấm <b>OK</b> để lưu lại.", at:el1("[data-w=ok]"), auto:async()=>saveIp()}
+    ]; }
+  const fillAll = () => { st.pcs.forEach((c,k) => c.ip = PLAN(k)); ip = newIp(ip.k, "nc"); drawIp(); guide(); clearTimeout(tYes); nudge(); };
+  /* PC1 làm từng bước, PC2 tự làm lại (bàn tay chỉ hiện sau vài giây) */
+  const ipSteps = () => { const j = () => ip.k===1 ? ipJobs(1).find(s => !s.ok()) : {say:`Bấm vào <b>PC2</b>. Em tự làm lại y như PC1.`, at:el1('.lb-picks [data-k="1"]')};
+    return [...ipJobs(0), {ok:()=>!!st.pcs[1].ip, say:()=>demo ? "PC2 làm <b>y như vậy</b>, chỉ khác số cuối." : j().say, at:()=>demo ? {el:q(".coach button"), fy:.8} : j().at(), slow:()=>ip.k===1, auto:async()=>fillAll(), hold:900, btn:()=>["Điền giúp em", fillAll]}]; };
+
+  /* ---------- slide 7: ping ---------- */
+  let busy = false;
+  const out = h => { const p = q("#lb-out"); if(p){ p.insertAdjacentHTML("beforeend", h); p.scrollTop = p.scrollHeight; } };
+  const termPane = `<div class="lb-term"><div class="wb">Command Prompt trên PC1</div><pre id="lb-out" tabindex="0"></pre><form id="lb-form" autocomplete="off"><label for="lb-in">C:\\&gt;</label><input id="lb-in" spellcheck="false" autocapitalize="off" aria-label="Gõ lệnh"></form></div>`;
+  async function run(raw){
+    if(busy || !box) return; const s = String(raw).trim().replace(/\s+/g," "), low = s.toLowerCase(), g = gen; if(!s) return;
+    quiet(); out(`<em>C:\\&gt;${esc(s)}</em>\n`);
+    if(low==="cls"){ q("#lb-out").textContent = ""; return; }
+    if(low==="ipconfig" || low==="ipconfig /all"){ const c = st.pcs[0]; out(`Ethernet adapter Ethernet:\n   IPv4 Address . . . : <b>${c.ip}</b>\n   Subnet Mask  . . . : ${MASK}\n   Default Gateway  . : ${GW}\n${low.endsWith("all") ? `   DNS Servers  . . . : ${DNS}\n   Physical Address . : 3C-7C-3F-1A-2B-3C\n` : ""}\n`); seen.cfg = 1; return guide(); }
+    const m = low.match(/^ping\s+(\S+)$/);
+    if(!m){ out(`'${esc(s.split(" ")[0])}' is not recognized as an internal\nor external command.\n\n`); return oops(/^ping\S/.test(low) ? "Thiếu dấu cách sau chữ <b>ping</b>. Ví dụ: ping 192.168.1.12" : "Máy không hiểu lệnh này. Em thử gõ <b>ipconfig</b> hoặc <b>ping 192.168.1.12</b>.", 5000); }
+    const t = m[1]; if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(t) || t.split(".").some(x => +x>255)){ out(`Ping request could not find host ${esc(t)}.\n\n`); return oops("Địa chỉ phải có đủ <b>4 số</b> và 3 dấu chấm. Ví dụ: 192.168.1.12", 5000); }
+    busy = true; q("#lb-in").disabled = true;
+    const none = await ping(t); if(g!==gen) return; busy = false; const i = q("#lb-in"); if(i) i.disabled = false; if(i && !demo && !finger) i.focus({preventScroll:true}); none ? oops(none, 4500) : guide();
+  }
+  async function ping(t){
+    const g = gen, me0 = st.pcs[0], alive = () => g===gen && box; out(`Pinging ${t} with 32 bytes of data:\n`);
+    const k = st.pcs.findIndex(c => c.ip===t), ok = ttl => `<b>Reply from</b> ${t}: bytes=32 time&lt;1ms TTL=${ttl}\n`;
+    if(t.startsWith("127.") || t===me0.ip){ say("PC1 đang tự gọi chính mình."); for(let i=0;i<4;i++){ const n = mkNode(`<path d="M${PCX(0)+30} ${PY+20}c-22-44 70-44 48 0" fill="none"/>`), e = mkNode(envelope); await carry(e, [seg(n.firstChild)], i?420:900); e.remove(); n.remove(); if(!alive()) return; if(!i) bubble(0,"Tôi nghe đây!",1900,34); out(ok(128)); } out("\n"); seen.self = 1; return; }
+    const who = t===GW ? "gw" : k>=0 ? k : null, name = who==="gw" ? "Router" : k>=0 ? NM(k) : "";
+    if(who===null || (who!=="gw" && !linked(who))){                                   // không ai có địa chỉ này trong mạng: gói tin dừng ở switch
+      say(name ? `PC1 đang gọi ${name}.` : `PC1 đang tìm máy ${t}.`); bubble(0,"Alo?",1100);
+      for(let i=0;i<4;i++){ const e = mkNode(envelope), x = who===null ? 474 : PX(st.pcs[who].port ?? 6), br = mkNode(`<path d="M${PX(me0.port)} 106V78H${x-12}" fill="none"/>`); blink(0,true);
+        await carry(e, [seg(lineOf(0),true), seg(br.firstChild)], i?480:1100); if(!alive()) return; e.innerHTML += `<path d="M-8-8 8 8M8-8-8 8" stroke="#dc3545" stroke-width="5" stroke-linecap="round"/>`; await wait(i?160:520); e.remove(); br.remove(); blink(0,false); if(!alive()) return;
+        out(`Reply from ${me0.ip}: <u>Destination host unreachable.</u>\n`); }
+      out("\n"); if(who===1) seen.dead = 1; return who===null ? `Trong phòng không có máy nào mang địa chỉ ${t}.` : ""; }
+    const open = who==="gw" || st.pcs[who].rule; say(`PC1 đang gọi ${name}.`); bubble(0,"Alo?",1100);
+    for(let i=0;i<4;i++){
+      await send(0, who, i?480:1300); if(!alive()) return;
+      if(!open){ const [x,y] = [JX(who), JY-34], b = mkNode(`<g transform="translate(${x} ${y})"><path d="M0-24 21-16v15c0 14-9 21-21 27C-12 20-21 13-21-1v-15z" fill="#dc3545" stroke="#fff" stroke-width="3"/><path d="M-8-6 8 10M8-6-8 10" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/></g>`); if(!i) bubble(who,"Tường lửa chặn!",1500,46); await wait(i?260:900); b.remove(); if(!alive()) return; out(`<u>Request timed out.</u>\n`); continue; }
+      if(!i) bubble(who, who==="gw" ? "Router nghe!" : "Tôi nghe đây!", 1300);
+      await send(who, 0, i?480:1300); if(!alive()) return; out(ok(who==="gw"?64:128)); }
+    out("\n"); if(!open) seen.block = 1; else if(who==="gw") seen.gw = 1; else { seen["r"+who] = 1; }
+  }
+  const pcAt = k => ({x:PCX(k)+72, y:PY+56});
+  const pingSteps = () => [
+    {b:0, ok:()=>seen.cfg, say:"Bấm <b>ipconfig</b> để xem PC1 đang mang địa chỉ nào.", yes:"PC1 mang địa chỉ 192.168.1.11, đúng như mình đã đặt.", hold:2600, at:()=>({el:q("[data-cmd=ipconfig]"),fy:.8}), auto:()=>run("ipconfig")},
+    {b:1, ok:()=>seen.self, say:"Bấm <b>ping 127.0.0.1</b>: PC1 tự gọi chính mình.", yes:"PC1 nghe được chính mình. Phần mạng trong máy chạy tốt.", hold:2600, at:()=>({el:q('[data-cmd="ping 127.0.0.1"]'),fy:.8}), auto:()=>run("ping 127.0.0.1")},
+    {b:2, ok:()=>seen.gw, say:"Bấm vào <b>Router</b>: gọi thử cửa ra (gateway).", yes:"Router đã trả lời.", at:()=>({x:640,y:70}), auto:()=>run("ping "+GW)},
+    {b:2, ok:()=>seen.dead || seen.r1, say:"Bấm vào <b>PC2</b> để gọi máy này.", at:()=>pcAt(1), auto:()=>run("ping "+PLAN(1))},
+    {b:2, ok:()=>linked(1), say:"Dây PC2 bị rời nên không ai nhận: <b>Destination host unreachable</b>. Em cắm dây lại vào switch.", tone:"hint", at:()=>st.pcs[1].port===null ? plugAt(1) : pwAt(1), auto:()=>toPort(1, freePort())},
+    {b:3, ok:()=>seen.r1, say:"Đèn cổng của PC2 đã xanh. Gọi lại <b>PC2</b>.", at:()=>pcAt(1), auto:()=>run("ping "+PLAN(1))}
+  ];
+  const bin = {cap:"Xong bước 1. Nhớ: cắm máy tính, cắm switch, bật nguồn, nhìn đèn xanh.", ip:"Xong bước 2. Hai máy, hai số nhà, cùng một đường <b>192.168.1</b>.",
+    ping:"Có chữ <b>Reply from</b> là máy kia đã trả lời: thông mạng.", fw:"Đã thông hai chiều. Nhớ: chỉ mở trong mạng nội bộ mình tin cậy.", own:"PC2 trả lời rồi. Em đã tự dựng xong một mạng LAN. Chụp màn hình này lại để nộp bài."};
+
+  /* ---------- slide 8: tường lửa ---------- */
+  const fwScene = () => { const bricks = []; for(let r=0;r<12;r++) for(let c=-1;c<3;c++){ const x = 478+c*28+(r%2?14:0), y = 16+r*18; if(r>=6 && r<9) continue; bricks.push(R(x,y,26,16,["#b9533f","#c4624b","#ad4a38"][(r*5+c*3+9)%3],1.5)); }
+    const pc = (x,n,ipx) => dev("pc", x, 134, 178) + `<g transform="translate(${x} 218)">${R(-88,-14,176,30,"#fff",4,"#b08a52",1)}<text text-anchor="middle" y="7" font-size="17" fill="#0f2a55"><tspan class="nm" font-weight="800">${n}</tspan><tspan class="st" dx="8" font-size="14.500" font-weight="600">${ipx}</tspan><tspan class="ss" dx="9" font-weight="600">.${ipx.split(".")[3]}</tspan></text></g>`;
+    return `<svg class="lb-sc" viewBox="0 0 730 238" role="img" aria-label="PC1 nối PC2 qua switch, trước PC2 có tường lửa"><defs><linearGradient id="lbw" x2="0" y2="1"><stop stop-color="#fbfcfe"/><stop offset="1" stop-color="#d9e3ee"/></linearGradient><linearGradient id="lbd" x2="0" y2="1"><stop stop-color="#e3c798"/><stop offset="1" stop-color="#f3dfbd"/></linearGradient><clipPath id="lbk"><rect x="474" y="12" width="64" height="218" rx="3"/></clipPath></defs>
+    <rect width="730" height="238" fill="url(#lbw)"/><path d="M0 170H730V238H0z" fill="url(#lbd)"/>
+    ${cord("M176 150C214 150 222 150 256 150",CORD[0])}${cord("M404 150H676",CORD[1])}<path id="lb-lane" d="M150 150H600" fill="none"/>
+    ${dev("switch", 330, 142, 170)}<text class="nt" x="330" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="#0f2a55">Switch</text>
+    ${pc(94,"PC1",PLAN(0))}${pc(636,"PC2",PLAN(1))}
+    <g clip-path="url(#lbk)">${R(474,12,64,218,"#e9d6c6",0)}${bricks.join("")}</g><rect x="474" y="124" width="64" height="54" fill="#e6edf5"/><path d="M474 150H538" stroke="${CORD[1][1]}" stroke-width="8"/><path d="M474 150H538" stroke="${CORD[1][0]}" stroke-width="6"/>
+    <g clip-path="url(#lbk)"><g class="door" id="lb-door">${R(474,122,64,58,"#5a6b83",2,"#39475b",2)}${rep(4,i=>R(480,128+i*13,52,7,"#7688a2",1))}<g class="no"><circle cx="506" cy="151" r="17" fill="#dc3545" stroke="#fff" stroke-width="3"/><path d="M497 151h18" stroke="#fff" stroke-width="6"/></g></g></g>
+    ${R(474,12,64,218,"none",3,"#8d3c2c",2)}<g transform="translate(506 28)">${R(-62,-17,124,30,"#0f2a55",6)}<text text-anchor="middle" y="5" font-size="15" font-weight="700" fill="#fff">Tường lửa PC2</text></g>
+    <g id="lb-air" pointer-events="none"></g></svg>`; };
+  const RULES = ["Echo Request - ICMPv4-In","Network Discovery","File and Printer Sharing"];
+  const fwPane = () => fwScene() + `<div class="lb-fwrow"><button id="lb-p14">PC1 ping PC2</button><output id="lb-res">Chưa gọi</output><button id="lb-p41">PC2 ping PC1</button></div>
+    <div class="lb-fww"><div class="tb">Windows Defender Firewall trên PC2</div><table><thead><tr><th>Inbound Rules (gói đi vào)</th><th>Trạng thái</th></tr></thead><tbody>${RULES.map((r,i)=>`<tr data-r="${i}" tabindex="0"><td>${r}</td><td></td></tr>`).join("")}</tbody></table><div class="lb-act">Actions<button id="lb-rule" disabled>Enable Rule</button></div></div><div class="coach"></div>`;
+  let ruleSel = -1;
+  const doorUp = on => { const d = q("#lb-door"); if(d) d.classList.toggle("open", !!on); };
+  function drawFw(){ const on = st.pcs[1].rule; if(!q("#lb-door")) return; doorUp(on);
+    qa(".lb-fww tbody tr").forEach((r,i) => { r.classList.toggle("sel", i===ruleSel); const y = i || on, d = r.cells[1]; d.className = y ? "y" : ""; d.innerHTML = `<i></i>Enabled: ${y ? "Yes" : "No"}`; });
+    const b = q("#lb-rule"); b.disabled = ruleSel!==0; b.textContent = ruleSel===0 && on ? "Disable Rule" : "Enable Rule"; }
+  const shout = (x,t,ms=1300) => { const f = big(), w = (t.length*9.4+26)*f, h = 36*f, m = Math.max(w/2+4, Math.min(W-w/2-4, x)), g = mkNode(`<g class="bub"><path d="M${x-9} 68l9 14 9-14z" fill="#0f2a55"/>${R(m-w/2,70-h,w,h,"#0f2a55",10)}<text x="${m}" y="${70-h+24*f}" text-anchor="middle" font-size="${17*f}" font-weight="700" fill="#fff">${t}</text></g>`); setTimeout(() => g.remove(), ms); };
+  const slide1 = (n,a,b,ms) => tween(ms, u => n.setAttribute("transform", `translate(${(a+(b-a)*u).toFixed(1)} 150)`));
+  async function fwPing(dir){
+    if(busy) return; busy = true; quiet(); const g = gen, open = st.pcs[1].rule, r = q("#lb-res"), n = mkNode(envelope), bye = () => { n.remove(); };
+    ["#lb-p14","#lb-p41"].forEach(s => q(s).disabled = true); r.className = ""; r.textContent = "Đang gọi..."; say(dir>0 ? "PC1 đang gọi PC2." : "PC2 đang gọi PC1.");
+    shout(dir>0 ? 94 : 630, "Alo?", 1000);
+    if(dir>0){ await slide1(n,170,open?560:452,open?1500:1200); if(g!==gen) return;
+      if(!open){ q("#lb-door").parentNode.classList.add("shake"); n.innerHTML += `<path d="M-9-9 9 9M9-9-9 9" stroke="#dc3545" stroke-width="5.500" stroke-linecap="round"/>`; await wait(900); if(g!==gen) return; q("#lb-door").parentNode.classList.remove("shake"); bye(); r.className = "hint"; r.textContent = "Request timed out."; seen.in0 = 1; }
+      else { shout(630,"Tôi nghe đây!"); await wait(500); await slide1(n,560,170,1300); if(g!==gen) return; bye(); r.className = "good"; r.textContent = `Reply from ${PLAN(1)}: bytes=32`; seen.in1 = 1; } }
+    else { doorUp(true); await slide1(n,560,170,1500); if(g!==gen) return; shout(94,"Tôi nghe đây!"); await wait(500); await slide1(n,170,560,1300); if(g!==gen) return; bye(); doorUp(open); r.className = "good"; r.textContent = `Reply from ${PLAN(0)}: bytes=32`; seen.out = 1; }
+    busy = false; ["#lb-p14","#lb-p41"].forEach(s => q(s).disabled = false); guide();
+  }
+  const setRule = () => { st.pcs[1].rule = !st.pcs[1].rule; if(!st.pcs[1].rule) seen.in1 = 0; drawFw(); guide(); };
+  const fwSteps = () => [
+    {b:0, ok:()=>seen.in0, say:"Bấm <b>PC1 ping PC2</b> để gọi máy PC2.", yes:"Bị chặn ngay cửa. Tường lửa của PC2 không cho gói ping đi vào.", yesTone:"hint", hold:3000, at:el1("#lb-p14",{fy:.8}), auto:()=>fwPing(1)},
+    {b:1, ok:()=>seen.out, say:"Giờ gọi ngược lại: bấm <b>PC2 ping PC1</b>.", yes:"PC2 gọi ra được. Vậy dây và địa chỉ đều tốt, chỉ có chiều vào bị chặn.", hold:3600, at:el1("#lb-p41",{fy:.8}), auto:()=>fwPing(-1)},
+    {b:2, ok:()=>ruleSel===0 || st.pcs[1].rule, say:"Chọn dòng <b>Echo Request - ICMPv4-In</b>. Đó là quy tắc cho gói ping đi vào.", at:el1('[data-r="0"] td',{fx:.45}), auto:async()=>{ ruleSel = 0; drawFw(); guide(); }},
+    {b:2, ok:()=>st.pcs[1].rule, say:"Bấm <b>Enable Rule</b> để mở cửa.", yes:"Cửa đã mở cho gói ping.", at:el1("#lb-rule",{fy:.8}), auto:async()=>setRule()},
+    {b:2, ok:()=>seen.in1, say:"Bấm <b>PC1 ping PC2</b> lần nữa.", at:el1("#lb-p14",{fy:.8}), auto:()=>fwPing(1)}
+  ];
+  function fwEvents(){
+    q("#lb-p14").onclick = () => { halt(); fwPing(1); }; q("#lb-p41").onclick = () => { halt(); fwPing(-1); }; q("#lb-rule").onclick = () => { halt(); setRule(); };
+    qa(".lb-fww tbody tr").forEach(r => { const f = () => { halt(); ruleSel = +r.dataset.r; drawFw(); ruleSel ? oops("Dòng này không liên quan tới ping. Em chọn dòng <b>Echo Request</b>.") : guide(); }; r.onclick = f; r.onkeydown = e => { if(e.key==="Enter") f(); }; });
+  }
+
+  /* ---------- slide 12: tự dựng mạng từ bàn trống (thay cho Packet Tracer) ---------- */
+  const OH = 356, HUB = [365,112], SPOT = [[132,226],[598,226]], OPC = 158, OSW = 226;
+  const OIP = k => "192.168.1."+(k+1)*10, OTOOL = {t:"Cáp thẳng", c:"Cáp chéo", ping:"Ping"};
+  const OCOL = {t:["#2472cf","#174f94"], c:["#e08a1e","#a45f0c"]};
+  const newOwn = () => ({sw:null, pcs:[], tool:"", from:null, edit:-1, cut:-1, v:{ip:["","","",""],mask:["","","",""]}, no:"", src:0});
+  let ow = null, odrag = null, omouse = null;
+  const oPc = k => ow.pcs[k], oUp = k => !!(ow.sw && oPc(k) && oPc(k).cab==="t" && oPc(k).up), oAll = f => ow.pcs.length===N && ow.pcs.every((_,k) => f(k));
+  const cableIcon = ([c,d], x) => `<svg viewBox="0 0 64 40"><path d="${x ? "M12 13C30 13 34 28 52 28M12 28C30 28 34 13 52 13" : "M12 14H52M12 27H52"}" fill="none" stroke="${d}" stroke-width="6"/><path d="${x ? "M12 13C30 13 34 28 52 28M12 28C30 28 34 13 52 13" : "M12 14H52M12 27H52"}" fill="none" stroke="${c}" stroke-width="3.500"/><rect x="3" y="7" width="13" height="27" rx="2.500" fill="#e9f0f8" stroke="#7f93ae" stroke-width="1.500"/><rect x="48" y="7" width="13" height="27" rx="2.500" fill="#e9f0f8" stroke="#7f93ae" stroke-width="1.500"/><path d="M6 11h7M6 15h7M51 11h7M51 15h7" stroke="#d4a017" stroke-width="2"/></svg>`;
+  const OTRAY = [["sw","Switch",()=>ic("switch",72,46)],["pc","Máy tính",()=>ic("pc",60,46)],["t","Cáp thẳng",()=>cableIcon(OCOL.t)],["c","Cáp chéo",()=>cableIcon(OCOL.c,1)],["ping","Ping",()=>`<svg viewBox="-22 -18 44 36">${envelope}</svg>`]];
+  const ownPane = () => `<svg class="lb-sc ow" viewBox="0 0 730 ${OH}" role="group" aria-label="Bàn trống để tự dựng mạng"><defs><pattern id="owp" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#d8e4f2" stroke-width="1"/></pattern></defs>
+    <rect width="730" height="${OH}" fill="#f7fafe"/><rect width="730" height="${OH}" fill="url(#owp)"/><g id="ow-slot"></g><g id="ow-cab"></g><path id="ow-live" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 11" pointer-events="none"/><g id="ow-dev"></g><g id="ow-led" pointer-events="none"></g><g id="ow-cut"></g><g id="lb-air" pointer-events="none"></g></svg>
+    <div class="ow-tray" role="toolbar" aria-label="Khay thiết bị">${OTRAY.map(([k,n,i]) => `<button data-t="${k}">${i()}<span>${n}</span><i></i></button>`).join("")}</div>
+    <form class="ow-ip" hidden autocomplete="off"></form><div class="coach"></div>`;
+  /* cổng trên mặt switch: mỗi máy lấy cổng gần phía mình để dây không chéo nhau */
+  const oPort = k => { const a = ow.pcs.map((c,i) => [c.x,i]).sort((p,q) => p[0]-q[0]).findIndex(p => p[1]===k); return [ow.sw.x-(ow.pcs.length>1 ? 56-a*112 : 0), ow.sw.y+(oPc(k).y<ow.sw.y ? -14 : 24)]; };
+  const oPath = k => { const c = oPc(k), [x,y] = oPort(k), s = c.x<x ? 1 : -1, a = c.x+s*52, b = c.y+16, m = (a+x)/2; return `M${a.toFixed(1)} ${b.toFixed(1)}C${m.toFixed(1)} ${(b+16).toFixed(1)} ${(x-s*10).toFixed(1)} ${((b+y)/2).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`; };
+  const oDev = (id, c) => id==="sw" ? `<ellipse cx="0" cy="42" rx="104" ry="9" fill="#0b1a33" opacity=".1"/>${dev("switch",0,0,OSW)}<text y="-60" text-anchor="middle" class="nt" font-size="16" font-weight="800" fill="#0f2a55">Switch</text>`
+    : `<ellipse cx="0" cy="54" rx="72" ry="9" fill="#0b1a33" opacity=".1"/>${dev("pc",0,0,OPC)}<text y="82" text-anchor="middle" font-size="17" fill="#0f2a55"><tspan class="nm" font-weight="800">PC${id+1}</tspan><tspan class="st" dx="8" font-size="15.500" font-weight="600" fill="${c.ip?"#17693d":"#8a4f00"}">${c.ip || "chưa có IP"}</tspan><tspan class="ss" dx="7" font-weight="600" fill="${c.ip?"#17693d":"#8a4f00"}">${c.ip ? "."+c.ip.split(".")[3] : "?"}</tspan></text>`;
+  function drawOwn(){
+    if(!q(".ow")) return; const slots = [];
+    if(!ow.sw) slots.push(`<g data-s="sw" transform="translate(${HUB})">${R(-116,-46,232,92,"#eaf1fa",12,"#8fa9c9",2).replace("/>",` stroke-dasharray="8 7"/>`)}<text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#4a5b76">Thả switch vào đây</text></g>`);
+    SPOT.forEach((p,k) => { if(k<ow.pcs.length) return; const on = ow.sw && k===ow.pcs.length; slots.push(`<g transform="translate(${p})" opacity="${on?1:.45}">${R(-86,-62,172,124,"#eaf1fa",12,"#8fa9c9",2).replace("/>",` stroke-dasharray="8 7"/>`)}<text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#4a5b76">PC${k+1}</text></g>`); });
+    q("#ow-slot").innerHTML = slots.join("");
+    q("#ow-cab").innerHTML = ow.pcs.map((c,k) => c.cab ? `<g data-h="cab:${k}" tabindex="0" role="button" aria-label="Dây của PC${k+1}">${cord(oPath(k), OCOL[c.cab], "ow-w"+k)}<path d="${oPath(k)}" fill="none" stroke="transparent" stroke-width="26"/></g>` : "").join("");
+    q("#ow-dev").innerHTML = (ow.sw ? `<g data-h="dev:sw" tabindex="0" role="button" aria-label="Switch" class="${ow.from==="sw"?"from":""}" transform="translate(${ow.sw.x} ${ow.sw.y})">${oDev("sw")}</g>` : "") + ow.pcs.map((c,k) => `<g data-h="dev:${k}" tabindex="0" role="button" aria-label="PC${k+1}" class="${ow.from===k?"from":""}" transform="translate(${c.x} ${c.y})">${oDev(k,c)}</g>`).join("");
+    lights(); tray();
+  }
+  function lights(){
+    q("#ow-led").innerHTML = ow.pcs.map((c,k) => { if(!c.cab) return ""; const w = q("#ow-w"+k), L = w.getTotalLength(), col = !c.up ? "#ffb53a" : c.cab==="t" ? "#2fd272" : "#ef4b57", f = big();
+      return [.3,.86].map(u => { const p = w.getPointAtLength(L*u); return `<circle class="${c.up?"":"wait"}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${7.5*f}" fill="${col}" stroke="#fff" stroke-width="2.500"/>`; }).join(""); }).join("");
+    const k = ow.cut, g = q("#ow-cut"); if(k<0 || !oPc(k) || !oPc(k).cab){ g.innerHTML = ""; return; } const w = q("#ow-w"+k), p = w.getPointAtLength(w.getTotalLength()*.56);
+    g.innerHTML = `<g data-h="cut:${k}" tabindex="0" role="button" aria-label="Gỡ dây" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${big()})">${R(-44,-18,88,36,"#dc3545",18,"#fff",3)}<text text-anchor="middle" y="6" font-size="16" font-weight="800" fill="#fff">Gỡ dây</text></g>`;
+  }
+  function tray(){ const left = {sw:ow.sw?0:1, pc:N-ow.pcs.length}; qa(".ow-tray button").forEach(b => { const t = b.dataset.t, n = left[t]; b.classList.toggle("on", ow.tool===t); b.disabled = n===0; b.setAttribute("aria-pressed", ow.tool===t); b.querySelector("i").textContent = n===undefined ? "" : n ? "x"+n : "✓"; }); q(".ow").classList.toggle("aim", !!OTOOL[ow.tool]); live(); }
+  function live(){ const l = q("#ow-live"); if(!l) return; const a = ow.from==="sw" ? ow.sw : ow.from!==null ? oPc(ow.from) : null; if(!a || !omouse){ l.removeAttribute("d"); return; } l.setAttribute("stroke", ow.tool==="ping" ? "#0f2a55" : OCOL[ow.tool][0]); l.setAttribute("d", `M${a.x} ${a.y+8}L${omouse[0].toFixed(1)} ${omouse[1].toFixed(1)}`); }
+  const oClamp = (x,y,t) => { const w = t==="sw" ? 118 : 84; return [Math.max(w, Math.min(W-w, x)), Math.max(66, Math.min(OH-92, y))]; };
+  const oHit = (x,y,skip) => { const d = [["sw",ow.sw],...ow.pcs.map((c,k)=>[k,c])].filter(([k,c]) => c && k!==skip).map(([k,c]) => [k, Math.hypot((c.x-x)/(k==="sw"?1.5:1), c.y-y)]).sort((a,b) => a[1]-b[1])[0]; return d && d[1]<78 ? d[0] : null; };
+  /* thả thiết bị ra bàn: gần ô nét đứt thì tự vào ô, chỗ khác thì nằm đúng chỗ thả */
+  function putDev(t, p){
+    const spot = t==="sw" ? HUB : SPOT[ow.pcs.length]; let [x,y] = p ? oClamp(p[0],p[1],t) : spot; if(Math.hypot(x-spot[0], y-spot[1])<110) [x,y] = spot;
+    if(p && oHit(x,y)!==null) { const free = SPOT.find(s => oHit(s[0],s[1])===null); [x,y] = t==="sw" ? HUB : free || spot; }
+    if(t==="sw") ow.sw = {x,y}; else ow.pcs.push({x, y, cab:"", up:false, ip:""}); ow.tool = ""; afterOwn();
+  }
+  const afterOwn = () => { drawOwn(); guide(); };
+  function hold1(t){ closeIp(); ow.cut = -1; ow.tool = ow.tool===t ? "" : t; ow.from = null; drawOwn(); if(ow.tool && !demo){ quiet(); const f = steps[cur]; say(t==="ping" ? "Bấm máy gọi trước, rồi bấm máy được gọi." : `Đang cầm <b>${OTOOL[t].toLowerCase()}</b>. Bấm vào máy tính, rồi bấm vào switch.`); tOops = setTimeout(nudge, f && f.b===(t==="ping" ? 3 : 1) ? 1700 : 3200); } else nudge(); }
+  /* đang cầm cáp hoặc ping: bấm thiết bị thứ nhất rồi thiết bị thứ hai (hoặc kéo từ máy này sang máy kia) */
+  function link1(id){
+    if(ow.from===null){ if(ow.tool==="ping"){ if(id==="sw") return oops("Switch chỉ chuyển gói tin. Em bấm vào <b>một máy tính</b>."); if(!oPc(id).ip) return oops(`PC${id+1} chưa có địa chỉ nên chưa gọi được.`); }
+      else if(id!=="sw" && oPc(id).cab) return oops(`PC${id+1} chỉ có một cổng mạng và đã có dây rồi.`);
+      ow.from = id; drawOwn(); nudge(); return; }
+    if(ow.from===id){ ow.from = null; drawOwn(); return; }
+    const a = ow.from; ow.from = null; omouse = null;
+    if(ow.tool==="ping"){ drawOwn(); if(id==="sw") return oops("Switch chỉ chuyển gói tin. Em bấm vào <b>một máy tính</b>."); return ownPing(a, id); }
+    if(a!=="sw" && id!=="sw"){ drawOwn(); return oops("Bài này không nối máy với máy. Em nối <b>mỗi máy vào switch</b>."); }
+    const k = a==="sw" ? id : a, c = oPc(k); if(c.cab){ drawOwn(); return oops(`PC${k+1} chỉ có một cổng mạng và đã có dây rồi.`); }
+    plugOwn(k, ow.tool);
+  }
+  async function plugOwn(k, type){ const c = oPc(k), g = gen; c.cab = type; c.up = false; drawOwn(); say(`Đèn vàng: switch đang dò dây của PC${k+1}.`); await wait(calm() ? 50 : 900); if(g!==gen || !c.cab) return; c.up = true; afterOwn(); }
+  const unplug = k => { oPc(k).cab = ""; oPc(k).up = false; ow.cut = -1; afterOwn(); };
+  /* bảng đặt địa chỉ của một máy */
+  function openIp(k){
+    ow.edit = k; ow.no = ""; ow.tool = ""; ow.from = null; ow.cut = -1; const c = oPc(k); ow.v = {ip: c.ip ? c.ip.split(".") : ["","","",""], mask: c.ip ? MASK.split(".") : ["","","",""]}; drawOwn();
+    const f = q(".ow-ip"); f.hidden = false; f.innerHTML = `<h4>${ic("pc",48,36)}Địa chỉ của PC${k+1}</h4>${[["ip","IP address"],["mask","Subnet mask"]].map(([id,n]) => `<label>${n}<span class="ipf" data-f="${id}">${[0,1,2,3].map(i=>`<input inputmode="numeric" maxlength="3" value="${ow.v[id][i]}" aria-label="${n} số ${i+1}">`).join("<i>.</i>")}</span></label>`).join("")}<div><button type="button" class="ghost x">Đóng</button><button class="ok">Lưu</button></div>`;
+    f.style.left = c.x<365 ? "" : "auto"; f.classList.toggle("r", c.x<365); f.querySelector(".x").onclick = () => { closeIp(); guide(); }; markIp(); guide(); if(!demo) f.querySelector("input").focus({preventScroll:true});
+  }
+  const closeIp = () => { const f = q(".ow-ip"); ow.edit = -1; if(f){ f.hidden = true; f.innerHTML = ""; } };
+  const ot = id => ow.v[id].join("."), owant = () => ({ip:OIP(ow.edit), mask:MASK});
+  function markIp(){ if(ow.edit<0) return; const w = owant(), next = ["ip","mask"].find(id => ot(id)!==w[id]); qa(".ow-ip .ipf").forEach(p => { const id = p.dataset.f; p.classList.toggle("yes", ot(id)===w[id]); p.classList.toggle("want", id===next && ow.no!==id); p.classList.toggle("no", ow.no===id); }); }
+  function saveOwn(){
+    const k = ow.edit, w = owant(), v = ot("ip"), bad = (id,t) => { ow.no = id; markIp(); oops(t, 5200); };
+    if(ow.v.ip.some(x => x==="")) return bad("ip", `Địa chỉ phải đủ 4 số. PC${k+1} là <b>${w.ip}</b>.`);
+    const twin = ow.pcs.findIndex((c,i) => i!==k && c.ip===v); if(twin>=0) return bad("ip", `Trùng với <b>PC${twin+1}</b> rồi. Mỗi máy một số riêng, em gõ ${w.ip}.`);
+    if(ow.v.ip.slice(0,3).join(".")!=="192.168.1") return bad("ip", `<b>Khác đường</b> rồi. Cả mạng dùng 192.168.1, em gõ ${w.ip}.`);
+    if(v!==w.ip) return bad("ip", `Đề bài cho PC${k+1} là <b>${w.ip}</b>. Em gõ lại số cuối.`);
+    if(ot("mask")!==MASK) return bad("mask", `Ô <b>Subnet mask</b> phải là ${MASK}.`);
+    oPc(k).ip = v; closeIp(); afterOwn();
+  }
+  /* gọi thử giữa hai máy: phong bì chạy qua switch, kết quả hiện ở cửa sổ lệnh bên trái */
+  const oSeg = (k, back) => seg(q("#ow-w"+k), back);
+  function oBubble(k, t, ms=1300){ const c = oPc(k), f = big(), w = (t.length*9.4+26)*f, m = Math.max(w/2+4, Math.min(W-w/2-4, c.x)), up = c.y>130, y = up ? c.y-58 : c.y+104; const g = mkNode(`<g class="bub">${up ? `<path d="M${c.x-9} ${y-1}l9 13 9-13z" fill="#0f2a55"/>` : ""}${R(m-w/2,y-34*f,w,34*f,"#0f2a55",10)}<text x="${m}" y="${y-11*f}" text-anchor="middle" font-size="${17*f}" font-weight="700" fill="#fff">${t}</text></g>`); setTimeout(() => g.remove(), ms); }
+  async function ownPing(a, b){
+    if(busy) return; const g = gen, A = oPc(a), alive = () => g===gen && box, n = k => `PC${k+1}`; ow.src = a; q(".lb-term .wb").textContent = "Command Prompt trên "+n(a);
+    if(!A.ip) return oops(`${n(a)} chưa có địa chỉ nên chưa gọi được.`);
+    const t = typeof b==="string" ? b : oPc(b).ip; if(!t) return oops(`${n(b)} chưa có địa chỉ. Em bấm vào ${n(b)} để đặt.`); const k = ow.pcs.findIndex(c => c.ip===t);
+    busy = true; quiet(); const i = q("#lb-in"); i.disabled = true; out(`<em>C:\\&gt;ping ${esc(t)}</em>\nPinging ${esc(t)} with 32 bytes of data:\n`); say(k<0 ? `${n(a)} đang tìm máy ${esc(t)}.` : k===a ? `${n(a)} đang tự gọi chính mình.` : `${n(a)} đang gọi ${n(k)}.`); let bad = "";
+    if(k===a){ for(let j=0;j<4;j++){ await wait(220); if(!alive()) return; out(`<b>Reply from</b> ${t}: bytes=32 time&lt;1ms TTL=128\n`); } }
+    else if(!oUp(a)){ bad = `Dây của ${n(a)} chưa nối tốt nên không gửi được.`; for(let j=0;j<4;j++){ await wait(220); if(!alive()) return; out(`<u>PING: transmit failed. General failure.</u>\n`); } }
+    else { oBubble(a, "Alo?"); for(let j=0;j<4;j++){ const e = mkNode(envelope); await carry(e, [oSeg(a,false)], j?300:800); if(!alive()) return;
+        if(k<0 || !oUp(k)){ e.innerHTML += `<path d="M-8-8 8 8M8-8-8 8" stroke="#dc3545" stroke-width="5" stroke-linecap="round"/>`; await wait(j?160:600); e.remove(); if(!alive()) return; out(`Reply from ${A.ip}: <u>Destination host unreachable.</u>\n`); bad = k<0 ? `Trong mạng không có máy nào mang địa chỉ ${esc(t)}.` : `Dây của ${n(k)} chưa nối tốt nên không ai nhận.`; continue; }
+        await carry(e, [oSeg(k,true)], j?300:800); if(!alive()) return; if(!j) oBubble(k, "Tôi nghe đây!"); await carry(e, [oSeg(k,false), oSeg(a,true)], j?520:1300); e.remove(); if(!alive()) return; out(`<b>Reply from</b> ${t}: bytes=32 time&lt;1ms TTL=128\n`); } }
+    out("\n"); busy = false; i.disabled = false; if(!bad && k>=0 && k!==a && a===0) seen["o"+k] = 1; bad ? oops(bad, 4800) : guide();
+  }
+  function ownRun(raw){ const s = String(raw).trim().replace(/\s+/g," "), low = s.toLowerCase(), c = oPc(ow.src); if(!s || busy) return; const m = low.match(/^ping\s+(\S+)$/);
+    if(low==="cls"){ q("#lb-out").textContent = ""; return; } if(!c) return oops("Em kéo máy tính ra bàn trước.");
+    if(low==="ipconfig"){ out(`<em>C:\\&gt;${esc(s)}</em>\n   IPv4 Address . . : <b>${c.ip || "chưa đặt"}</b>\n   Subnet Mask  . . : ${c.ip ? MASK : ""}\n\n`); return; }
+    if(m && /^\d{1,3}(\.\d{1,3}){3}$/.test(m[1]) && !m[1].split(".").some(x => +x>255)) return ownPing(ow.src, m[1]);
+    out(`<em>C:\\&gt;${esc(s)}</em>\n`+(m ? `Ping request could not find host ${esc(m[1])}.\n\n` : `'${esc(s.split(" ")[0])}' is not recognized.\n\n`)); oops(m ? "Địa chỉ phải có đủ <b>4 số</b>. Ví dụ: ping 192.168.1.20" : /^ping\S/.test(low) ? "Thiếu dấu cách sau chữ <b>ping</b>." : "Máy không hiểu lệnh này. Em thử gõ <b>ping 192.168.1.20</b>.", 4500); }
+  function ownEvents(){
+    const svg = q(".ow"), at = e => { const r = svg.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.width*W]; }, inside = ([x,y]) => x>=0 && x<=W && y>=0 && y<=OH, idOf = h => { const n = h.dataset.h.split(":")[1]; return n==="sw" ? n : +n; };
+    svg.addEventListener("pointerdown", e => { halt(); const h = e.target.closest("[data-h]"), t = h && h.dataset.h.split(":")[0]; if(busy) return;
+      if(ow.edit>=0 && t!=="dev"){ closeIp(); guide(); }
+      if(t==="cut") return unplug(idOf(h)); if(!OTOOL[ow.tool] && t==="cab"){ ow.cut = ow.cut===idOf(h) ? -1 : idOf(h); lights(); return; }
+      if(ow.cut>=0){ ow.cut = -1; lights(); }
+      if(t!=="dev"){ if(ow.from!==null){ ow.from = null; drawOwn(); } return; }
+      e.preventDefault(); const id = idOf(h), p = at(e), c = id==="sw" ? ow.sw : oPc(id); svg.setPointerCapture(e.pointerId);
+      if(OTOOL[ow.tool]){ const was = ow.from; link1(id); odrag = ow.from===id && was===null ? {mode:"link", id, x:e.clientX, y:e.clientY} : null; return; }
+      odrag = {mode:"move", id, dx:c.x-p[0], dy:c.y-p[1], x:e.clientX, y:e.clientY, moved:false}; });
+    svg.addEventListener("pointermove", e => { const p = at(e); if(ow.from!==null){ omouse = p; live(); } if(!odrag || odrag.mode!=="move") return; if(!odrag.moved && Math.hypot(e.clientX-odrag.x, e.clientY-odrag.y)<6) return;
+      if(!odrag.moved){ odrag.moved = true; if(ow.edit>=0) closeIp(); quiet(); } const c = odrag.id==="sw" ? ow.sw : oPc(odrag.id); [c.x,c.y] = oClamp(p[0]+odrag.dx, p[1]+odrag.dy, odrag.id); drawOwn(); });
+    const up = e => { const d = odrag; odrag = null; if(!d) return;
+      if(d.mode==="link"){ if(Math.hypot(e.clientX-d.x, e.clientY-d.y)<10) return; const p = at(e), z = inside(p) ? oHit(p[0],p[1],d.id) : null; if(z!==null) link1(z); else { ow.from = null; omouse = null; drawOwn(); nudge(); } return; }
+      if(d.moved) return nudge(); d.id==="sw" ? oops("Switch tự chuyển dữ liệu, không cần đặt địa chỉ. Em bấm vào <b>máy tính</b>.") : openIp(d.id); };
+    svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", () => { odrag = null; });
+    svg.addEventListener("keydown", e => { if(e.key!=="Enter" && e.key!==" ") return; const h = e.target.closest("[data-h]"); if(!h || busy) return; e.preventDefault(); e.stopPropagation(); halt(); const t = h.dataset.h.split(":")[0], id = idOf(h); if(t==="cut") return unplug(id); if(t==="cab"){ ow.cut = id; return lights(); } OTOOL[ow.tool] ? link1(id) : id==="sw" ? null : openIp(id); });
+    /* khay: kéo thiết bị ra bàn, hoặc chỉ cần bấm */
+    qa(".ow-tray button").forEach(b => { const t = b.dataset.t; let g = null, s = null, sk = 0;
+      b.addEventListener("pointerdown", e => { halt(); if(b.disabled || busy || OTOOL[t]) return; e.preventDefault(); b.setPointerCapture(e.pointerId); s = [e.clientX, e.clientY]; });
+      b.addEventListener("pointermove", e => { if(!s) return; if(!g){ if(Math.hypot(e.clientX-s[0], e.clientY-s[1])<6) return; g = document.createElement("div"); g.className = "ow-ghost"; g.innerHTML = ic(t==="sw"?"switch":"pc", 120, 90); box.appendChild(g); quiet(); closeIp(); }
+        const r = box.getBoundingClientRect(), K = r.width/box.offsetWidth || 1; g.style.left = (e.clientX-r.left)/K+"px"; g.style.top = (e.clientY-r.top)/K+"px"; });
+      const end1 = e => { if(!s) return; const moved = !!g; s = null; if(g){ g.remove(); g = null; } const p = at(e); clearTimeout(sk); b.dataset.skip = 1; sk = setTimeout(() => delete b.dataset.skip, moved ? 60 : 350); if(!moved){ if(!busy) putDev(t); return; } inside(p) ? putDev(t, p) : oops("Em kéo thiết bị thả <b>lên bàn</b> phía trên."); };
+      b.addEventListener("pointerup", end1); b.addEventListener("pointercancel", () => { s = null; if(g){ g.remove(); g = null; } });
+      b.addEventListener("click", () => { if(b.dataset.skip || busy) return; halt(); OTOOL[t] ? hold1(t) : putDev(t); }); });
+    const f = q(".ow-ip"); f.addEventListener("pointerdown", halt); f.addEventListener("submit", e => { e.preventDefault(); saveOwn(); });
+    f.addEventListener("input", e => { const p = e.target.closest(".ipf"), id = p.dataset.f, all = [...p.querySelectorAll("input")], i = all.indexOf(e.target), jump = /[.,\s]/.test(e.target.value); e.target.value = e.target.value.replace(/\D/g,""); ow.v[id][i] = e.target.value; ow.no = "";
+      if(+e.target.value>255){ ow.no = id; markIp(); return oops("Mỗi số chỉ từ 0 đến 255. Em gõ lại số này."); } markIp(); if(((jump && e.target.value) || e.target.value.length===3) && i<3){ all[i+1].focus(); all[i+1].select(); } if(ot(id)===owant()[id]) nudge(); });
+    f.addEventListener("focusin", e => { const p = e.target.closest(".ipf"); if(p && p.dataset.f==="mask" && !ow.v.mask.join("") && ow.v.ip[0]){ ow.v.mask = MASK.split("."); [...p.querySelectorAll("input")].forEach((x,i) => x.value = ow.v.mask[i]); markIp(); nudge(); } });
+    f.addEventListener("keydown", e => { e.stopPropagation(); const p = e.target.closest(".ipf"); if(e.key==="Escape"){ closeIp(); return guide(); } if(!p) return; const all = [...p.querySelectorAll("input")], i = all.indexOf(e.target);
+      if(e.key==="Enter" && p.dataset.f==="ip" && ot("ip")===owant().ip && ot("mask")!==MASK){ e.preventDefault(); q(".ow-ip .ipf[data-f=mask] input").focus(); }
+      if(e.key==="Backspace" && !e.target.value && i>0){ e.preventDefault(); all[i-1].focus(); } });
+  }
+  const devAt = id => () => { const c = id==="sw" ? ow.sw : oPc(id); return c ? {x:c.x, y:c.y+8} : null; }, trayAt = t => ({el:q(`.ow-tray [data-t=${t}]`), fy:.4});
+  async function autoPut(t){ const g = gen; putDev(t); await wait(calm() ? 10 : 420); return g===gen; }
+  const oNext = () => ow.pcs.findIndex(c => c.cab!=="t"), oNoIp = () => ow.pcs.findIndex(c => !c.ip);
+  /* việc nối dây cho máy k, tùy đang cầm gì trên tay */
+  const cabSay = k => { const c = oPc(k), n = `PC${k+1}`; if(!c) return "Nối từng máy vào switch."; if(c.cab==="c") return ow.cut===k ? "Bấm <b>Gỡ dây</b>." : `Đèn đỏ: PC và switch khác loại nên phải dùng <b>cáp thẳng</b>. Bấm vào dây của ${n} để gỡ.`; if(ow.tool==="c") return "Đây là cáp chéo, dùng cho hai máy cùng loại. Em chọn <b>Cáp thẳng</b>."; return ow.tool!=="t" ? "Chọn <b>Cáp thẳng</b> trong khay." : ow.from===null ? `Bấm vào <b>${n}</b>.` : ow.from==="sw" ? `Bấm vào <b>${n}</b>.` : "Giờ bấm vào <b>switch</b>."; };
+  const cabAt = k => { const c = oPc(k); if(!c) return null; if(c.cab==="c"){ const w = q("#ow-w"+k), p = w.getPointAtLength(w.getTotalLength()*.56); return {x:p.x, y:p.y}; } return ow.tool!=="t" ? trayAt("t") : ow.from===null || ow.from==="sw" ? devAt(k)() : devAt("sw")(); };
+  const pingSay = k => ow.tool!=="ping" ? "Chọn <b>Ping</b> trong khay." : ow.from===null ? "Bấm vào <b>PC1</b>, máy gọi đi." : `Bấm vào <b>PC${k+1}</b>, máy được gọi.`, pingAt = k => ow.tool!=="ping" ? trayAt("ping") : ow.from===null ? devAt(0)() : devAt(k)();
+  const late = () => !demo;
+  const ownSteps = () => [
+    {b:0, ok:()=>!!ow.sw, say:"Kéo <b>Switch</b> từ khay thả lên bàn.", yes:"Switch là ngã tư, mọi máy đều nối về đây.", at:()=>({...trayAt("sw"), to:{x:HUB[0], y:HUB[1]}}), auto:()=>autoPut("sw")},
+    {b:0, ok:()=>ow.pcs.length===N, say:()=>ow.pcs.length ? "Kéo thêm <b>một máy tính</b> nữa." : "Kéo <b>máy tính</b> thả lên bàn.", at:()=>({...trayAt("pc"), to:{x:SPOT[Math.min(N-1,ow.pcs.length)][0], y:SPOT[Math.min(N-1,ow.pcs.length)][1]}}), auto:async()=>{ while(ow.pcs.length<N) if(!await autoPut("pc")) return; }},
+    {b:1, ok:()=>oUp(0), say:()=>cabSay(0), tone:()=>oPc(0) && oPc(0).cab==="c" ? "hint" : "", yes:"Đèn xanh hai đầu: PC1 đã vào mạng.", at:()=>cabAt(0), auto:()=>autoCab(0)},
+    {b:1, ok:()=>oAll(oUp), say:()=>{ const k = oNext(); return k<0 ? "Đợi đèn xanh hết." : (ow.tool==="t" && ow.from===null && !oPc(k).cab ? "Vẫn đang cầm cáp. " : "")+cabSay(k); }, tone:()=>{ const k = oNext(); return k>=0 && oPc(k).cab==="c" ? "hint" : ""; }, yes:"Cả hai máy đã vào mạng.", at:()=>{ const k = oNext(); return k<0 ? null : cabAt(k); }, slow:late, auto:async()=>{ for(const k of ALL) if(!oUp(k)){ const g = gen; await autoCab(k); if(g!==gen) return; } }},
+    {b:2, ok:()=>ow.pcs.length>0 && !!oPc(0).ip, say:()=>ow.edit===0 ? (ot("ip")!==OIP(0) ? `Gõ <b>${OIP(0)}</b> vào ô IP address.` : ot("mask")!==MASK ? "Bấm vào ô <b>Subnet mask</b>, máy tự điền." : "Bấm <b>Lưu</b>.") : "Bấm vào <b>PC1</b> để đặt địa chỉ.", at:()=>ow.edit===0 ? {el:q(ot("ip")!==OIP(0) ? ".ow-ip .ipf[data-f=ip]" : ot("mask")!==MASK ? ".ow-ip .ipf[data-f=mask]" : ".ow-ip .ok"), fx:.9, fy:.8} : ow.tool ? trayAt(ow.tool) : devAt(0)(), auto:()=>autoIp(0)},
+    {b:2, ok:()=>oAll(k => !!oPc(k).ip), say:()=>{ const k = ow.edit>=0 ? ow.edit : oNoIp(); return ow.edit>=0 ? (ot("ip")!==OIP(k) ? `Gõ <b>${OIP(k)}</b>.` : ot("mask")!==MASK ? "Bấm vào ô <b>Subnet mask</b>." : "Bấm <b>Lưu</b>.") : `Tới <b>PC${k+1}</b>: địa chỉ ${OIP(k)}.`; }, yes:"Hai máy, hai số nhà, cùng một đường <b>192.168.1</b>.", at:()=>ow.edit>=0 ? {el:q(".ow-ip .ok")} : devAt(oNoIp())(), slow:late, auto:async()=>{ for(const k of ALL){ const g = gen; if(!oPc(k).ip) await autoIp(k); if(g!==gen) return; } }},
+    {b:3, ok:()=>!!seen.o1, say:()=>pingSay(1), at:()=>pingAt(1), auto:async()=>{ const g = gen; if(!await pickAuto("ping", 0) || g!==gen) return; await ownPing(0,1); }}
+  ];
+  /* lúc làm mẫu: chọn món trong khay, bấm máy thứ nhất, bấm chỗ thứ hai */
+  async function pickAuto(t, k){ const g = gen, ok = () => g===gen; if(ow.tool!==t){ closeIp(); ow.tool = t; ow.from = null; drawOwn(); nudge(); await wait(1000); if(!ok()) return false; } ow.from = k; drawOwn(); nudge(); await wait(1000); if(!ok()) return false; ow.from = null; drawOwn(); return true; }
+  async function autoCab(k){ if(oPc(k).cab) unplug(k); if(await pickAuto("t", k)) await plugOwn(k,"t"); }
+  async function autoIp(k){ const g = gen; openIp(k); await wait(500); if(g!==gen) return; for(const [id,v] of [["ip",OIP(k)],["mask",MASK]]) for(let i=0;i<4;i++){ ow.v[id][i] = v.split(".")[i]; const x = qa(`.ow-ip .ipf[data-f=${id}] input`)[i]; if(x) x.value = ow.v[id][i]; markIp(); await wait(id==="ip" ? 130 : 50); if(g!==gen) return; } await wait(260); if(g===gen) saveOwn(); }
+
+  /* ---------- dựng slide ---------- */
+  const wireAll = () => { st.sw = true; st.pcs.forEach((c,k) => { c.on = c.plug = true; c.bad = false; c.port = book.cap.pcs[k].port; }); st.pcs.forEach((c,k) => { if(c.port===null) for(const p of [k,0,1,2,3,4,5,6]) if(!taken(p)){ c.port = p; break; } }); };
+  function prepare(fresh){
+    seen = {}; ruleSel = -1; busy = sending = false; for(const k in loose) delete loose[k];
+    st = book[kind==="cap" ? "cap" : "net"]; if(kind==="own"){ odrag = omouse = null; if(fresh || !ow) ow = newOwn(); ow.tool = ""; ow.from = null; ow.edit = ow.cut = -1; ow.pcs.forEach(c => { if(c.cab) c.up = true; }); return; }
+    if(kind==="cap"){ if(fresh) st = book.cap = newLab(); if(st.pcs.some((_,k) => linked(k))) seen.led = 1; }
+    else wireAll();
+    if(kind==="ip"){ if(fresh) st.pcs.forEach(c => c.ip = ""); ip = newIp(0, st.pcs[0].ip ? "nc" : "desk"); }
+    if(kind==="ping" || kind==="fw"){ st.pcs.forEach((c,k) => c.ip = PLAN(k)); st.pcs[1].rule = kind==="ping"; if(kind==="ping"){ st.pcs[1].port = null; } }
+  }
+  const BUILD = {cap:capSteps, ip:ipSteps, ping:pingSteps, fw:fwSteps, own:ownSteps};
+  function reset(){ if(q(".lb-cover") && locked(kind)) return; halt(); shown[kind] = 1; box.classList.remove("covered"); gen++; prepare(true); cur = -1; fill(); }
+  function fill(){
+    const lab = q(".lab"); steps = BUILD[kind](); end = bin[kind]; cur = -1;
+    lab.innerHTML = kind==="own" ? ownPane() : kind==="ip" ? ipPane() : kind==="fw" ? fwPane() : scene() + `<div class="coach"></div>`;
+    if(kind==="own"){ ownEvents(); drawOwn(); } else if(kind==="ip"){ ipEvents(); drawIp(); } else if(kind==="fw"){ fwEvents(); drawFw(); } else { wires(q(".lb-sc")); paint(); }
+    if(q("#lb-out")) q("#lb-out").textContent = "";
+    guide(); if(kind==="ip"){ const g = gen; setTimeout(() => g===gen && nudge(), 560); }
+  }
+  const PLAYI = `<svg viewBox="0 0 16 16"><path d="M3 1.500v13l11-6.500z"/></svg>`;
+  function html(s){
+    const extra = s.lab==="cap" ? `<div class="lb-leds"><div class="g"><i></i><span><b>Xanh đứng:</b> có tín hiệu, cáp tốt</span></div><div class="y"><i></i><span><b>Nháy:</b> đang truyền dữ liệu</span></div><div class="x"><i></i><span><b>Tắt:</b> chưa có tín hiệu, kiểm tra dây và cổng</span></div></div>` : "";
+    const tipAt = s.text.indexOf('<div class="tip">'), body = tipAt<0 ? s.text : s.text.slice(0,tipAt), tip = tipAt<0 ? "" : s.text.slice(tipAt);
+    return `<div class="lb-tools">${VIDEO[s.lab] ? `<button class="ghost" id="lb-video">${PLAYI}<span>Xem video</span></button>` : ""}<button class="ghost" id="lb-demo">${PLAYI}<span>Làm mẫu</span></button><button class="ghost" id="lb-redo">Làm lại</button></div>
+      <div class="lb-grid ${s.lab==="ping"?"wide":""}"><div class="txt">${body}${extra}${s.lab==="ping" || s.lab==="own" ? termPane : ""}${tip || (s.lab==="fw" ? `<div class="tip">Tường lửa giống <b>bác bảo vệ</b>: người trong nhà đi ra thì được, người lạ muốn vào phải có giấy cho phép.</div>` : "")}</div><div class="lab"></div><div class="lb-hand" aria-hidden="true">${HAND}</div></div>`;
+  }
+  function mount(k){
+    off(); kind = k; box = tool(".lb-grid"); prepare(false);
+    const p = q(".txt>p"); if(p) p.classList.add("lb-path");
+    const mark = {cap:[0,1,2,3], ip:[0,1,2,3], ping:[0,1,2,3], fw:[0,1,2], own:[0,1,2,3]}[k]; qa(".txt li").forEach((l,i) => { if(!mark.includes(i)) l.classList.add("note"); });
+    if(k==="ping") qa(".txt li b").forEach(b => { const t = b.textContent; if(t==="ipconfig" || /^ping \d/.test(t)){ const n = document.createElement("button"); n.className = "lc"; n.dataset.cmd = t; n.textContent = t; n.onclick = () => { halt(); run(t); }; b.replaceWith(n); } });
+    fill(); if(VIDEO[k] && (locked(k) || !shown[k])) cover(k);
+    tool("#lb-demo").onclick = play; tool("#lb-redo").onclick = reset;
+    const v = tool("#lb-video"); if(v) v.onclick = () => video(k);
+    if(k==="ping" || k==="own"){ q("#lb-form").onsubmit = e => { e.preventDefault(); const i = q("#lb-in"), t = i.value; i.value = ""; halt(); k==="own" ? ownRun(t) : run(t); }; q("#lb-in").onkeydown = e => { if(e.key.startsWith("Arrow") || e.key.startsWith("Page")) e.stopPropagation(); }; q("#lb-out").onclick = () => q("#lb-in").focus({preventScroll:true}); }
+  }
+  /* bắt buộc xem video: khung bên phải là video, xem hết mới mở phòng máy ảo. LB.free = true (máy của thầy) thì không khóa.
+     Đã xem hết thì nhớ lại trên máy đó, lần sau không khóa nữa. Video không tải được thì mở luôn, không để học viên kẹt. */
+  const opt = {free:false}, shown = {}, saw = {}, key = k => "auviet-b3-video-"+(opt.who ? opt.who+"-" : "")+k;
+  const seenV = k => { if(!saw[k]) try{ saw[k] = localStorage.getItem(key(k))==="1"; }catch(e){} return !!saw[k]; }, locked = k => !!VIDEO[k] && !opt.free && !seenV(k);
+  const sawV = k => { saw[k] = true; try{ localStorage.setItem(key(k), "1"); }catch(e){} if(opt.seen) opt.seen(k); };
+  const uncover = () => { const c = q(".lb-cover"); if(!c) return; shown[kind] = 1; c.remove(); box.classList.remove("covered"); keys(); };
+  const keys = () => { const on = locked(kind) && !!q(".lb-cover"); ["#lb-demo","#lb-redo"].forEach(b => { const e = tool(b); if(e) e.disabled = on; }); };
+  const LOCK = `<svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.600"/><rect x="4" y="10" width="16" height="11" rx="2.500"/></svg>`;
+  function cover(k){
+    const c = document.createElement("div"), lock = locked(k); c.className = "lb-cover"; c.innerHTML = `<button class="pic" aria-label="Xem video" style="background-image:url(${VIDEO[k][1]})"><i>${PLAYI}</i></button><div>${lock ? `<span>${LOCK}Xem hết video thì phòng máy ảo mới mở.</span>` : `<button class="go">Vào phòng máy ảo</button>`}<button class="vd">${PLAYI}<span>Xem video (${VIDEO[k][2]})</span></button></div>`;
+    q(".lab").appendChild(c); box.classList.add("covered"); keys(); c.querySelector(".pic").onclick = c.querySelector(".vd").onclick = () => video(k); const g = c.querySelector(".go"); if(g) g.onclick = () => { uncover(); nudge(); };
+  }
+  /* khung phát video: phủ kín slide (điện thoại: phủ khung phòng máy). Lần đầu chỉ tua lùi được, không tua tới */
+  const mmss = t => `${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+  function video(k){
+    halt(); hand(null); let lock = locked(k), far = 0; const d = document.createElement("div"); d.className = "lb-video"+(lock ? " lock" : ""); d.tabIndex = -1;
+    d.innerHTML = `<video src="${VIDEO[k][0]}" poster="${VIDEO[k][1]}" playsinline preload="auto"></video><div><button class="pp">Tạm dừng</button><input type="range" min="0" max="1000" value="0" aria-label="Tua video"><span>0:00</span><button class="me">${lock ? "Xem hết mới làm được" : "Giờ em tự làm"}</button></div>`;
+    const v = d.querySelector("video"), bar = d.querySelector("input"), pp = d.querySelector(".pp"), tm = d.querySelector("span"), me = d.querySelector(".me"), run1 = () => v.paused || v.ended ? v.play().catch(() => { pp.textContent = "Chạy video"; }) : v.pause();
+    const open1 = () => { lock = false; sawV(k); d.classList.remove("lock"); me.disabled = false; me.textContent = "Giờ em tự làm"; }, close = () => { v.pause(); d.remove(); if(!locked(k)){ uncover(); nudge(); } };
+    me.disabled = lock; me.onclick = close; pp.onclick = v.onclick = run1;
+    bar.oninput = () => { if(!v.duration) return; let t = bar.value/1000*v.duration; if(lock && t>far){ t = far; bar.value = t/v.duration*1000; } v.currentTime = t; };
+    v.onseeking = () => { if(lock && v.currentTime>far+1) v.currentTime = far; };
+    d.onkeydown = e => { e.stopPropagation(); if(e.key==="Escape") close(); if(e.key===" " && !e.target.closest("button")){ e.preventDefault(); run1(); } };
+    v.onplay = () => { pp.textContent = "Tạm dừng"; d.classList.remove("end"); }; v.onpause = () => { pp.textContent = v.ended ? "Xem lại" : "Chạy tiếp"; }; v.onended = () => { open1(); pp.textContent = "Xem lại"; d.classList.add("end"); me.focus({preventScroll:true}); };
+    v.ontimeupdate = () => { const T = v.duration; if(!v.seeking && v.currentTime<far+2) far = Math.max(far, v.currentTime); if(T && document.activeElement!==bar) bar.value = v.currentTime/T*1000; tm.textContent = lock && T ? "Còn "+mmss(Math.max(0, T-v.currentTime)) : mmss(v.currentTime); };
+    v.onerror = () => { bar.remove(); pp.remove(); open1(); tm.textContent = "Chưa tải được video. Em bấm Làm mẫu để xem máy làm trước."; };
+    (document.querySelector("#stage.flow") ? q(".lab") : document.querySelector("#slide")).appendChild(d); pp.focus({preventScroll:true}); run1();
+  }
+  function off(){ gen++; demo = 0; clearTimeout(tYes); clearTimeout(tHand); clearTimeout(tOops); drag = null; box = null; steps = []; cur = -1; }
+  return {html, mount, off, VIDEO, opt, locked, get state(){ return st; }, get steps(){ return steps; }, user(w){ if((opt.who||"")===w) return; opt.who = w; for(const k in saw) delete saw[k]; for(const k in shown) delete shown[k]; this.wipe(); }, wipe(){ book.cap = newLab(); book.net = newLab(); st = book.cap; }};
+})();
+SL3[4].lab = "cap"; SL3[5].lab = "ip"; SL3[6].lab = "ping"; SL3[7].lab = "fw";
+
+const B3 = /^\/au-viet/.test(location.pathname) ? "/au-viet/b3/" : "b3/";   // video và hình của Buổi 3 để ngoài cho trang nhẹ
+Object.assign(LB.VIDEO, {cap:[B3+"buoc1.mp4", B3+"buoc1.jpg", "1 phút 27"], ip:[B3+"buoc2.mp4", B3+"buoc2.jpg", "1 phút 29"], ping:[B3+"buoc3.mp4", B3+"buoc3.jpg", "1 phút 16"], fw:[B3+"buoc4.mp4", B3+"buoc4.jpg", "1 phút 10"]});
+
+/* ================= Slide của lớp đi theo thầy =================
+   Thầy lật slide nào thì máy học viên lật tới slide đó. Chỉ gửi số buổi và số slide, nên video và phòng máy ảo
+   thì mỗi em tự bấm trên máy mình. Đi chung kênh tạm với phần chiếu màn hình, không ghi bảng nào.
+   Đang làm trắc nghiệm hoặc thực hành thì không bị kéo đi. */
+const LF = {on:false, cls:"", id:"", beat:null, seen:{}, ans:0, follow:false, from:"", n:0, i:-1, a:0, at:0};
+const lfTeacher = () => teacherOpen && !me;
+const lfPush = () => { if(LF.on) lvSend({t:"slide", s:LF.id, n:lessonNo, i:sIdx, a:LF.ans}); };
+function lfUi(){
+  const box = $("#lf"); box.classList.toggle("hidden", !lfTeacher()); if(!lfTeacher()) return;
+  const sel = $("#lf-cls"); if(!sel.options.length) lvFillCls(sel);
+  box.classList.toggle("on", LF.on); sel.disabled = LF.on; $("#lf-go").classList.toggle("hidden", LF.on); $("#lf-stop").classList.toggle("hidden", !LF.on);
+  if(!LF.on) return;
+  const all = Object.values(LF.seen), k = (SLIDES[sIdx]||{}).lab, has = k && LB.VIDEO[k], done = all.filter(x => x[k]).length;
+  $("#lf-info").textContent = !LV.ready ? "Đang nối máy chủ..." : `Lớp ${LF.cls} đang đi theo: ${all.length} máy.` + (has ? ` Xem xong video: ${done}/${all.length}.` : "");
+}
+function lfStart(){
+  const cls = $("#lf-cls").value, info = $("#lf-info");
+  if(!cls){ info.textContent = "Chọn lớp trước."; return; }
+  if(LT.on && LV.cls!==cls){ info.textContent = `Đang chiếu màn hình cho lớp ${LV.cls}. Dừng chiếu hoặc chọn lớp đó.`; return; }
+  LF.on = true; LF.cls = cls; LF.id = Math.random().toString(36).slice(2,8); LF.seen = {};
+  if(LT.on && LV.ready) lfPush(); else lvOpen(cls, "T", lvTeacherMsg, () => { lfPush(); lfUi(); });
+  clearInterval(LF.beat); LF.beat = setInterval(() => { lfPush(); lfUi(); }, 5000); lfUi();
+}
+function lfStop(){
+  if(!LF.on) return; lvSend({t:"slide-off"}); LF.on = false; clearInterval(LF.beat);
+  setTimeout(() => { if(!LT.on && !LF.on) lvClose(); }, 300); lfUi(); $("#lf-info").textContent = "Đã dừng. Học viên tự lật slide.";
+}
+/* ---------- máy học viên ---------- */
+const lfDone = () => Object.fromEntries(Object.keys(LB.VIDEO).filter(k => !LB.locked(k)).map(k => [k,1]));
+const lfHere = ms => { clearTimeout(LF.th); LF.th = setTimeout(() => { if(LF.follow) lvSend({t:"here", sid:LS.id, v:lfDone()}); }, ms); };
+LB.opt.seen = () => { if(me && LF.follow) lfHere(Math.random()*1500); };
+function lfJump(){ if(lessonNo!==LF.n) setLesson(LF.n); sIdx = LF.i; view==="slides" ? renderSlide() : show("slides"); }
+function lfGot(m){
+  if(!me || !LES[m.n] || !LES[m.n].slides[m.i]) return;
+  const first = !LF.follow || LF.from!==m.s, moved = first || LF.n!==m.n || LF.i!==m.i; Object.assign(LF, {follow:true, from:m.s, n:m.n, i:m.i, a:m.a, at:Date.now()});
+  if(first) lfHere(300+Math.random()*2500);
+  if(moved && lvCanShow() && view!=="practice" && view!=="quiz" && view!=="quizintro") lfJump();
+  if(LF.a && view==="slides" && lessonNo===LF.n && sIdx===LF.i && $("#ask-show")) $("#ask-show").click();
+  lfNote();
+}
+function lfEnd(){ if(!LF.follow) return; LF.follow = false; if(view==="slides") lfInfo(); lfNote(); }
+/* đi lạc sang trang khác thì có nút quay lại slide của thầy */
+function lfNote(){ const off = !LF.follow || !me || !lvCanShow() || ["quiz","quizintro","practice","login"].includes(view) || (view==="slides" && lessonNo===LF.n && sIdx===LF.i); $("#lf-st").classList.toggle("hidden", off); if(!off) $("#lf-st span").textContent = `Thầy đang giảng slide ${LF.i+1}`; }
+function lfInfo(){
+  const f = LF.follow && !!me, s = $("#s-info"); s.classList.toggle("theo", f); $("#s-prev").disabled = f || sIdx===0; $("#s-next").disabled = f || sIdx===SLIDES.length-1;
+  s.textContent = f ? `Slide ${sIdx+1}/${SLIDES.length}, đang theo thầy` : `Slide ${sIdx+1}/${SLIDES.length}, khoảng ${SLIDES[sIdx].m} phút`;
+}
+setInterval(() => { if(LF.follow && Date.now()-LF.at > 20000) lfEnd(); lfNote(); }, 3000);
+$("#lf-go").onclick = lfStart; $("#lf-stop").onclick = lfStop; $("#lf-st button").onclick = () => { if(LF.follow) lfJump(); lfNote(); };
+
+/* ================= Trò chơi Buổi 3: đua xe, đập chuột, rắn săn mồi =================
+   POOL: [câu hỏi, [đúng, sai, sai, sai], vì sao, chữ nhắc trên bảng đường (tối đa 2 dòng, ngăn bằng |)] */
+const G3 = (() => {
+const POOL = [
+ ["Máy tính cắm vào switch thì dùng cáp nào?",["Cáp thẳng","Cáp chéo","Cáp HDMI","Cáp điện thoại"],"PC và switch là hai thiết bị khác loại, nên dùng cáp thẳng.","PC nối switch:|cáp thẳng"],
+ ["Hai máy tính nối thẳng với nhau, không qua switch, thì theo bài học dùng cáp nào?",["Cáp chéo","Cáp thẳng","Cáp nguồn","Cáp quang"],"Hai thiết bị cùng loại thì dùng cáp chéo.","PC nối PC:|cáp chéo"],
+ ["Trong phòng lab, thiết bị nào nối các máy tính lại với nhau?",["Switch","Màn hình","Bàn phím","Ổ cứng"],"Mỗi máy có một dây chạy về switch.","Switch nối|các máy lại"],
+ ["Hai đầu sợi cáp mạng là đầu gì?",["Đầu RJ45","Đầu USB","Đầu HDMI","Đầu cắm điện"],"Cáp mạng UTP bấm đầu RJ45 ở cả hai đầu.","Cáp mạng có|đầu RJ45"],
+ ["Đèn ở cổng switch sáng xanh nghĩa là gì?",["Dây đã nối tốt","Máy hết pin","Máy có virus","Switch bị hỏng"],"Đèn xanh là cổng đã nhận được tín hiệu.","Đèn xanh:|dây nối tốt"],
+ ["Đèn ở cổng switch đang nháy nghĩa là gì?",["Có dữ liệu đang chạy","Cáp bị đứt","Switch hết điện","Sai địa chỉ IP"],"Đèn nháy là đang có gói tin đi qua cổng đó.","Đèn nháy:|có dữ liệu chạy"],
+ ["Đèn cổng của PC5 tắt, PC5 vẫn bật. Em kiểm tra gì trước?",["Dây mạng và cổng cắm","Tên máy tính","Mật khẩu Windows","Hình nền"],"Đèn tắt là lỗi dây hoặc cổng. Cắm chặt lại, đổi cổng, đổi dây.","Đèn tắt:|xem dây trước"],
+ ["Dây của PC2 bị đứt. Máy nào mất mạng?",["Chỉ PC2","Tất cả các máy","Chỉ PC1","Chỉ router"],"Mỗi máy có một dây riêng về switch, nên chỉ PC2 bị.","Một dây đứt:|một máy bị"],
+ ["Máy nào kiểm tra được dây mạng bấm đúng hay sai?",["Máy test cáp","Máy in","Máy chiếu","Loa"],"Máy test cáp cho đèn sáng lần lượt theo từng sợi dây.","Nghi dây hỏng:|máy test cáp"],
+ ["Trong phòng lab của bài học, router dùng địa chỉ nào?",["192.168.1.1","192.168.1.255","127.0.0.1","255.255.255.0"],"Router lấy địa chỉ đầu tiên của mạng, số 1.","Router lấy|số đầu: .1"],
+ ["Địa chỉ của router điền vào ô nào?",["Default gateway","Subnet mask","IP address","Computer name"],"Gateway là cửa ra khỏi mạng, chính là router.","Gateway là|địa chỉ router"],
+ ["Default gateway giống như cái gì?",["Cửa ra của phòng","Số nhà","Cái đèn","Bác bảo vệ"],"Muốn đi ra ngoài phải qua cửa, tức là qua router.","Gateway giống|cửa ra"],
+ ["DNS giống như cái gì?",["Danh bạ","Cửa ra","Ổ khóa","Dây điện"],"DNS đổi tên trang web thành địa chỉ, giống tra danh bạ.","DNS giống|danh bạ"],
+ ["Hai máy đều đặt 192.168.1.11 thì sao?",["Báo lỗi trùng IP","Chạy nhanh gấp đôi","Tự đổi tên máy","Không sao cả"],"Mỗi máy một địa chỉ riêng, giống mỗi nhà một số.","Mỗi máy|một địa chỉ"],
+ ["PC1 là 192.168.1.11. PC2 đặt số nào thì cùng mạng?",["192.168.1.12","192.168.2.12","10.0.0.12","192.168.1.11"],"Ba số đầu giống nhau, số cuối khác nhau.","3 số đầu giống,|số cuối khác"],
+ ["Địa chỉ nào KHÔNG đặt cho máy được?",["192.168.1.255","192.168.1.12","192.168.1.50","192.168.1.20"],"Số 255 ở cuối là địa chỉ quảng bá.","Không đặt|.0 và .255"],
+ ["Subnet mask của phòng lab là gì?",["255.255.255.0","192.168.1.1","8.8.8.8","127.0.0.1"],"Mạng /24 dùng mask 255.255.255.0.","Mask:|255.255.255.0"],
+ ["Muốn tự gõ địa chỉ IP, em chọn dòng nào?",["Use the following IP address","Obtain an IP address automatically","Uninstall","Disable"],"Use the following nghĩa là dùng địa chỉ em gõ bên dưới.","Tự gõ IP: chọn|Use the following"],
+ ["Chỗ đặt địa chỉ IP nằm trong mục nào?",["Internet Protocol Version 4","Recycle Bin","File Explorer","Windows Update"],"Vào Properties của Ethernet, chọn Internet Protocol Version 4.","Đặt IP trong|Version 4 (IPv4)"],
+ ["Trước khi đặt IP cho cả phòng, em làm gì trước?",["Lập bảng địa chỉ","Cài lại Windows","Tắt hết đèn","Đổi hình nền"],"Có bảng thì không trùng địa chỉ và dễ tìm lỗi.","Lập bảng IP|trước khi đặt"],
+ ["Lệnh nào xem địa chỉ IP của máy mình?",["ipconfig","ping","cls","exit"],"ipconfig hiện IP, mask và gateway của máy.","Xem IP:|gõ ipconfig"],
+ ["Lệnh ping dùng để làm gì?",["Gọi thử máy khác","Đổi tên máy","Tắt máy","Xóa tập tin"],"Ping giống như nói A lô rồi chờ bên kia trả lời.","Ping là|gọi A lô"],
+ ["Ping 127.0.0.1 là gọi ai?",["Chính máy mình","Router","Máy bên cạnh","Google"],"127.0.0.1 luôn là chính máy đang dùng.","127.0.0.1:|chính mình"],
+ ["Màn hình hiện \"Reply from\" nghĩa là gì?",["Máy kia đã trả lời","Máy kia bị tắt","Dây bị đứt","Sai mật khẩu"],"Reply là trả lời, tức là hai máy đã thông nhau.","Reply from:|có trả lời"],
+ ["\"Request timed out\" nghĩa là gì?",["Chờ hoài không ai trả lời","Máy kia đã trả lời","Địa chỉ đã đổi","Máy đang cập nhật"],"Thường do máy kia tắt hoặc tường lửa chặn.","Timed out:|không trả lời"],
+ ["\"Destination host unreachable\" nghĩa là gì?",["Không tới được máy kia","Máy kia đã trả lời","Tường lửa đã mở","Đặt IP thành công"],"Thường do sai dải mạng hoặc máy kia chưa nối dây.","Unreachable:|không tới được"],
+ ["Tường lửa giống như ai?",["Bác bảo vệ","Bác đưa thư","Cô thư viện","Chú tài xế"],"Bác bảo vệ chặn người lạ đi vào.","Tường lửa giống|bác bảo vệ"],
+ ["PC2 gọi PC1 được, nhưng PC1 gọi PC2 không được. Nghi cái gì?",["Tường lửa trên PC2","Màn hình của PC1","Chuột của PC2","Dây điện của switch"],"Tường lửa PC2 chặn người gọi vào, nhưng vẫn cho gọi ra.","Gọi vào không được:|tường lửa chặn"],
+ ["Muốn cho ping đi vào PC2, em bật dòng nào?",["Echo Request - ICMPv4‑In","Remote Desktop","Windows Update","Bluetooth"],"Echo Request chính là gói tin của lệnh ping.","Cho ping vào:|Echo Request"],
+ ["Quy tắc cho gói tin đi VÀO nằm ở mục nào?",["Inbound Rules","Outbound Rules","Control Panel","Desktop"],"Inbound là đi vào, Outbound là đi ra.","Inbound:|đi vào"],
+ ["Tên máy nào đặt đúng?",["LAB-PC01","Máy của Nam","PC số 1 !!!","Phòng máy 1"],"Tên máy không dấu, không khoảng trắng, không trùng.","Tên máy: không dấu,|không khoảng trắng"],
+ ["Đổi tên máy xong phải làm gì?",["Khởi động lại máy","Rút dây mạng","Đổi switch","Cài lại Windows"],"Khởi động lại thì tên mới mới có hiệu lực.","Đổi tên xong:|khởi động lại"],
+ ["Khi mạng hỏng, em dò theo thứ tự nào?",["Dây, địa chỉ, phần mềm","Phần mềm, địa chỉ, dây","Tên máy, màn hình, dây","Địa chỉ, chuột, dây"],"Xem cái dễ thấy trước: đèn và dây, rồi tới địa chỉ.","Dò lỗi: dây trước,|địa chỉ sau"],
+ ["Máy 192.168.2.14 gọi 192.168.1.11 không được. Vì sao?",["Hai máy khác mạng","Hai máy trùng tên","Dây quá ngắn","Máy quá cũ"],"Số thứ ba khác nhau (2 và 1) nên hai máy khác mạng.","Khác số thứ ba:|khác mạng"]
+];
+const $q = (r,s) => r.querySelector(s), cl = (v,a,b) => Math.max(a,Math.min(b,v)), mix = (a,b,u) => a+(b-a)*u, rnd = (a,b) => a+Math.random()*(b-a);
+const mixUp = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const FONT = '"Be Vietnam Pro","Segoe UI",Arial,sans-serif';
+let deck = []; const draw1 = () => { if(!deck.length) deck = mixUp(POOL); return deck.pop(); };
+/* hình: chỉ nạp khi mở game */
+const IMG = {}; const load = () => Promise.all(Object.keys(G3A).map(k => IMG[k] ? 0 : new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = G3A[k]; IMG[k] = i; })));
+/* ---------- âm thanh ---------- */
+const SND = { ac:null, mute:false, eng:null,
+  on(){ try{ this.mute = localStorage.getItem("auviet-g3-mute")==="1"; }catch(e){} if(!this.ac){ const A = window.AudioContext||window.webkitAudioContext; if(A) try{ this.ac = new A(); this.out = this.ac.createGain(); this.out.connect(this.ac.destination); }catch(e){} } if(this.ac){ this.out.gain.value = this.mute ? 0 : 1; if(this.ac.state==="suspended") this.ac.resume().catch(()=>{}); } },
+  flip(){ this.mute = !this.mute; try{ localStorage.setItem("auviet-g3-mute", this.mute?"1":"0"); }catch(e){} if(this.ac) this.out.gain.value = this.mute ? 0 : 1; },
+  tone(f, d=.12, o={}){ if(!this.ac) return; const t = this.ac.currentTime+(o.at||0), a = this.ac.createOscillator(), g = this.ac.createGain(); a.type = o.w||"triangle"; a.frequency.setValueAtTime(f,t); if(o.to) a.frequency.exponentialRampToValueAtTime(o.to,t+d); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(o.v||.16,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d); a.connect(g).connect(this.out); a.start(t); a.stop(t+d+.03); },
+  good(){ [660,880,1175].forEach((f,i) => this.tone(f,.16,{at:i*.08})); }, bad(){ this.tone(240,.28,{to:150,w:"sine",v:.2}); }, bonk(){ this.tone(190,.13,{to:70,w:"square",v:.12}); this.tone(900,.05,{v:.07}); }, eat(){ this.tone(520,.09,{to:880}); }, tick(){ this.tone(740,.09); }, go(){ this.tone(1180,.32); },
+  motor(v){ if(!this.ac) return; if(v===null){ if(this.eng){ try{ this.eng.g.gain.setTargetAtTime(0,this.ac.currentTime,.05); const e = this.eng; setTimeout(() => { try{ e.o.stop(); e.p.stop(); }catch(x){} },300); }catch(x){} this.eng = null; } return; }
+    if(!this.eng){ const c = this.ac, o = c.createOscillator(), p = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(); o.type = "sawtooth"; p.type = "square"; f.type = "lowpass"; f.frequency.value = 420; g.gain.value = 0; o.connect(f); p.connect(f); f.connect(g).connect(this.out); o.start(); p.start(); this.eng = {o,p,f,g}; }
+    const e = this.eng, n = this.ac.currentTime, gear = (v*4)%1, h = 48+v*46+gear*26; e.o.frequency.setTargetAtTime(h,n,.05); e.p.frequency.setTargetAtTime(h*.5,n,.05); e.f.frequency.setTargetAtTime(260+v*520,n,.08); e.g.gain.setTargetAtTime(.028+.03*v,n,.08); } };
+
+/* ---------- khung chung ---------- */
+let cur = null;
+function stop(){ if(!cur) return; const c = cur; cur = null; c.dead = true; cancelAnimationFrame(c.raf); c.offs.forEach(f => f()); SND.motor(null); }
+const IC = {on:'<path d="M4 9v6h4l5 4V5L8 9zM16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/>', off:'<path d="M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5"/>', pause:'<path d="M8 5v14M16 5v14"/>', play:'<path d="M8 5l11 7-11 7z"/>'};
+const ico = n => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+function frame(host, o){
+  stop(); SND.on();
+  host.innerHTML = `<div class="g3 g3-${o.kind}"><div class="g3-bar">${o.back||""}<b>${o.title}</b><div class="g3-hud">${o.hud||""}</div><button class="ghost g3-ic" data-a="mute" aria-label="Bật tắt tiếng"></button><button class="ghost g3-ic" data-a="pause" aria-label="Tạm dừng">${ico("pause")}</button></div><div class="g3-stage">${o.stage||"<canvas></canvas>"}<div class="g3-pop" hidden></div></div>${o.pad||""}</div>`;
+  const G = cur = {host, root:$q(host,".g3"), pop:$q(host,".g3-pop"), stage:$q(host,".g3-stage"), offs:[], raf:0, dead:false, hold:true, n:0, right:0, miss:[], done:o.done, again:o.again};
+  const mb = $q(host,"[data-a=mute]"), pb = $q(host,"[data-a=pause]"), pm = () => mb.innerHTML = ico(SND.mute?"off":"on"); pm(); mb.onclick = () => { SND.on(); SND.flip(); pm(); mb.blur(); };
+  G.on = (t,e,f,p) => { t.addEventListener(e,f,p); G.offs.push(() => t.removeEventListener(e,f,p)); };
+  G.pause = () => { if(G.hold) return; G.hold = true; SND.motor(null); show(G, `<h3>Tạm dừng</h3><p><button data-go1>Chơi tiếp</button></p>`); $q(G.pop,"[data-go1]").onclick = () => { hide(G); count(G, 3); }; $q(G.pop,"[data-go1]").focus(); };
+  pb.onclick = () => { pb.blur(); G.pause(); }; G.on(document,"visibilitychange", () => { if(document.hidden) G.pause(); });
+  return G;
+}
+const show = (G,h,c="") => { G.pop.className = "g3-pop "+c; G.pop.innerHTML = `<div class="g3-card">${h}</div>`; G.pop.hidden = false; }, hide = G => { G.pop.hidden = true; G.pop.innerHTML = ""; };
+/* đếm 3 2 1 rồi chạy */
+function count(G, n, cb){ G.hold = true; const f = k => { if(G.dead) return; if(k===0){ hide(G); SND.go(); G.hold = false; G.last = 0; cb && cb(); return; } SND.tick(); show(G,`<span class="g3-n">${k}</span>`,"clear"); setTimeout(() => f(k-1), n>1 ? 620 : 420); }; f(n); }
+/* câu hỏi: trò chơi đứng yên chờ; hết giờ tính như trả lời sai */
+function ask(G, q, cb){
+  G.hold = true; SND.motor(null); SND.tone(560,.12); SND.tone(840,.18,{at:.1}); const L = 25, ops = mixUp(q[1].map((x,i) => ({x,ok:i===0}))); let over = false, left = L;
+  show(G, `<div class="g3-t"><i style="animation-duration:${L}s"></i></div><p class="g3-q">${q[0]}</p><div class="g3-a">${ops.map((a,i) => `<button data-i="${i}"><u>${"ABCD"[i]}</u><span>${a.x}</span></button>`).join("")}</div><div class="g3-w" aria-live="polite"></div>`, "ask");
+  const bs = [...G.pop.querySelectorAll(".g3-a button")], end = i => { if(over || G.dead) return; over = true; clearInterval(tk); const ok = i>=0 && ops[i].ok; G.n++; if(ok) G.right++; else G.miss.push(q); $q(G.pop,".g3-t i").style.animationPlayState = "paused";
+    bs.forEach((b,j) => { b.disabled = true; b.classList.add(ops[j].ok ? "ok" : j===i ? "no" : "dim"); }); ok ? SND.good() : SND.bad();
+    $q(G.pop,".g3-w").innerHTML = `<p><b class="${ok?"y":"n"}">${ok ? "Đúng rồi!" : i<0 ? "Hết giờ." : "Chưa đúng."}</b> ${q[2]}</p><button>Chơi tiếp</button>`; const b = $q(G.pop,".g3-w button"); b.onclick = () => { if(G.dead) return; hide(G); count(G,1); cb(ok); }; setTimeout(() => { if(b.isConnected) b.focus({preventScroll:false}); }, 250); };
+  bs.forEach((b,i) => b.onclick = () => end(i)); const tk = setInterval(() => { if(G.dead) return clearInterval(tk); if(document.hidden) return; if(--left<=0) end(-1); }, 1000); G.offs.push(() => clearInterval(tk));
+  G.key = e => { const i = "1234".indexOf(e.key), j = "abcd".indexOf(e.key.toLowerCase()), k = i>=0 ? i : j; if(k>=0 && e.key && !over){ e.preventDefault(); end(k); } };
+}
+/* kết thúc: điểm chơi, số câu đúng và những câu cần nhớ lại */
+function finish(G, big, line, ratio){
+  G.hold = true; SND.motor(null); G.over = true; if(G.done){ const d = G.done; stop(); d({msg:big, ratio, right:G.right, total:G.n}); return; }
+  [523,659,784,1047].forEach((f,i) => SND.tone(f,.22,{at:i*.11}));
+  show(G, `<h3>${big}</h3><p>${line}</p>${G.n ? `<p>Trả lời đúng <b>${G.right}/${G.n}</b> câu.</p>` : ""}${G.miss.length ? `<div class="g3-m"><b>Nhớ lại</b>${G.miss.map(q => `<p>${q[0]}<br><span>${q[1][0]}</span></p>`).join("")}</div>` : ""}<p><button data-go1>Chơi lại</button></p>`, "end"); $q(G.pop,"[data-go1]").onclick = () => G.again(); }
+function intro(G, h, cb){ show(G, `${h}<p><button data-go1>Bắt đầu</button></p>`, "ask"); const b = $q(G.pop,"[data-go1]"); b.onclick = () => { SND.on(); hide(G); count(G,3,cb); }; b.focus({preventScroll:true}); }
+/* vẽ nét theo màn hình; f(dt) mỗi khung, d() vẽ lại */
+function run(G, step, paint){ const cv = $q(G.root,"canvas"), c = cv.getContext("2d"); let W=0,H=0,K=1;
+  const size = () => { const r = G.stage.getBoundingClientRect(); K = Math.min(2, devicePixelRatio||1); W = r.width; H = r.height; cv.width = Math.round(W*K); cv.height = Math.round(H*K); }; size(); const ro = new ResizeObserver(size); ro.observe(G.stage); G.offs.push(() => ro.disconnect());
+  const f = t => { if(G.dead) return; if(!G.host.isConnected || !G.root.isConnected){ stop(); return; } const dt = G.last ? Math.min(.05,(t-G.last)/1000) : .016; G.last = t; if(W && !G.hold) step(dt); if(W && !G.dead){ c.setTransform(K,0,0,K,0,0); paint(c,W,H,t/1000,G.hold?0:dt); } if(!G.dead) G.raf = requestAnimationFrame(f); }; G.raf = requestAnimationFrame(f); }
+function keys(G, map, down){ const k = {}; const set = (e,v) => { const n = map[e.key]; if(!n) { if(v && G.hold && G.key && !G.pop.hidden) G.key(e); return; } if(G.hold){ if(v && G.pop.classList.contains("clear")) e.preventDefault(); k[n] = v && k[n]; if(!v) k[n] = false; return; } e.preventDefault(); k[n] = v; if(v && down) down(n); }; G.on(window,"keydown",e => set(e,true)); G.on(window,"keyup",e => set(e,false)); G.on(window,"blur",() => { for(const n in k) k[n] = false; });
+  G.root.querySelectorAll("[data-k]").forEach(b => { const n = b.dataset.k, off = () => { k[n] = false; b.classList.remove("on"); }; b.addEventListener("pointerdown", e => { e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} if(G.hold) return; k[n] = true; b.classList.add("on"); down && down(n); }); ["pointerup","pointercancel","lostpointercapture"].forEach(t => b.addEventListener(t,off)); b.addEventListener("contextmenu",e => e.preventDefault()); }); return k; }
+const ARROW = {l:"M15 5l-8 7 8 7", r:"M9 5l8 7-8 7", u:"M5 15l7-8 7 8", d:"M5 9l7 8 7-8"}, pad = (k,t) => `<button class="ghost" data-k="${k}" aria-label="${t}"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${ARROW[k]}"/></svg></button>`;
+const rr = (c,x,y,w,h,r) => { c.beginPath(); c.roundRect ? c.roundRect(x,y,w,h,r) : c.rect(x,y,w,h); };
+const text = (c,t,x,y,s,col,al="left",wt=800,edge) => { c.font = `${wt} ${s}px ${FONT}`; c.textAlign = al; if(edge){ c.lineWidth = s*.2; c.strokeStyle = edge; c.lineJoin = "round"; c.strokeText(t,x,y); } c.fillStyle = col; c.fillText(t,x,y); };
+
+/* ================= 1. ĐUA XE ================= */
+function race(host, done){
+  const G = frame(host, {kind:"race", title:"Đua xe", done, again:() => race(host,done), pad:`<div class="g3-pad two">${pad("l","Rẽ trái")}${pad("d","Phanh")}${pad("r","Rẽ phải")}</div>`});
+  const SEG = 200, RW = 2000, CH = 1050, DEP = 1/Math.tan(50*Math.PI/180), SEE = 210, MAX = 12000, Q = 5, S = []; let H0 = 0;
+  /* đường: vào cua, giữ cua, ra cua; h là độ cao cộng thêm */
+  const ease = u => (1-Math.cos(u*Math.PI))/2, road = (a,b,d,cv,h) => { const n = a+b+d, y0 = H0; for(let i=0;i<n;i++){ const k = i<a ? cv*Math.pow(i/a,2) : i<a+b ? cv : cv*(1-ease((i-a-b)/d)); const y = p => mix(y0, y0+h*SEG, ease(p/n)); S.push({i:S.length, cv:k, y1:y(i), y2:y(i+1), sp:[], cars:[]}); } H0 = y0+h*SEG; };
+  [[0,140,0,0,0],[60,110,60,2.6,0],[40,70,40,0,18],[60,120,60,-3.2,-6],[30,60,30,0,14],[60,100,70,4,-16],[40,110,40,0,-10],[50,60,50,-4.4,8],[50,60,50,4.2,0],[40,120,40,0,22],[70,130,70,-3,-20],[40,60,40,0,-10],[60,110,60,3.6,12],[40,80,40,-2,0],[60,130,60,4.4,-12],[40,100,40,0,0],[60,120,60,-4.4,16],[50,90,50,2.4,-14],[40,60,40,0,-2],[60,110,60,-2.8,10],[60,90,60,3.8,-10],[0,330,0,0,0]].forEach(r => road(...r));
+  const N = S.length, END = N-150, at = z => S[Math.floor(z/SEG)%N], gates = [], qs = Array.from({length:Q}, draw1);
+  for(let i=0;i<Q;i++){ const g = Math.round(END*(.13+.172*i)); gates.push(g); S[g].gate = i; S[g-150].sign = qs[i][3].split("|"); } S[END].fin = true; S[12].start = true;
+  for(let i=20;i<N-4;i+=7){ const sd = i%2 ? 1 : -1, zone = Math.floor(i/520)%2; S[i].sp.push({k:zone?"tree1":"tree0", x:sd*rnd(1.45,1.9), s:zone?1.25:1}); if(Math.random()<.55) S[i+3].sp.push({k:zone?"tree1":"tree0", x:-sd*rnd(1.7,3.6), s:rnd(.85,1.3)}); } for(let i=60;i<END;i+=90) if(S[i].cv && Math.abs(S[i].cv)>2) S[i].sp.push({k:"arrow", x:S[i].cv>0?-1.3:1.3, d:Math.sign(S[i].cv)});
+  const me = {z:SEG*2, x:0, v:0, turbo:0, slow:0, bump:0, ang:0}, R = ["r1","r2","r3","r4","r5"].map((k,i) => ({k, z:SEG*(7+(4-i)*7), x:[-.62,.05,.62,-.3,.4][i], v:0, top:MAX*[.93,.945,.955,.97,.985][i], t:rnd(0,9)}));
+  let time = 0, next = 0, over = false, msg = null, sky = 0, shake = 0; const K = keys(G, {ArrowLeft:"l",a:"l",A:"l",ArrowRight:"r",d:"r",D:"r",ArrowDown:"d",s:"d",S:"d",ArrowUp:"u",w:"u",W:"u"}), rank = () => 1+R.filter(r => r.z>me.z || r.end).length;
+  const note = (t,c) => msg = {t,c,a:1.7};
+  function step(dt){
+    time += dt; const top = MAX*(me.turbo>0 ? 1.38 : me.slow>0 ? .5 : 1)*(Math.abs(me.x)>1.02 ? .45 : 1); me.turbo -= dt; me.slow -= dt; me.bump -= dt; shake *= .9;
+    me.v += (K.d ? -MAX*.9 : me.v<top ? MAX*(me.turbo>0?.9:.34)*(1-.55*me.v/top) : -MAX*(me.slow>0?1.1:.7))*dt; me.v = cl(me.v,0,MAX*1.4); if(!K.d && me.v<top && me.v>top*.985) me.v = top;
+    const u = me.v/MAX, st = (K.r?1:0)-(K.l?1:0), sg = at(me.z); me.ang = mix(me.ang, st, .16); me.x += me.ang*dt*2.1*Math.min(1,u*1.6) - sg.cv*u*u*dt*.17; me.x = cl(me.x,-2.1,2.1); sky += sg.cv*u*dt*.012; if(Math.abs(me.x)>1.02 && u>.3) shake = 2.6;
+    const z0 = me.z; me.z += me.v*dt;
+    S.forEach && R.forEach(r => { r.t += dt; const gap = r.z-me.z, tp = r.top*(gap>SEG*110 ? .9 : gap<-SEG*120 ? 1.07 : 1); r.v += cl(tp-r.v,-MAX*.5*dt,MAX*.3*dt); r.z += r.v*dt; let goal = r.lane ?? (r.lane = r.x); const c = at(r.z).cv; 
+      if(gap<0 && gap>-SEG*9 && r.v>me.v && Math.abs(r.x-me.x)<.5) goal = me.x>0 ? me.x-.72 : me.x+.72; R.forEach(o => { if(o!==r && o.z>r.z && o.z-r.z<SEG*5 && Math.abs(o.x-r.x)<.42) goal = o.x>0 ? o.x-.6 : o.x+.6; }); r.x += cl(goal-r.x,-.55*dt,.55*dt); r.x = cl(r.x,-.82,.82); r.ang = cl((goal-r.x)*2 + c*.12,-1,1); if(r.z>END*SEG && !r.end && !over) r.end = true;
+      if(me.bump<=0 && gap>-SEG*.4 && r.z-z0>=-SEG*.4 && me.z>r.z-SEG*1.5 && gap<SEG*1.6 && Math.abs(r.x-me.x)<.36 && me.v>r.v){ me.v = r.v*.72; me.bump = .5; shake = 7; me.x += me.x>r.x ? .12 : -.12; SND.bonk(); } });
+    SND.motor(cl(u,0,1.3));
+    if(next<Q && me.z>=gates[next]*SEG){ const q = qs[next++]; K.l = K.r = K.d = false; ask(G,q, ok => { if(ok){ me.turbo = 3.4; note("TURBO!","#ffd34d"); SND.tone(220,.7,{to:900,w:"sawtooth",v:.05}); } else { me.slow = 2.4; me.v *= .5; note("Chậm lại một chút","#fff"); } }); }
+    if(!over && me.z>=END*SEG){ over = true; const r = rank(); note(r===1?"VỀ NHẤT!":`VỀ THỨ ${r}`,"#ffd34d"); setTimeout(() => { if(!G.dead) finish(G, r===1 ? "Em về nhất!" : `Em về thứ ${r}`, `Thời gian chạy ${time.toFixed(1)} giây.`, r===1 ? 1 : cl((7-r)/6,0,1)); }, 1500); }
+  }
+  const hills = (c,W,y,h,off,col,f1,f2) => { c.fillStyle = col; c.beginPath(); c.moveTo(0,y+2); for(let x=0;x<=W+8;x+=8){ const p = x/W*6+off; c.lineTo(x, y-h*(.45+.3*Math.sin(p*f1)+.25*Math.sin(p*f2+1.7))); } c.lineTo(W,y+2); c.fill(); };
+  const city = (c,W,y,h,off) => { const w = W/26; for(let i=-1;i<28;i++){ const n = Math.floor(off/w)+i, r = Math.abs(Math.sin(n*127.1)*43758.5)%1, r2 = Math.abs(Math.sin(n*311.7)*24634.6)%1, x = i*w-(((off%w)+w)%w), bh = h*(.25+.75*r*(.4+.6*Math.abs(Math.sin(n*.21)))); c.fillStyle = r2>.5?"#9db7d6":"#8fabcd"; c.fillRect(x,y-bh,w*.86,bh+1); c.fillStyle = "#c9dcf0"; for(let a=0;a<3;a++) for(let b=0;b<bh/9-1;b++) if((a*7+b*13+Math.abs(n)*5)%4) c.fillRect(x+w*.14+a*w*.22, y-bh+5+b*9, w*.11, 4); } };
+  const proj = (wx,wy,wz,cx,cy,cz,W,H) => { const z = wz-cz, s = DEP/z; return {x:W/2+s*(wx-cx)*W/2*asp, y:H*HZ-s*(wy-cy)*H/2, w:s*RW*W/2*asp, z, s}; }; let asp = 1, HZ = .43;
+  const poly = (c,x1,y1,w1,x2,y2,w2,col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x1-w1,y1+1); c.lineTo(x2-w2,y2); c.lineTo(x2+w2,y2); c.lineTo(x1+w1,y1+1); c.fill(); };
+  function board(c, p, seg){ const w = p.w, x = p.x, y = p.y, ph = w*1.02, bw = w*2.44; c.fillStyle = "#4c5a70"; [-1,1].forEach(s => c.fillRect(x+s*w*1.2-w*.035,y-ph,w*.07,ph));
+    if(seg.sign){ const h = w*.62; c.fillStyle = "#0f4fa8"; rr(c,x-w*1.12,y-ph-h*.55,w*2.24,h,w*.06); c.fill(); c.lineWidth = Math.max(1,w*.022); c.strokeStyle = "#fff"; rr(c,x-w*1.08,y-ph-h*.55+w*.04,w*2.16,h-w*.08,w*.04); c.stroke(); if(w>26) seg.sign.forEach((t,i) => { let f = w*.21; c.font = `800 ${f}px ${FONT}`; const m = c.measureText(t).width; if(m>w*1.96) f *= w*1.96/m; text(c,t,x,y-ph-h*.55+h*(seg.sign.length>1?.43+i*.36:.6),f,"#fff","center"); }); return; }
+    const h = w*.36, y0 = y-ph-h*.5; if(seg.gate!==undefined){ c.fillStyle = "#c81e2b"; rr(c,x-bw/2,y0,bw,h,w*.05); c.fill(); if(w>22) text(c,"CÂU HỎI "+(seg.gate+1),x,y0+h*.72,w*.24,"#fff","center"); }
+    else { const n = 22, cw = bw/n; for(let i=0;i<n;i++) for(let j=0;j<3;j++){ c.fillStyle = (i+j)%2 ? "#fff" : "#15181f"; c.fillRect(x-bw/2+i*cw,y0+j*h/3,cw+.5,h/3+.5); } c.fillStyle = seg.fin ? "#c81e2b" : "#0f2a55"; rr(c,x-w*.62,y0-h*.12,w*1.24,h*1.24,w*.05); c.fill(); if(w>22) text(c,seg.fin?"ĐÍCH":"XUẤT PHÁT",x,y0+h*.74,w*(seg.fin?.27:.19),"#fff","center"); } }
+  function sprite(c, k, x, y, w, sh, bot){ const tr = k[0]==="t"; const im = IMG[k]; if(!im || !im.width || w<2) return; const h = w*im.height/im.width; let ch = h; if(bot<y){ if(bot<=y-h) return; ch = h-(y-bot); } if(sh){ c.fillStyle = "rgba(10,18,34,.28)"; c.beginPath(); c.ellipse(x,Math.min(y,bot)-(tr?0:h*.03),w*(tr?.3:.47),tr?w*.05:h*.075,0,0,7); c.fill(); } c.drawImage(im,0,0,im.width,im.height*ch/h,x-w/2,y-h,w,ch); }
+  function paint(c, W, H, t){
+    asp = cl(H/W*1.5,.84,1.75); HZ = .44; const sx = shake>.4 ? rnd(-shake,shake) : 0, hy = H*HZ; c.save(); c.translate(sx, shake>.4 ? rnd(-shake,shake)*.6 : 0);
+    const g = c.createLinearGradient(0,0,0,hy+20); g.addColorStop(0,"#4f9fe0"); g.addColorStop(.7,"#a9d6f2"); g.addColorStop(1,"#f3efe0"); c.fillStyle = g; c.fillRect(-12,-12,W+24,H+24);
+    const sg = at(me.z), pc = (me.z%SEG)/SEG, py = mix(sg.y1,sg.y2,pc), tilt = cl((at(me.z+SEG*24).y1-py)/9000,-.08,.08)*H, yb = hy+H*.04-tilt; c.fillStyle = "#fff"; for(let i=0;i<5;i++){ const x = ((i*W*.31 - sky*W*.35 - t*3)%(W*1.5)+W*1.5)%(W*1.5)-W*.2, y = hy*(.2+.13*(i*2%5)), r = W*.02*(1+i%3*.35); c.globalAlpha = .85; c.beginPath(); c.ellipse(x,y,r*2.7,r*.62,0,0,7); c.ellipse(x-r*.5,y-r*.5,r*1.1,r*.85,0,0,7); c.ellipse(x+r*.75,y-r*.35,r*.95,r*.6,0,0,7); c.fill(); } c.globalAlpha = 1;
+    hills(c,W,yb,H*.15,sky*1.6,"#b9cfe3",1.1,2.3); city(c,W,yb,H*.13,sky*W*.45+4000); hills(c,W,yb,H*.075,sky*3.4+3,"#7fa56c",1.7,3.1); c.fillStyle = "#c8cf97"; c.fillRect(-12,yb,W+24,H-yb+12);
+    const cy = py+CH, cz = me.z-CH*DEP*1.0, b0 = Math.floor(cz/SEG); let base = H, x = 0, dx = -(S[(b0+N)%N].cv*((cz%SEG)/SEG)); const cx = me.x*RW, vis = [];
+    for(let n=0;n<SEE;n++){ const s = S[(b0+n+N)%N], z1 = (b0+n)*SEG, p1 = proj(-x,0,0,0,0,0,W,H); const a = proj(0+x,s.y1,z1,cx,cy,cz,W,H), b = proj(x+dx,s.y2,z1+SEG,cx,cy,cz,W,H); x += dx; dx += s.cv; s.p = a; s.clip = base; vis.push(s); if(a.z<=DEP*60 || b.y>=a.y || b.y>=base) continue;
+      const alt = Math.floor(s.i/3)%2; c.fillStyle = alt ? "#c9d098" : "#bfc88c"; c.fillRect(-12,b.y,W+24,a.y-b.y+1.5); const r1 = a.w*1.13, r2 = b.w*1.13; poly(c,a.x,a.y,r1,b.x,b.y,r2,alt?"#e9edf2":"#d23a40"); poly(c,a.x,a.y,a.w,b.x,b.y,b.w,s.start||s.fin?"#e9edf2":alt?"#5c6573":"#606a79"); if(s.gate!==undefined) poly(c,a.x,a.y,a.w,b.x,b.y,b.w,"#ffd34d");
+      if(alt) [-1/3,1/3].forEach(l => poly(c,a.x+a.w*l,a.y,a.w*.014,b.x+b.w*l,b.y,b.w*.014,"#eef2f7")); const fog = cl((n-SEE*.45)/(SEE*.55),0,1); if(fog>0){ c.globalAlpha = fog*.85; c.fillStyle = "#dfe6d6"; c.fillRect(-12,b.y,W+24,a.y-b.y+1.5); c.globalAlpha = 1; } base = b.y; }
+    R.forEach(r => at(r.z).cars.push(r));
+    for(let n=vis.length-1;n>0;n--){ const s = vis[n], p = s.p; if(p.z<=DEP*60 || n<2) { s.cars.length = 0; continue; } const fade = cl((SEE-n)/40,0,1); c.globalAlpha = fade;
+      s.sp.forEach(o => { const w = p.w*(o.k==="arrow"?.36:.82)*(o.s||1), X = p.x+p.w*o.x+(o.k==="arrow"?0:Math.sign(o.x)*w*.32); if(X<-w || X>W+w) return; if(o.k==="arrow"){ if(s.clip<p.y-w*.3) return; c.fillStyle = "#4c5a70"; c.fillRect(X-w*.05,p.y-w*.7,w*.1,w*.7); c.fillStyle = "#ffd34d"; rr(c,X-w/2,p.y-w*1.35,w,w*.75,w*.08); c.fill(); c.strokeStyle = "#15181f"; c.lineWidth = w*.12; c.lineCap = "round"; c.lineJoin = "round"; [-.2,.14].forEach(k => { c.beginPath(); c.moveTo(X+w*(k-.07*o.d),p.y-w*1.2); c.lineTo(X+w*(k+.13*o.d),p.y-w*.975); c.lineTo(X+w*(k-.07*o.d),p.y-w*.75); c.stroke(); }); } else sprite(c,o.k,X,p.y,w,true,s.clip); });
+      if((s.sign || s.gate!==undefined || s.fin || s.start) && p.y-p.w*.6<s.clip+p.w) board(c,p,s);
+      s.cars.forEach(r => { const u = (r.z%SEG)/SEG, q = vis[n+1] ? vis[n+1].p : p, X = mix(p.x,q.x,u)+mix(p.w,q.w,u)*r.x, w = mix(p.w,q.w,u)*.5, Y = mix(p.y,q.y,u), a = (r.ang||0)+(X-W/2)/W*-1.1; sprite(c,r.k+(a>.45?2:a<-.45?0:1),X,Y,w,true,s.clip); }); s.cars.length = 0; } c.globalAlpha = 1; vis.forEach(s => s.cars.length = 0);
+    /* xe của em */
+    const u = me.v/MAX, w = Math.min(W*.34,H*.44)*(W<H?1.12:1), X = W/2, Y = H*.955+Math.sin(t*38)*Math.min(1.6,u*1.6), im = "me"+(me.ang>.35?2:me.ang<-.35?0:1);
+    if(me.turbo>0){ [-.2,.2].forEach(k => { const l = w*(.16+.1*Math.random()); const f = c.createRadialGradient(X+k*w,Y-w*.05,2,X+k*w,Y,l); f.addColorStop(0,"#fff"); f.addColorStop(.35,"#ffd34d"); f.addColorStop(1,"rgba(240,90,20,0)"); c.fillStyle = f; c.beginPath(); c.arc(X+k*w,Y,l,0,7); c.fill(); }); c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 2; for(let i=0;i<14;i++){ const a = rnd(0,6.28), r1 = rnd(.42,.6)*W, r2 = r1+W*.14; c.beginPath(); c.moveTo(W/2+Math.cos(a)*r1,hy+Math.sin(a)*r1*.7); c.lineTo(W/2+Math.cos(a)*r2,hy+Math.sin(a)*r2*.7); c.stroke(); } }
+    if(Math.abs(me.x)>1.02 && u>.15) for(let i=0;i<6;i++){ c.fillStyle = "rgba(196,178,128,.5)"; c.beginPath(); c.arc(X+rnd(-.5,.5)*w,Y-rnd(0,.12)*w,rnd(.03,.09)*w,0,7); c.fill(); } sprite(c,im,X,Y,w,true,H*2); c.restore();
+    /* bảng thông tin */
+    const z = cl(W/760,.62,1.15), rk = rank(); c.fillStyle = "rgba(11,26,52,.78)"; rr(c,12*z,12*z,118*z,64*z,12*z); c.fill(); text(c,"Hạng",24*z,32*z,14*z,"#c9d8ec","left",600); text(c,String(rk),24*z,66*z,34*z,"#ffd34d"); text(c,"/6",(46+(rk>9?16:0))*z,66*z,20*z,"#fff");
+    c.fillStyle = "rgba(11,26,52,.78)"; rr(c,W-142*z,12*z,130*z,64*z,12*z); c.fill(); text(c,"Tốc độ",W-130*z,32*z,14*z,"#c9d8ec","left",600); text(c,String(Math.round(me.v/MAX*180)),W-58*z,66*z,34*z,me.turbo>0?"#ffd34d":"#fff","right"); text(c,"km/h",W-54*z,66*z,14*z,"#c9d8ec","left",600);
+    const bx = 146*z, bl = W-304*z, by = 32*z; c.strokeStyle = "rgba(11,26,52,.6)"; c.lineWidth = 8*z; c.lineCap = "round"; c.beginPath(); c.moveTo(bx,by); c.lineTo(bx+bl,by); c.stroke(); gates.forEach((q,i) => { c.fillStyle = i<next?"#7f8ea6":"#ff5a63"; c.beginPath(); c.arc(bx+bl*q/END,by,5*z,0,7); c.fill(); }); R.forEach(r => { c.fillStyle = {r1:"#d6313f",r2:"#f0a81c",r3:"#eef1f5",r4:"#2b8a57",r5:"#37404f"}[r.k]; c.beginPath(); c.arc(bx+bl*cl(r.z/SEG/END,0,1),by,5.5*z,0,7); c.fill(); }); c.fillStyle = "#1769b5"; c.strokeStyle = "#fff"; c.lineWidth = 3*z; c.beginPath(); c.arc(bx+bl*cl(me.z/SEG/END,0,1),by,9*z,0,7); c.fill(); c.stroke();
+    if(msg){ msg.a -= G.hold?0:.016; const a = cl(msg.a*2.5,0,1); c.globalAlpha = a; text(c,msg.t,W/2,H*.33,Math.min(46,W*.085),msg.c,"center",800,"rgba(11,26,52,.85)"); c.globalAlpha = 1; if(msg.a<=0) msg = null; }
+    else if(!G.hold && Math.abs(me.x)>1.02) text(c,"Ra khỏi đường rồi!",W/2,H*.33,Math.min(30,W*.065),"#fff","center",800,"rgba(11,26,52,.85)");
+  }
+  G.t = {me,R,S,gates,END,SEG,step,K}; intro(G, `<h3>Đua xe</h3><p>Xe tự chạy tới. Em chỉ lo <b>bẻ lái</b>.</p><ul><li>Máy tính: phím <kbd>←</kbd> <kbd>→</kbd>, phanh bằng <kbd>↓</kbd></li><li>Điện thoại: bấm nút dưới hình</li><li>Bảng xanh trên đường là <b>gợi ý</b> cho câu hỏi sắp tới</li><li>Đúng thì xe tăng tốc, sai thì xe chậm lại chút xíu</li></ul>`); load().then(() => { if(!G.dead) run(G,step,paint); });
+}
+
+/* ================= 2. ĐẬP CHUỘT ================= */
+function mole(host, done){
+  const G = frame(host, {kind:"mole", title:"Đập chuột cắn dây mạng", done, again:() => mole(host,done), hud:`<span>Điểm <b class="s">0</b></span><span>Còn <b class="c">60</b> giây</span>`,
+    stage:`<div class="mo"><svg class="cb" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true">${[["#2472cf",150,40],["#d4424c",330,-44],["#e0a816",505,34],["#2b8a57",70,-30],["#71839b",420,30]].map(([c,y,a]) => `<path d="M-10 ${y}C150 ${y+a} 220 ${y-a} 450 ${y}S750 ${y+a} 910 ${y-a/2}" fill="none" stroke="#5a3b1c" stroke-opacity=".25" stroke-width="13" transform="translate(0 5)"/><path d="M-10 ${y}C150 ${y+a} 220 ${y-a} 450 ${y}S750 ${y+a} 910 ${y-a/2}" fill="none" stroke="${c}" stroke-width="9"/><path d="M-10 ${y-2}C150 ${y+a-2} 220 ${y-a-2} 450 ${y-2}S750 ${y+a-2} 910 ${y-a/2-2}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`).join("")}</svg>${Array.from({length:9},(_,i) => `<button class="ho" data-i="${i}" aria-label="Lỗ ${i+1}" tabindex="-1"><i class="hb"></i><span class="mk"><img alt="" draggable="false"></span><i class="hf"></i></button>`).join("")}<img class="hm" alt="" src="${G3A.hammer}"></div>`});
+  const T = 60, H = [...G.root.querySelectorAll(".ho")].map(el => ({el, im:$q(el,"img"), up:0, st:0, q:false})), hm = $q(G.root,".hm"), bd = $q(G.root,".mo"); let left = T, pts = 0, wait = .4, qw = 7, combo = 0, ended = false;
+  const hud = () => { $q(G.root,".s").textContent = pts; $q(G.root,".c").textContent = Math.max(0,Math.ceil(left)); };
+  const down = h => { h.up = 0; h.el.classList.remove("up"); h.st = .28; };
+  const pop = (h,q) => { h.q = q; h.im.src = q ? G3A.msq : G3A.ms; h.el.classList.remove("hit"); h.el.classList.add("up"); h.up = q ? 2.7 : mix(1.65,.85,1-left/T); };
+  const float = (h,t,c="") => { const s = document.createElement("em"); s.textContent = t; s.className = c; h.el.appendChild(s); setTimeout(() => s.remove(), 800); };
+  const hit = h => { const r = h.el.getBoundingClientRect(), b = bd.getBoundingClientRect(); hm.style.left = r.left-b.left+r.width*.62+"px"; hm.style.top = r.top-b.top+r.height*.1+"px"; hm.style.width = r.width*.62+"px"; hm.classList.remove("go"); void hm.offsetWidth; hm.classList.add("go");
+    if(h.up<=0){ combo = 0; SND.tone(130,.07,{v:.08}); return; } SND.bonk(); h.im.src = G3A.msh; h.el.classList.add("hit"); const q = h.q; h.up = 0; h.st = .55; setTimeout(() => h.el.classList.remove("up"), 260);
+    if(q){ setTimeout(() => { if(!G.dead && !G.over) ask(G, draw1(), ok => { if(ok){ pts += 5; float(h,"+5","big"); } else float(h,"Lần sau nha"); hud(); }); }, 240); G.hold = true; } else { combo++; const p = combo>0 && combo%5===0 ? 3 : 1; pts += p; float(h, p>1 ? "5 con liền! +3" : "+1", p>1?"big":""); hud(); } };
+  H.forEach(h => h.el.addEventListener("pointerdown", e => { e.preventDefault(); if(!G.hold && !G.over) hit(h); })); G.on(window,"keydown", e => { if(G.hold){ if(G.key && !G.pop.hidden) G.key(e); return; } const i = "123456789".indexOf(e.key); if(i>=0 && e.key) hit(H[i]); });
+  const f = t => { if(G.dead) return; if(!G.root.isConnected){ stop(); return; } const dt = G.last ? Math.min(.05,(t-G.last)/1000) : .016; G.last = t; if(!G.hold && !G.over){ left -= dt; wait -= dt; qw -= dt; H.forEach(h => { if(h.st>0) h.st -= dt; if(h.up>0 && (h.up -= dt)<=0) down(h); });
+      if(wait<=0){ const fr = H.filter(h => h.up<=0 && h.st<=0); if(fr.length){ const q = qw<=0 && left>4; if(q) qw = 10.5; pop(fr[Math.floor(Math.random()*fr.length)], q); } wait = mix(.86,.42,1-left/T); } hud(); if(left<=0 && !ended){ ended = true; H.forEach(down); finish(G, `Em được ${pts} điểm`, `Trong ${T} giây.`, cl(pts/45,0,1)); } } if(!G.dead) G.raf = requestAnimationFrame(f); };
+  G.t = {H,hit}; intro(G, `<h3>Đập chuột cắn dây mạng</h3><p>Chuột chui lên cắn dây. Em <b>bấm vào chuột</b> để đập.</p><ul><li>Mỗi con được 1 điểm, đập 5 con liền được thêm điểm</li><li>Chuột đội <b>nón vàng</b> có dấu hỏi: đập vào sẽ ra câu hỏi, đúng được 5 điểm</li><li>Có 60 giây, lúc đọc câu hỏi thì đồng hồ dừng</li></ul>`); load().then(() => G.raf = requestAnimationFrame(f));
+}
+
+/* ================= 3. RẮN SĂN MỒI ================= */
+function snake(host, done){
+  const G = frame(host, {kind:"snake", title:"Rắn săn mồi", done, again:() => snake(host,done), hud:`<span>Điểm <b class="s">0</b>/40</span><span class="hp" aria-label="Số mạng"></span>`, pad:`<div class="g3-pad four">${pad("u","Lên")}${pad("l","Trái")}${pad("d","Xuống")}${pad("r","Phải")}</div>`});
+  const r0 = G.stage.getBoundingClientRect(), tall = r0.height>r0.width, C = tall ? 12 : 20, Rn = tall ? 15 : 11, GOAL = 40; let sn, dir, qd, acc = 0, pts = 0, hp = 3, grow = 0, food = [], n = 0, slow = 0, hurt = 0, glow = 0, die = 0; const D = {l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
+  const hud = () => { $q(G.root,".s").textContent = pts; $q(G.root,".hp").innerHTML = Array.from({length:Math.max(3,hp)},(_,i) => `<svg viewBox="0 0 24 22" width="20" height="18"><path d="M12 21C5 15 1 11 1 6.500 1 3 3.500 1 6.500 1 9 1 11 2.500 12 4.500 13 2.500 15 1 17.500 1 20.500 1 23 3 23 6.500 23 11 19 15 12 21z" fill="${i<hp?"#dc3545":"none"}" stroke="#dc3545" stroke-width="2"/></svg>`).join(""); };
+  const reset = l => { const y = Math.floor(Rn/2), x = Math.floor(C/2)-1; sn = Array.from({length:Math.min(l,x+1)},(_,i) => [x-i,y]); grow = Math.max(0,l-sn.length); dir = D.r; qd = []; acc = 0; };
+  const free = () => { for(let k=0;k<400;k++){ const p = [Math.floor(rnd(1,C-1)),Math.floor(rnd(1,Rn-1))]; if(!sn.some(s => s[0]===p[0]&&s[1]===p[1]) && !food.some(f => f.p[0]===p[0]&&f.p[1]===p[1]) && Math.abs(p[0]-sn[0][0])+Math.abs(p[1]-sn[0][1])>3) return p; } return [1,1]; };
+  const put = q => food.push({p:free(), q, t:0}); reset(4); put(false); hud();
+  const turn = k => { const l = qd.length ? qd[qd.length-1] : dir, v = D[k]; if(!v || (v[0]===-l[0]&&v[1]===-l[1]) || (v[0]===l[0]&&v[1]===l[1]) || qd.length>2) return; qd.push(v); };
+  keys(G,{ArrowLeft:"l",a:"l",A:"l",ArrowRight:"r",d:"r",D:"r",ArrowUp:"u",w:"u",W:"u",ArrowDown:"d",s:"d",S:"d"},turn); let sw = null; G.on(G.stage,"pointerdown",e => { sw = [e.clientX,e.clientY]; }); G.on(G.stage,"pointermove",e => { if(!sw || G.hold) return; const x = e.clientX-sw[0], y = e.clientY-sw[1]; if(Math.max(Math.abs(x),Math.abs(y))<22) return; turn(Math.abs(x)>Math.abs(y) ? (x>0?"r":"l") : (y>0?"d":"u")); sw = [e.clientX,e.clientY]; }); G.on(window,"pointerup",() => sw = null);
+  let prev = sn.map(p => p.slice());
+  function lose(){ hp--; hurt = 1; hud(); SND.bad(); if(hp<=0){ finish(G, `Em được ${pts} điểm`, "Rắn hết mạng rồi.", cl(pts/GOAL,0,1)); return; } const l = Math.max(4,sn.length-2); show(G,`<h3>Đụng rồi!</h3><p>Còn <b>${hp}</b> mạng.</p>`,"clear2"); G.hold = true; setTimeout(() => { if(G.dead) return; reset(l); prev = sn.map(p => p.slice()); food = food.filter(f => !sn.some(s => s[0]===f.p[0]&&s[1]===f.p[1])); if(!food.some(f => !f.q)) put(false); hide(G); count(G,3); }, 1100); }
+  function step(dt){ const v = mix(5,8.6,cl(pts/GOAL,0,1))*(slow>0?.62:1); slow -= dt; hurt = Math.max(0,hurt-dt*1.6); glow = Math.max(0,glow-dt); food.forEach(f => f.t += dt); acc += dt*v; if(acc<1) return; acc -= 1; if(qd.length) dir = qd.shift(); const h = [sn[0][0]+dir[0], sn[0][1]+dir[1]];
+    if(h[0]<0||h[1]<0||h[0]>=C||h[1]>=Rn || sn.slice(0,grow?undefined:-1).some(s => s[0]===h[0]&&s[1]===h[1])){ acc = 0; lose(); return; }
+    prev = sn.map(p => p.slice()); sn.unshift(h); if(grow>0){ grow--; } else sn.pop(); const i = food.findIndex(f => f.p[0]===h[0]&&f.p[1]===h[1]); if(i<0) return; const f = food.splice(i,1)[0]; grow++; 
+    if(f.q){ ask(G,draw1(), ok => { if(ok){ pts += 5; glow = 2; if(hp<3) hp++; } else slow = 4; hud(); if(pts>=GOAL) win(); }); if(!food.some(x => !x.q)) put(false); return; }
+    pts++; n++; SND.eat(); hud(); put(false); if(n%4===0 && !food.some(x => x.q)) put(true); if(pts>=GOAL) win(); }
+  const win = () => setTimeout(() => { if(!G.dead && !G.over) finish(G,"Rắn no rồi, em thắng!",`Em được ${pts} điểm, còn ${hp} mạng.`,1); }, 30);
+  function paint(c, W, H, t){ const s = Math.min(W/(C+.6),H/(Rn+.6)), ox = (W-C*s)/2, oy = (H-Rn*s)/2, X = x => ox+(x+.5)*s, Y = y => oy+(y+.5)*s; c.fillStyle = "#8a6a45"; c.fillRect(0,0,W,H); c.fillStyle = "#6f5235"; rr(c,ox-s*.2,oy-s*.2,C*s+s*.4,Rn*s+s*.4,s*.35); c.fill();
+    for(let y=0;y<Rn;y++) for(let x=0;x<C;x++){ c.fillStyle = (x+y)%2 ? "#ecd9ae" : "#e6d09f"; c.fillRect(ox+x*s,oy+y*s,s+.5,s+.5); }
+    food.forEach(f => { const im = IMG[f.q?"msq":"ms"], b = 1+.06*Math.sin(t*5+f.p[0]), w = s*(f.q?1.75:1.36)*b*Math.min(1,.3+f.t*4); c.fillStyle = "rgba(70,45,15,.25)"; c.beginPath(); c.ellipse(X(f.p[0]),Y(f.p[1])+s*.46,s*.42,s*.13,0,0,7); c.fill(); if(f.q){ c.strokeStyle = "#c81e2b"; c.lineWidth = 2.5; c.globalAlpha = .5+.5*Math.sin(t*5); c.beginPath(); c.arc(X(f.p[0]),Y(f.p[1]),s*.86,0,7); c.stroke(); c.globalAlpha = 1; } if(im && im.width) c.drawImage(im,X(f.p[0])-w/2,Y(f.p[1])+s*.5-w*im.height/im.width,w,w*im.height/im.width); });
+    const u = G.over ? 1 : acc, P = []; const hd = sn[0], ph = prev[0] || hd, moved = hd[0]!==ph[0]||hd[1]!==ph[1]; const head = moved ? [mix(ph[0],hd[0],u),mix(ph[1],hd[1],u)] : hd; P.push(head); for(let i=1;i<sn.length;i++) P.push(sn[i]); const tl = prev[prev.length-1], la = sn[sn.length-1]; if(moved && tl && prev.length===sn.length) { P.pop(); P.push([mix(tl[0],la[0],u),mix(tl[1],la[1],u)]); if(sn.length>1 && u<1) P.splice(P.length-1,0,la); }
+    const path = () => { c.beginPath(); P.forEach((p,i) => { const x = X(p[0]), y = Y(p[1]); if(!i) c.moveTo(x,y); else if(i<P.length-1){ const q = P[i+1]; c.quadraticCurveTo(x,y,(x+X(q[0]))/2,(y+Y(q[1]))/2); } else c.lineTo(x,y); }); }; c.lineCap = c.lineJoin = "round"; const blink = hurt>0 && Math.floor(t*12)%2; c.save(); c.translate(0,s*.12); path(); c.strokeStyle = "rgba(70,45,15,.28)"; c.lineWidth = s*.76; c.stroke(); c.restore(); if(glow>0){ path(); c.strokeStyle = `rgba(255,211,77,${.8*Math.min(1,glow)})`; c.lineWidth = s*1.12; c.stroke(); } path(); c.strokeStyle = blink?"#dc3545":"#17603a"; c.lineWidth = s*.8; c.stroke(); path(); c.strokeStyle = blink?"#ff8a8a":"#2f9e58"; c.lineWidth = s*.62; c.stroke(); path(); c.strokeStyle = "#f5d14e"; c.setLineDash([s*.02,s*.62]); c.lineWidth = s*.24; c.stroke(); c.setLineDash([]); 
+    const a = Math.atan2(dir[1],dir[0]), near = food.some(f => Math.abs(f.p[0]-head[0])+Math.abs(f.p[1]-head[1])<2.1); c.save(); c.translate(X(head[0]),Y(head[1])); c.rotate(a); if(Math.floor(t*2.2)%2 && !near){ c.strokeStyle = "#dc3545"; c.lineWidth = s*.07; c.beginPath(); c.moveTo(s*.5,0); c.lineTo(s*.82,0); c.lineTo(s*.96,-s*.1); c.moveTo(s*.82,0); c.lineTo(s*.96,s*.1); c.stroke(); } c.fillStyle = blink?"#dc3545":"#17603a"; c.beginPath(); c.ellipse(s*.1,0,s*.56,s*.5,0,0,7); c.fill(); c.fillStyle = blink?"#ff8a8a":"#35ab61"; c.beginPath(); c.ellipse(s*.08,0,s*.48,s*.42,0,0,7); c.fill(); if(near){ c.fillStyle = "#7a1f2b"; c.beginPath(); c.moveTo(s*.2,0); c.arc(s*.12,0,s*.55,-.5,.5); c.fill(); } [-1,1].forEach(k => { c.fillStyle = "#fff"; c.beginPath(); c.arc(s*.12,k*s*.25,s*.17,0,7); c.fill(); c.fillStyle = "#10192a"; c.beginPath(); c.arc(s*.18,k*s*.25,s*.09,0,7); c.fill(); }); c.restore();
+  }
+  G.t = {turn, get sn(){ return sn; }, get food(){ return food; }, get dir(){ return dir; }, C, Rn, get pts(){ return pts; }, get hp(){ return hp; }}; intro(G, `<h3>Rắn săn mồi</h3><p>Lái rắn đi <b>ăn chuột</b>. Đừng đụng tường, đừng cắn đuôi mình.</p><ul><li>Máy tính: bốn phím mũi tên</li><li>Điện thoại: vuốt trên hình hoặc bấm nút</li><li>Chuột đội <b>nón vàng</b> là câu hỏi: đúng được 5 điểm và thêm một mạng nếu đang thiếu</li><li>Đủ 40 điểm là thắng</li></ul>`); load().then(() => { if(!G.dead) run(G,step,paint); });
+}
+return {POOL, race, mole, snake, stop, get cur(){ return cur; }};
+})();
 
 /* ---------- ngân hàng câu hỏi Buổi 3 ---------- */
 const lanFig = (n, ips, extra) => NET([{id:"s",k:"switch",x:.5,y:.1,t:"Switch"}, ...ips.map((v,k)=>({id:"p"+k,k:"pc",x:.12+k*(.76/Math.max(1,ips.length-1)),y:.85,t:"PC"+(k+1),s:v+"\n255.255.255.0", hot: extra && extra.includes(k)}))], ips.map((_,k)=>["s","p"+k]), 220);
@@ -1713,7 +3012,7 @@ const BANK3 = [
  C_("Kỹ thuật viên ping tới PC3 và nhận Request timed out, trong khi PC3 đang bật, cùng dải mạng, đèn cổng sáng. Em nghi ngờ điều gì trước?",
    ["Tường lửa trên PC3 chặn ping","Địa chỉ MAC của PC3 bị trùng","Cáp quang bị đứt","Router bị sai mật khẩu"])
 ];
-LES[3] = {no:3, bai:"Bài 2: Thiết lập và cấu hình mạng LAN", slides:SL3, bank:BANK3, pick:{A:6, B:7, C:7}, theoryMin:45, practiceMin:60, quiz:{perQ:60, noBack:true}};
+LES[3] = {no:3, bai:"Bài 2: Thiết lập và cấu hình mạng LAN", slides:SL3, bank:BANK3, pick:{A:6, B:7, C:7}, theoryMin:45, practiceMin:60, quiz:{perQ:60, noBack:true}, games:true};
 
 /* ================= Buổi 4: Bài 2 (tiếp theo). Chia sẻ thư mục, tài khoản, phân quyền ================= */
 const folderSvg = (x,y,s,col="#f5b83d",name="") => `<g transform="translate(${x},${y}) scale(${s})"><path d="M0 12 h26 l8 -10 h42 q8 0 8 8 v62 q0 8 -8 8 h-68 q-8 0 -8 -8z" fill="${col}" stroke="#b07d10" stroke-width="3"/><path d="M0 24 h86 v50 q0 8 -8 8 h-70 q-8 0 -8 -8z" fill="#ffd36b" stroke="#b07d10" stroke-width="3"/></g>`;
@@ -2005,20 +3304,20 @@ function fillLessonPick(){
 function renderSlide(){
   if(!L) setLesson(1);
   const s = SLIDES[sIdx];
-  $("#slide").className = s.c || "";
+  LB.off(); LB.opt.free = !me; LB.user(me ? me.id : ""); LF.ans = 0; $("#slide").className = s.lab ? "lb" : s.c || "";
   const head = s.c==="cover" ? `<div class="art">${netArt()}</div>` : "";
-  $("#slide").innerHTML = head + `<h3>${s.t}</h3>` + (s.c ? s.h : `<div class="split"><div class="txt">${s.text}</div><div class="pic-col">${s.art}</div></div>`) + (s.q ? `<div class="ask"><span id="ask-q"><b>Hỏi cả lớp:</b> ${s.q}</span><button id="ask-show">Xem đáp án</button></div>` : "");
-  const b = $("#ask-show"); if(b) b.onclick = () => { $("#ask-q").innerHTML = "<b>Đáp án:</b> " + s.a; b.remove(); };
-  $("#s-info").textContent = `Slide ${sIdx+1}/${SLIDES.length}, khoảng ${s.m} phút`;
-  $("#s-prev").disabled = sIdx===0; $("#s-next").disabled = sIdx===SLIDES.length-1;
-  fit();
+  $("#slide").innerHTML = head + `<h3>${s.t}</h3>` + (s.c ? s.h : s.lab ? LB.html(s) : `<div class="split"><div class="txt">${s.text}</div><div class="pic-col">${s.art}</div></div>`) + (s.q ? `<div class="ask"><span id="ask-q"><b>Hỏi cả lớp:</b> ${s.q}</span><button id="ask-show">Xem đáp án</button></div>` : "");
+  const b = $("#ask-show"); if(b) b.onclick = () => { $("#ask-q").innerHTML = "<b>Đáp án:</b> " + s.a; b.remove(); LF.ans = 1; lfPush(); };
+  lfInfo(); fit(); if(s.lab) LB.mount(s.lab); lfPush(); lfUi(); lfNote();
 }
 function fit(){
-  const st = $("#stage"), w = st.clientWidth, h = st.clientHeight; if(!w) return;
-  const k = Math.min(w/1280, h/720), el = $("#slide");
+  const st = $("#stage"), el = $("#slide"), flow = !!(SLIDES[sIdx]||{}).lab && st.clientWidth<760 && !document.fullscreenElement;
+  st.classList.toggle("flow", flow); st.classList.toggle("tiny", flow && st.clientWidth<520); if(flow){ el.style.transform = ""; return; }   // khung hẹp: slide có phòng máy ảo xếp dọc
+  const w = st.clientWidth, h = st.clientHeight; if(!w) return;
+  const k = Math.min(w/1280, h/720);
   el.style.transform = `translate(${(w-1280*k)/2}px,${(h-720*k)/2}px) scale(${k})`;
 }
-const go = d => { sIdx = Math.max(0, Math.min(SLIDES.length-1, sIdx+d)); renderSlide(); };
+const go = d => { if(LF.follow && me) return; sIdx = Math.max(0, Math.min(SLIDES.length-1, sIdx+d)); renderSlide(); };
 $("#s-prev").onclick = () => go(-1); $("#s-next").onclick = () => go(1);
 $("#s-full").onclick = () => { const st=$("#stage"); st.requestFullscreen && st.requestFullscreen().catch(()=>{}); };
 addEventListener("resize", () => { if(view==="slides") fit(); if(view==="quiz") sizeLens(); });
