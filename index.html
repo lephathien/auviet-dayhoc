@@ -1788,7 +1788,7 @@ function g2Finish(msg, ratio, again){
   if(g2Prac !== null){
     const i = g2Prac, pct = Math.round(Math.max(0, Math.min(1, ratio))*100);
     g2Box().innerHTML = `<div class="g2end"><h2 style="margin:0 0 8px">${msg}</h2><p class="muted">Đang tính điểm...</p></div>`;
-    setTimeout(() => { if(view==="practice" && pTab===i && !PR().d[i]) commit(i, ratio); }, 1800);
+    setTimeout(() => { if(view==="practice" && pTab===i && pOpen(i)) commit(i, ratio); }, 1800);
     return;
   }
   g2Box().innerHTML = g2Title("") + g2Again(msg); $("#g2-again").onclick = again;
@@ -1859,17 +1859,18 @@ function g2Tower(){
   turn();
 }
 LES[2].games = false;   // trò chơi nay nằm trong phần thực hành (có tính điểm)
-function gamePrac(kind){ return i => { g2Prac = i; g2Q = []; shell(i, `<div id="g2-body"></div>`, true); ({race:g2Race, hat:g2Hat, tower:g2Tower})[kind](); }; }
+const isGame = f => Object.assign(f, {game:true});   // trò chơi: làm lại cả bài vẫn giữ điểm, muốn thì chơi lại
+function gamePrac(kind){ return isGame(i => { g2Prac = i; g2Q = []; shell(i, `<div id="g2-body"></div>`, true); ({race:g2Race, hat:g2Hat, tower:g2Tower})[kind](); }); }
 /* ba trò chơi Buổi 3: điểm = 6 phần trả lời câu hỏi + 4 phần chơi. Chơi tới hết thì tự chốt */
-function gamePrac3(kind){ return i => {
+function gamePrac3(kind){ return isGame(i => {
   shell(i, `<div id="g2-body"><p class="muted">Đang mở trò chơi...</p></div>`, true);
-  const run = PR().endAt, here = () => view==="practice" && pTab===i && PR() && PR().endAt===run && !PR().d[i] && $("#g2-body");
+  const run = PR().endAt, here = () => view==="practice" && pTab===i && PR() && PR().endAt===run && pOpen(i) && $("#g2-body");
   g3Art().then(() => { if(!here()) return; G3[kind]($("#g2-body"), o => {
     if(!here()) return; commit(i, o.ratio);
     const bx = el("div", {className:"g3r"}); bx.innerHTML = `<h3>${o.msg}</h3><p>Trả lời đúng <b>${o.right}/${o.total}</b> câu.</p>` + (o.miss.length ? `<div class="g3-m"><b>Nhớ lại</b>${o.miss.map(q => `<p>${q[0]}<br><span>${q[1][0]}</span></p>`).join("")}</div>` : "");
     const h = $("#p-body h2"); if(h) h.after(bx);
   }); }, () => { if(here()) $("#g2-body").innerHTML = `<p class="muted">Chưa tải được hình của trò chơi. Em kiểm tra mạng rồi bấm lại vào câu này.</p>`; });
-}; }
+}); }
 
 /* ================= Chiếu màn hình giảng viên cho cả lớp (WebRTC) =================
    Hình đi thẳng từ máy thầy sang máy học viên. Tín hiệu bắt tay đi qua kênh Broadcast của Supabase Realtime
@@ -3583,7 +3584,8 @@ function submitQuiz(reason){
 /* ---------- thực hành: khung chung ----------
    Mỗi câu làm xong thì "Chốt câu". Chốt rồi không sửa, web chỉ báo điểm của câu, không báo chỗ nào đúng sai.
    Muốn tăng điểm thì làm lại cả bài thực hành (đề xáo mới), điểm ghi vào sổ là lượt cao nhất. */
-let pTab = 0, pTick = null, TASKS = [], pBlind = false;
+let pTab = 0, pTick = null, TASKS = [], pBlind = false, pAgain = -1, pLan = null;   // pAgain: trò chơi đang chơi lại, pLan: điểm lần chơi lại vừa xong
+const pOpen = i => !PR().d[i] || pAgain===i;
 const el = (tag, props={}) => Object.assign(document.createElement(tag), props);
 const P_FREE = 2, P_PEN = 0.5;      // 2 lần rời màn hình đầu chỉ nhắc, từ lần 3 mỗi lần trừ 0,5 điểm
 const PR = () => S().practice;
@@ -3603,7 +3605,7 @@ function startPractice(){
       m.at.forEach((to,k) => { if(to >= 0 && was.d[k]){ run.d[to] = true; run.n[to] = was.n[k]; run.s[to] = rTask(was.s[k]/m.max[k]*TASKS[to].max); } }); }
     st.practice = run; save(); pTab = Math.max(0, run.d.indexOf(false));
   }
-  pBlind = false; $("#v-practice").classList.remove("blind");
+  pBlind = false; pAgain = -1; pLan = null; $("#v-practice").classList.remove("blind");
   clearInterval(pTick); pTick = setInterval(pClock, 500);
   $("#p-rules").textContent = `Mỗi câu chốt một lần và chỉ báo điểm, không báo chỗ đúng sai. Chữ trên thẻ bị úp: rê chuột (hoặc chạm) vào thẻ nào thì thẻ đó hiện. Chụp màn hình hoặc rời cửa sổ làm bài sẽ bị ghi nhận (từ lần thứ ${P_FREE+1}, mỗi lần trừ ${P_PEN} điểm).`;
   renderTab();
@@ -3619,8 +3621,8 @@ function renderList(){
   const box = $("#p-tabs"), p = PR(); box.innerHTML = "";
   TASKS.forEach((t,i) => {
     const b = el("button", {className: (i===pTab?"on ":"") + (p.d[i]?"full":"")});
-    b.innerHTML = `<i>${p.d[i]?"✓":i+1}</i><span>${t.name}</span><small>${t.level}, ${t.min} phút, ${p.d[i] ? `đã chốt: ${p.s[i]}/${t.max} điểm` : `tối đa ${t.max} điểm`}</small>`;
-    b.onclick = () => { pTab = i; renderTab(); };
+    b.innerHTML = `<i>${p.d[i]?"✓":i+1}</i><span>${t.name}</span><small>${t.level}, ${t.min} phút, ${p.d[i] ? `${t.run.game?"đã chơi":"đã chốt"}: ${p.s[i]}/${t.max} điểm` : `tối đa ${t.max} điểm`}</small>`;
+    b.onclick = () => { pTab = i; pAgain = -1; renderTab(); };
     box.appendChild(b);
   });
   const redo = $("#p-redo"); redo.innerHTML = "";
@@ -3628,20 +3630,26 @@ function renderList(){
     const b = el("button", {className:"ghost", textContent:"Làm lại cả bài thực hành"}); let armed = 0;
     b.onclick = () => {
       if(Date.now() > armed){ armed = Date.now()+5000; b.textContent = "Bấm lần nữa để làm lại"; setTimeout(()=>{ if(b.isConnected && Date.now()>=armed) b.textContent = "Làm lại cả bài thực hành"; }, 5100); return; }
-      const keep = pracBest(); S().practice = newRun(keep, p.sent); pTab = 0; save(); renderTab();
+      const run = newRun(pracBest(), p.sent);
+      TASKS.forEach((t,k) => { if(t.run.game && p.d[k]){ run.d[k] = true; run.s[k] = p.s[k]; run.n[k] = p.n[k]; } });   // trò chơi đã chơi thì giữ điểm sang lượt mới
+      S().practice = run; pTab = Math.max(0, run.d.indexOf(false)); pAgain = -1; pLan = null; save(); renderTab();
     };
-    redo.appendChild(b); redo.appendChild(el("p", {className:"muted", textContent:"Đề được xáo mới. Điểm cao nhất vẫn được giữ."}));
+    redo.appendChild(b); redo.appendChild(el("p", {className:"muted", textContent:"Đề được xáo mới. Điểm cao nhất vẫn được giữ." + (TASKS.some(t => t.run.game) ? " Trò chơi đã chơi thì không phải chơi lại." : "")}));
   }
 }
 function renderTab(){
   renderList(); const p = PR();
-  if(p.d[pTab]) lockedView(pTab); else TASKS[pTab].run(pTab);
+  if(pAgain!==pTab) pAgain = -1;
+  if(!pOpen(pTab)) lockedView(pTab); else TASKS[pTab].run(pTab);
   pClock();
 }
 function lockedView(i){
   const p = PR(), t = TASKS[i], next = TASKS.findIndex((x,k) => !p.d[k]);
-  $("#p-body").innerHTML = `<h2 style="margin-top:0">${t.name}</h2><div class="locked"><b>Em đã chốt câu này.</b><p>Điểm câu này: <b>${p.s[i]}/${t.max}</b></p><p class="muted">Web không cho xem lại chỗ đúng sai. Muốn làm lại để tăng điểm, em bấm "Làm lại cả bài thực hành" ở cột bên trái.</p></div>`
+  $("#p-body").innerHTML = `<h2 style="margin-top:0">${t.name}</h2><div class="locked"><b>${t.run.game ? "Em đã chơi trò này." : "Em đã chốt câu này."}</b><p>Điểm ${t.run.game ? "trò chơi" : "câu này"}: <b>${p.s[i]}/${t.max}</b></p>`
+    + (t.run.game ? `${pLan && pLan.i===i ? `<p>Lần vừa rồi được ${pLan.s}. Web giữ điểm cao nhất.</p>` : ""}<p class="muted">Không bắt buộc chơi lại, kể cả khi em làm lại cả bài thực hành. Muốn điểm cao hơn thì chơi lại, điểm chỉ tăng chứ không giảm.</p>${p.s[i] < t.max ? `<button class="ghost" id="p-again">Chơi lại</button>` : ""}</div>`
+      : `<p class="muted">Web không cho xem lại chỗ đúng sai. Muốn làm lại để tăng điểm, em bấm "Làm lại cả bài thực hành" ở cột bên trái.</p></div>`)
     + (next >= 0 ? `<p><button id="p-next">Làm câu ${next+1}: ${TASKS[next].name}</button></p>` : `<p><b>Em đã chốt hết các câu.</b> Điểm thực hành lượt này: ${pracScore()}/${pMax()}.</p>`);
+  const g = $("#p-again"); if(g) g.onclick = () => { pAgain = i; pLan = null; renderTab(); };
   const b = $("#p-next"); if(b) b.onclick = () => { pTab = next; renderTab(); };
 }
 /* khung một câu: tiêu đề, nội dung, nút Chốt câu (bấm hai lần để chốt) */
@@ -3691,8 +3699,9 @@ function commitBtn(i, grade){
   };
 }
 function commit(i, ratio){
-  const p = PR(); if(!p || p.d[i]) return;
-  p.d[i] = true; p.n[i]++; p.s[i] = rTask(Math.max(0, Math.min(1, ratio)) * TASKS[i].max);
+  const p = PR(); if(!p || !pOpen(i)) return;
+  const moi = rTask(Math.max(0, Math.min(1, ratio)) * TASKS[i].max), lai = p.d[i];
+  p.d[i] = true; p.n[i]++; p.s[i] = lai ? Math.max(p.s[i], moi) : moi; pLan = lai ? {i, s:moi} : null; pAgain = -1;
   p.at = new Date().toLocaleString("vi-VN"); save(); queueScore(3000); renderTab();
 }
 /* bộ nhớ tạm cho từng câu, riêng theo học viên và theo lượt làm */
@@ -4899,7 +4908,7 @@ function moiCho(){
   if(["list","home","quizintro"].includes(view)) return 0;
   if(view==="login") return 15000;
   if(view==="slides") return (SLIDES[sIdx]||{}).lab ? -1 : 0;
-  if(view==="practice"){ const p = PR(); return p && !pBlind && (p.d[pTab] || Date.now()>=p.endAt) ? 6000 : -1; }   // đọc xong điểm câu vừa chốt đã
+  if(view==="practice"){ const p = PR(); return p && !pBlind && (!pOpen(pTab) || Date.now()>=p.endAt) ? 6000 : -1; }   // đọc xong điểm câu vừa chốt đã
   return -1;
 }
 let moiTay = 0; ["pointerdown","keydown"].forEach(k => addEventListener(k, () => moiTay = Date.now(), true));
