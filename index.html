@@ -468,7 +468,7 @@ tr.self td{background:#fff6e0}
 .g3-pop.clear2 .g3-card{width:auto;text-align:center}
 .g3-card h3{margin:0 0 8px;font-size:23px;line-height:1.25;color:var(--navy)}
 .g3-card p{margin:0 0 10px}.g3-card ul{margin:0 0 14px;padding-left:20px}.g3-card li{margin:3px 0}
-.g3-card>p:last-child{margin:0}
+.g3-card>p:last-child{margin:0}.g3-pt{background:#fff6dc;border-radius:8px;padding:7px 11px}
 .g3-card kbd{font:700 14px/1 inherit;font-family:inherit;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;padding:1px 7px;background:#f5f8fc}
 .g3-card button{min-height:46px}
 .g3-t{height:6px;border-radius:3px;background:#e2e8f1;overflow:hidden;margin:0 0 12px}
@@ -522,13 +522,7 @@ tr.self td{background:#fff6e0}
 #lf-st.hidden{display:none}#lf-st button{flex:none;background:#fff;color:var(--navy);border-color:#fff}
 #s-info.theo{color:#17693d;font-weight:700}
 /* khung trò chơi Buổi 3 */
-.g3m{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.g3m button{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
-.g3m button:hover{border-color:var(--blue)}.g3m button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.g3m img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e6edf6}
-.g3m b{display:block;padding:8px 10px;font-size:15px;line-height:1.3;color:var(--navy)}
-#v-game.wide .panel{max-width:1120px!important;padding:14px 16px}
-@media(max-width:760px){.g3m{grid-template-columns:1fr 1fr}#v-game.wide .panel{padding:10px}}
+.g3r{background:#eef4fb;border-radius:10px;padding:14px 18px;margin:0 0 14px}.g3r h3{margin:0 0 4px;font-size:22px;color:var(--navy)}.g3r p{margin:0 0 6px}.g3r .g3-m{max-height:none;margin:8px 0 0}
 
 /* trắc nghiệm */
 #lens{width:100%;display:block;background:#fff;border:2px solid var(--navy);border-radius:14px;cursor:none;touch-action:none;user-select:none;margin-top:8px}
@@ -722,6 +716,39 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
 #p-body.cover .cards.hide .opts button:not(:hover):not(.on):not(:focus-visible)::after{content:"Đáp án " attr(data-l);position:absolute;inset:0;display:grid;place-items:center;color:#4a5b76}
 .dchip.flip.new{animation:flipin .3s ease-out}
 @keyframes flipin{from{transform:rotateY(85deg)}}
+@media (max-width:760px){#p-body ol.lk li:not(.look) span{display:none}}
+/* bài Tự dựng mạng LAN */
+.bd{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;user-select:none;touch-action:manipulation}
+.bd text{font-size:17px;font-weight:700;fill:#0f2a55}
+.bd .cb,.bd .dv{cursor:pointer;outline:none}.bd .cb path{fill:none;stroke-linecap:round}
+.bd .dv>rect{fill:transparent;stroke:transparent;stroke-width:3}.bd .dv.cur>rect{stroke:#1769b5;fill:#e6f0fb}.bd .dv.from>rect,.bd .dv:focus-visible>rect{stroke:#f29a2e;fill:#fff1de}.bd .cb:focus-visible path:first-child{stroke:#f29a2e}
+.bd-tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.bd-tray button{display:flex;flex-direction:column;align-items:center;gap:3px;height:auto;padding:8px 4px;background:#fff;color:var(--navy);border:1.5px solid var(--line);font-size:13.5px;font-weight:600;touch-action:none}
+.bd-tray button svg{pointer-events:none}.bd-tray button.on{border-color:#f29a2e;background:#fff1de;box-shadow:0 0 0 2px #f29a2e66}.bd-tray button:disabled{opacity:.4}
+.bd-ghost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%);opacity:.9}
+.bd-w{max-width:640px}.bd-w .dlg-bar i{cursor:pointer;padding:2px 8px}
+.bd-tabs{display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--line);background:#f4f7fb}
+.bd-tabs button{background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:7px 9px;height:auto;font-size:14px;font-weight:600}.bd-tabs button.on{color:var(--navy);border-color:var(--blue)}
+.bd-r{display:grid;grid-template-columns:1fr auto 118px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.bd-r b{font-weight:600;color:var(--muted)}.bd-r b.y{color:#17693d}.bd-r button{height:auto;padding:6px 4px;font-size:13px}
+.bd-o{background:#0c1220;color:#e6ebf4;border-radius:8px;padding:10px 12px;margin:0 0 8px;height:190px;overflow:auto;font:13px/1.45 Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap}
+.bd-c{display:flex;gap:8px;align-items:center;font:14px Consolas,"DejaVu Sans Mono",monospace}.bd-c input{flex:1;min-width:0;font:inherit}
+@media (max-width:760px){.bd text{font-size:27px}.bd-tray button{font-size:12px;padding:7px 2px}.bd-r{grid-template-columns:1fr auto;gap:4px 8px}.bd-r span{grid-column:1/-1}.bd-tabs{padding:6px 6px 0}.bd-tabs button{font-size:13px;padding:7px 6px}.bd-c input{font-size:16px}}
+/* ô thả có che tên (hz): đưa chuột, chạm hoặc kéo thẻ tới ô nào thì ô đó mới hiện tên */
+.zone.hz .zl{position:relative}
+.zone.hz:not(.look):not(.hot) .zl span{visibility:hidden}
+.zone.hz:not(.look):not(.hot) .zl::after{content:"Ô " attr(data-n);position:absolute;left:2px;top:1px;background:var(--navy);color:#fff;border-radius:5px;padding:1px 9px;white-space:nowrap;letter-spacing:0}
+.zone.hz.look{border-color:#1769b5;background:#eef5fd}.zone.hz.hot .zl,.zone.hz.look .zl{color:var(--navy)}
+@media (max-width:760px){.dnd.fl .zone.hz .zl{font-size:11px;letter-spacing:-.2px;padding:0 2px}.dnd.fl .zone.hz.look .zl,.dnd.fl .zone.hz.hot .zl{display:block!important}.dnd.fl .zone.hz .zl{display:block!important;padding-bottom:5px}.dnd.fl .zone.hz .dchip.flip.kin{height:32px}.dnd.fl .board:has(.zone.hz){aspect-ratio:900/470!important}}
+/* bảng nối cáp có che (hide): thiết bị và từng yêu cầu đều úp, xem cái nào thì chỉ cái đó hiện */
+#board g.dev.hid:not(.look)>g,#board g.dev.hid:not(.look)>text.nm{visibility:hidden}
+#board g.dev.hid:not(.look)>rect{fill:var(--navy);stroke:var(--navy)}
+#board g.dev.hid.look>text.qm{visibility:hidden}
+#board g.dev.hid:focus{outline:none}#board g.dev.hid:focus-visible>rect{stroke:#f29a2e;stroke-width:4}
+#p-body ol.lk{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:7px}
+#p-body ol.lk li{position:relative;border:1px solid var(--line);border-radius:8px;padding:9px 13px;margin:0;cursor:help;min-height:24px}
+#p-body ol.lk li:not(.look){background:var(--navy);border-color:var(--navy);color:#fff}
+#p-body ol.lk li:not(.look) span{visibility:hidden}
+#p-body ol.lk li:not(.look)::after{content:attr(data-h);position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:600}
 /* bảng bị che: đưa chuột hoặc chạm vào dòng nào thì địa chỉ dòng đó mới hiện */
 #p-body.cover tr.peek{cursor:help}
 #p-body.cover tr.peek td.hid{position:relative}
@@ -737,6 +764,7 @@ button.lamp.on i{background:#ffc400;box-shadow:0 0 12px #ffc400}
 #p-body.cover tr.peek:hover td.hid span{visibility:visible!important}
 #p-body.cover tr.peek:hover td.hid::after{display:none!important}
 }
+@media (max-width:760px){#p-body.cover tr.peek:not(.on) td.hid::after{content:"Chạm để xem"}}
 @media (prefers-reduced-motion:reduce){.dchip.flip.new{animation:none}}
 
 .g2menu{display:flex;gap:10px;flex-wrap:wrap}
@@ -989,7 +1017,7 @@ function paintWm(){
   $("#wm").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); };
-const r1 = x => Math.round(x*10)/10;
+const r1 = x => Math.round(x*10)/10, rTask = x => lessonNo===3 ? Math.round(x*100)/100 : r1(x);
 
 /* ---------- hình thiết bị vẽ tả thực (SVG tự vẽ, khung 160x120) ---------- */
 const lg = (id, stops, x2=0, y2=1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map((s,i)=>`<stop offset="${s[1] ?? i/(stops.length-1)}" stop-color="${s[0]}"/>`).join("")}</linearGradient>`;
@@ -1740,22 +1768,15 @@ function g2Ask(host, cb, note){
 function renderGamesBox(){
   const box = $("#h-games"); box.classList.toggle("hidden", !L.games);
   if(!L.games) return;
-  if(lessonNo===3){
-    box.innerHTML = `<b>Trò chơi củng cố bài</b><p class="muted" style="margin:4px 0 10px">Câu hỏi trong Buổi 3. Không tính điểm, chơi bao nhiêu lần cũng được.</p><div class="g3m">${G3_MENU.map(g => `<button data-g="${g[0]}"><img src="${B3}game-${g[0]}.webp" alt="" loading="lazy"><b>${g[1]}</b></button>`).join("")}</div>`;
-    box.querySelectorAll("button").forEach(b => b.onclick = () => { g2Mode = b.dataset.g; show("game"); g2Start(); }); return;
-  }
   box.innerHTML = `<b>Trò chơi củng cố bài</b><p class="muted" style="margin:4px 0 10px">Chơi cho vui và nhớ bài. Không tính điểm, chơi bao nhiêu lần cũng được.</p><div class="g2menu"><button data-g="race">🏎 Đua xe</button><button data-g="hat">🎩 Chiếc nón kỳ diệu</button><button data-g="tower">🗼 Leo tháp</button></div>`;
   box.querySelectorAll("button").forEach(b => b.onclick = () => { g2Mode = b.dataset.g; show("game"); g2Start(); });
 }
 function g2Start(){
-  g2Prac = null; g2Q = []; const real = lessonNo===3 && G3[g2Mode]; $("#v-game").classList.toggle("wide", !!real);
-  if(!real){ ({race:g2Race, hat:g2Hat, tower:g2Tower})[g2Mode](); return; }
-  $("#g2-body").innerHTML = `<p class="muted">Đang mở trò chơi...</p>`; const m = g2Mode;
-  g3Art().then(() => { if(view==="game" && g2Mode===m) G3[m]($("#g2-body")); }, () => { $("#g2-body").innerHTML = `<p class="muted">Chưa tải được hình của trò chơi. Em kiểm tra mạng rồi bấm lại.</p>`; });
+  g2Prac = null; g2Q = [];
+  ({race:g2Race, hat:g2Hat, tower:g2Tower})[g2Mode]();
 }
 /* hình 3D của trò chơi chỉ tải khi mở lần đầu */
 let g3P = null; const g3Art = () => g3P = g3P || new Promise((ok,no) => { const s = document.createElement("script"); s.src = B3+"games_art.js"; s.onload = ok; s.onerror = () => { g3P = null; no(); }; document.head.appendChild(s); });
-const G3_MENU = [["race","Đua xe"],["mole","Đập chuột cắn dây mạng"],["snake","Rắn săn mồi"],["hat","Chiếc nón kỳ diệu"],["tower","Leo tháp"]];
 const g2Title = t => g2Prac!==null ? "" : `<h2 style="margin:0 0 6px">${t}</h2>`;
 function g2Finish(msg, ratio, again){
   if(g2Prac !== null){
@@ -1833,6 +1854,16 @@ function g2Tower(){
 }
 LES[2].games = false;   // trò chơi nay nằm trong phần thực hành (có tính điểm)
 function gamePrac(kind){ return i => { g2Prac = i; g2Q = []; shell(i, `<div id="g2-body"></div>`, true); ({race:g2Race, hat:g2Hat, tower:g2Tower})[kind](); }; }
+/* ba trò chơi Buổi 3: điểm = 6 phần trả lời câu hỏi + 4 phần chơi. Chơi tới hết thì tự chốt */
+function gamePrac3(kind){ return i => {
+  shell(i, `<div id="g2-body"><p class="muted">Đang mở trò chơi...</p></div>`, true);
+  const run = PR().endAt, here = () => view==="practice" && pTab===i && PR() && PR().endAt===run && !PR().d[i] && $("#g2-body");
+  g3Art().then(() => { if(!here()) return; G3[kind]($("#g2-body"), o => {
+    if(!here()) return; commit(i, o.ratio);
+    const bx = el("div", {className:"g3r"}); bx.innerHTML = `<h3>${o.msg}</h3><p>Trả lời đúng <b>${o.right}/${o.total}</b> câu.</p>` + (o.miss.length ? `<div class="g3-m"><b>Nhớ lại</b>${o.miss.map(q => `<p>${q[0]}<br><span>${q[1][0]}</span></p>`).join("")}</div>` : "");
+    const h = $("#p-body h2"); if(h) h.after(bx);
+  }); }, () => { if(here()) $("#g2-body").innerHTML = `<p class="muted">Chưa tải được hình của trò chơi. Em kiểm tra mạng rồi bấm lại vào câu này.</p>`; });
+}; }
 
 /* ================= Chiếu màn hình giảng viên cho cả lớp (WebRTC) =================
    Hình đi thẳng từ máy thầy sang máy học viên. Tín hiệu bắt tay đi qua kênh Broadcast của Supabase Realtime
@@ -2815,15 +2846,15 @@ function ask(G, q, cb){
   const bs = [...G.pop.querySelectorAll(".g3-a button")], end = i => { if(over || G.dead) return; over = true; clearInterval(tk); const ok = i>=0 && ops[i].ok; G.n++; if(ok) G.right++; else G.miss.push(q); $q(G.pop,".g3-t i").style.animationPlayState = "paused";
     bs.forEach((b,j) => { b.disabled = true; b.classList.add(ops[j].ok ? "ok" : j===i ? "no" : "dim"); }); ok ? SND.good() : SND.bad();
     $q(G.pop,".g3-w").innerHTML = `<p><b class="${ok?"y":"n"}">${ok ? "Đúng rồi!" : i<0 ? "Hết giờ." : "Chưa đúng."}</b> ${q[2]}</p><button>Chơi tiếp</button>`; const b = $q(G.pop,".g3-w button"); b.onclick = () => { if(G.dead) return; hide(G); count(G,1); cb(ok); }; setTimeout(() => { if(b.isConnected) b.focus({preventScroll:false}); }, 250); };
-  bs.forEach((b,i) => b.onclick = () => end(i)); const tk = setInterval(() => { if(G.dead) return clearInterval(tk); if(document.hidden) return; if(--left<=0) end(-1); }, 1000); G.offs.push(() => clearInterval(tk));
+  bs.forEach((b,i) => b.onclick = () => end(i)); const tk = setInterval(() => { if(G.dead) return clearInterval(tk); if(document.hidden || G3.halt()) return; if(--left<=0) end(-1); }, 1000); G.offs.push(() => clearInterval(tk));
   G.key = e => { const i = "1234".indexOf(e.key), j = "abcd".indexOf(e.key.toLowerCase()), k = i>=0 ? i : j; if(k>=0 && e.key && !over){ e.preventDefault(); end(k); } };
 }
 /* kết thúc: điểm chơi, số câu đúng và những câu cần nhớ lại */
 function finish(G, big, line, ratio){
-  G.hold = true; SND.motor(null); G.over = true; if(G.done){ const d = G.done; stop(); d({msg:big, ratio, right:G.right, total:G.n}); return; }
+  G.hold = true; SND.motor(null); G.over = true; if(G.done){ const d = G.done, tot = Math.max(G.n, G.min||5); setTimeout(() => { if(G.dead) return; stop(); d({msg:big, ratio:.6*G.right/tot + .4*ratio, right:G.right, total:G.n, miss:G.miss}); }, 30); return; }
   [523,659,784,1047].forEach((f,i) => SND.tone(f,.22,{at:i*.11}));
   show(G, `<h3>${big}</h3><p>${line}</p>${G.n ? `<p>Trả lời đúng <b>${G.right}/${G.n}</b> câu.</p>` : ""}${G.miss.length ? `<div class="g3-m"><b>Nhớ lại</b>${G.miss.map(q => `<p>${q[0]}<br><span>${q[1][0]}</span></p>`).join("")}</div>` : ""}<p><button data-go1>Chơi lại</button></p>`, "end"); $q(G.pop,"[data-go1]").onclick = () => G.again(); }
-function intro(G, h, cb){ show(G, `${h}<p><button data-go1>Bắt đầu</button></p>`, "ask"); const b = $q(G.pop,"[data-go1]"); b.onclick = () => { SND.on(); hide(G); count(G,3,cb); }; b.focus({preventScroll:true}); }
+function intro(G, h, cb){ show(G, `${h}${G.done ? `<p class="g3-pt"><b>Có tính điểm:</b> trả lời câu hỏi 6 phần, chơi 4 phần. Chơi hết là chốt.</p>` : ""}<p><button data-go1>Bắt đầu</button></p>`, "ask"); const b = $q(G.pop,"[data-go1]"); b.onclick = () => { SND.on(); hide(G); count(G,3,cb); }; b.focus({preventScroll:true}); }
 /* vẽ nét theo màn hình; f(dt) mỗi khung, d() vẽ lại */
 function run(G, step, paint){ const cv = $q(G.root,"canvas"), c = cv.getContext("2d"); let W=0,H=0,K=1;
   const size = () => { const r = G.stage.getBoundingClientRect(); K = Math.min(2, devicePixelRatio||1); W = r.width; H = r.height; cv.width = Math.round(W*K); cv.height = Math.round(H*K); }; size(); const ro = new ResizeObserver(size); ro.observe(G.stage); G.offs.push(() => ro.disconnect());
@@ -2857,7 +2888,7 @@ function race(host, done){
       if(me.bump<=0 && gap>-SEG*.4 && r.z-z0>=-SEG*.4 && me.z>r.z-SEG*1.5 && gap<SEG*1.6 && Math.abs(r.x-me.x)<.36 && me.v>r.v){ me.v = r.v*.72; me.bump = .5; shake = 7; me.x += me.x>r.x ? .12 : -.12; SND.bonk(); } });
     SND.motor(cl(u,0,1.3));
     if(next<Q && me.z>=gates[next]*SEG){ const q = qs[next++]; K.l = K.r = K.d = false; ask(G,q, ok => { if(ok){ me.turbo = 3.4; note("TURBO!","#ffd34d"); SND.tone(220,.7,{to:900,w:"sawtooth",v:.05}); } else { me.slow = 2.4; me.v *= .5; note("Chậm lại một chút","#fff"); } }); }
-    if(!over && me.z>=END*SEG){ over = true; const r = rank(); note(r===1?"VỀ NHẤT!":`VỀ THỨ ${r}`,"#ffd34d"); setTimeout(() => { if(!G.dead) finish(G, r===1 ? "Em về nhất!" : `Em về thứ ${r}`, `Thời gian chạy ${time.toFixed(1)} giây.`, r===1 ? 1 : cl((7-r)/6,0,1)); }, 1500); }
+    if(!over && me.z>=END*SEG){ over = true; const r = rank(); note(r===1?"VỀ NHẤT!":`VỀ THỨ ${r}`,"#ffd34d"); setTimeout(() => { if(!G.dead) finish(G, r===1 ? "Em về nhất!" : `Em về thứ ${r}`, `Thời gian chạy ${time.toFixed(1)} giây.`, cl((7-r)/6,0,1)); }, 1500); }
   }
   const hills = (c,W,y,h,off,col,f1,f2) => { c.fillStyle = col; c.beginPath(); c.moveTo(0,y+2); for(let x=0;x<=W+8;x+=8){ const p = x/W*6+off; c.lineTo(x, y-h*(.45+.3*Math.sin(p*f1)+.25*Math.sin(p*f2+1.7))); } c.lineTo(W,y+2); c.fill(); };
   const city = (c,W,y,h,off) => { const w = W/26; for(let i=-1;i<28;i++){ const n = Math.floor(off/w)+i, r = Math.abs(Math.sin(n*127.1)*43758.5)%1, r2 = Math.abs(Math.sin(n*311.7)*24634.6)%1, x = i*w-(((off%w)+w)%w), bh = h*(.25+.75*r*(.4+.6*Math.abs(Math.sin(n*.21)))); c.fillStyle = r2>.5?"#9db7d6":"#8fabcd"; c.fillRect(x,y-bh,w*.86,bh+1); c.fillStyle = "#c9dcf0"; for(let a=0;a<3;a++) for(let b=0;b<bh/9-1;b++) if((a*7+b*13+Math.abs(n)*5)%4) c.fillRect(x+w*.14+a*w*.22, y-bh+5+b*9, w*.11, 4); } };
@@ -2900,7 +2931,7 @@ function race(host, done){
 function mole(host, done){
   const G = frame(host, {kind:"mole", title:"Đập chuột cắn dây mạng", done, again:() => mole(host,done), hud:`<span>Điểm <b class="s">0</b></span><span>Còn <b class="c">60</b> giây</span>`,
     stage:`<div class="mo"><svg class="cb" viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true">${[["#2472cf",150,40],["#d4424c",330,-44],["#e0a816",505,34],["#2b8a57",70,-30],["#71839b",420,30]].map(([c,y,a]) => `<path d="M-10 ${y}C150 ${y+a} 220 ${y-a} 450 ${y}S750 ${y+a} 910 ${y-a/2}" fill="none" stroke="#5a3b1c" stroke-opacity=".25" stroke-width="13" transform="translate(0 5)"/><path d="M-10 ${y}C150 ${y+a} 220 ${y-a} 450 ${y}S750 ${y+a} 910 ${y-a/2}" fill="none" stroke="${c}" stroke-width="9"/><path d="M-10 ${y-2}C150 ${y+a-2} 220 ${y-a-2} 450 ${y-2}S750 ${y+a-2} 910 ${y-a/2-2}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>`).join("")}</svg>${Array.from({length:9},(_,i) => `<button class="ho" data-i="${i}" aria-label="Lỗ ${i+1}" tabindex="-1"><i class="hb"></i><span class="mk"><img alt="" draggable="false"></span><i class="hf"></i></button>`).join("")}<img class="hm" alt="" src="${G3A.hammer}"></div>`});
-  const T = 60, H = [...G.root.querySelectorAll(".ho")].map(el => ({el, im:$q(el,"img"), up:0, st:0, q:false})), hm = $q(G.root,".hm"), bd = $q(G.root,".mo"); let left = T, pts = 0, wait = .4, qw = 7, combo = 0, ended = false;
+  G.min = 3; const T = 60, H = [...G.root.querySelectorAll(".ho")].map(el => ({el, im:$q(el,"img"), up:0, st:0, q:false})), hm = $q(G.root,".hm"), bd = $q(G.root,".mo"); let left = T, pts = 0, wait = .4, qw = 7, combo = 0, ended = false;
   const hud = () => { $q(G.root,".s").textContent = pts; $q(G.root,".c").textContent = Math.max(0,Math.ceil(left)); };
   const down = h => { h.up = 0; h.el.classList.remove("up"); h.st = .28; };
   const pop = (h,q) => { h.q = q; h.im.src = q ? G3A.msq : G3A.ms; h.el.classList.remove("hit"); h.el.classList.add("up"); h.up = q ? 2.7 : mix(1.65,.85,1-left/T); };
@@ -2910,14 +2941,14 @@ function mole(host, done){
     if(q){ setTimeout(() => { if(!G.dead && !G.over) ask(G, draw1(), ok => { if(ok){ pts += 5; float(h,"+5","big"); } else float(h,"Lần sau nha"); hud(); }); }, 240); G.hold = true; } else { combo++; const p = combo>0 && combo%5===0 ? 3 : 1; pts += p; float(h, p>1 ? "5 con liền! +3" : "+1", p>1?"big":""); hud(); } };
   H.forEach(h => h.el.addEventListener("pointerdown", e => { e.preventDefault(); if(!G.hold && !G.over) hit(h); })); G.on(window,"keydown", e => { if(G.hold){ if(G.key && !G.pop.hidden) G.key(e); return; } const i = "123456789".indexOf(e.key); if(i>=0 && e.key) hit(H[i]); });
   const f = t => { if(G.dead) return; if(!G.root.isConnected){ stop(); return; } const dt = G.last ? Math.min(.05,(t-G.last)/1000) : .016; G.last = t; if(!G.hold && !G.over){ left -= dt; wait -= dt; qw -= dt; H.forEach(h => { if(h.st>0) h.st -= dt; if(h.up>0 && (h.up -= dt)<=0) down(h); });
-      if(wait<=0){ const fr = H.filter(h => h.up<=0 && h.st<=0); if(fr.length){ const q = qw<=0 && left>4; if(q) qw = 10.5; pop(fr[Math.floor(Math.random()*fr.length)], q); } wait = mix(.86,.42,1-left/T); } hud(); if(left<=0 && !ended){ ended = true; H.forEach(down); finish(G, `Em được ${pts} điểm`, `Trong ${T} giây.`, cl(pts/45,0,1)); } } if(!G.dead) G.raf = requestAnimationFrame(f); };
+      if(wait<=0){ const fr = H.filter(h => h.up<=0 && h.st<=0); if(fr.length){ const q = qw<=0 && left>4; if(q) qw = 10.5; pop(fr[Math.floor(Math.random()*fr.length)], q); } wait = mix(.86,.42,1-left/T); } hud(); if(left<=0 && !ended){ ended = true; H.forEach(down); finish(G, `Em được ${pts} điểm`, `Trong ${T} giây.`, cl(pts/40,0,1)); } } if(!G.dead) G.raf = requestAnimationFrame(f); };
   G.t = {H,hit}; intro(G, `<h3>Đập chuột cắn dây mạng</h3><p>Chuột chui lên cắn dây. Em <b>bấm vào chuột</b> để đập.</p><ul><li>Mỗi con được 1 điểm, đập 5 con liền được thêm điểm</li><li>Chuột đội <b>nón vàng</b> có dấu hỏi: đập vào sẽ ra câu hỏi, đúng được 5 điểm</li><li>Có 60 giây, lúc đọc câu hỏi thì đồng hồ dừng</li></ul>`); load().then(() => G.raf = requestAnimationFrame(f));
 }
 
 /* ================= 3. RẮN SĂN MỒI ================= */
 function snake(host, done){
   const G = frame(host, {kind:"snake", title:"Rắn săn mồi", done, again:() => snake(host,done), hud:`<span>Điểm <b class="s">0</b>/40</span><span class="hp" aria-label="Số mạng"></span>`, pad:`<div class="g3-pad four">${pad("u","Lên")}${pad("l","Trái")}${pad("d","Xuống")}${pad("r","Phải")}</div>`});
-  const r0 = G.stage.getBoundingClientRect(), tall = r0.height>r0.width, C = tall ? 12 : 20, Rn = tall ? 15 : 11, GOAL = 40; let sn, dir, qd, acc = 0, pts = 0, hp = 3, grow = 0, food = [], n = 0, slow = 0, hurt = 0, glow = 0, die = 0; const D = {l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
+  G.min = 3; const r0 = G.stage.getBoundingClientRect(), tall = r0.height>r0.width, C = tall ? 12 : 20, Rn = tall ? 15 : 11, GOAL = 40; let sn, dir, qd, acc = 0, pts = 0, hp = 3, grow = 0, food = [], n = 0, slow = 0, hurt = 0, glow = 0, die = 0; const D = {l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]};
   const hud = () => { $q(G.root,".s").textContent = pts; $q(G.root,".hp").innerHTML = Array.from({length:Math.max(3,hp)},(_,i) => `<svg viewBox="0 0 24 22" width="20" height="18"><path d="M12 21C5 15 1 11 1 6.500 1 3 3.500 1 6.500 1 9 1 11 2.500 12 4.500 13 2.500 15 1 17.500 1 20.500 1 23 3 23 6.500 23 11 19 15 12 21z" fill="${i<hp?"#dc3545":"none"}" stroke="#dc3545" stroke-width="2"/></svg>`).join(""); };
   const reset = l => { const y = Math.floor(Rn/2), x = Math.floor(C/2)-1; sn = Array.from({length:Math.min(l,x+1)},(_,i) => [x-i,y]); grow = Math.max(0,l-sn.length); dir = D.r; qd = []; acc = 0; };
   const free = () => { for(let k=0;k<400;k++){ const p = [Math.floor(rnd(1,C-1)),Math.floor(rnd(1,Rn-1))]; if(!sn.some(s => s[0]===p[0]&&s[1]===p[1]) && !food.some(f => f.p[0]===p[0]&&f.p[1]===p[1]) && Math.abs(p[0]-sn[0][0])+Math.abs(p[1]-sn[0][1])>3) return p; } return [1,1]; };
@@ -2941,8 +2972,10 @@ function snake(host, done){
   }
   G.t = {turn, get sn(){ return sn; }, get food(){ return food; }, get dir(){ return dir; }, C, Rn, get pts(){ return pts; }, get hp(){ return hp; }}; intro(G, `<h3>Rắn săn mồi</h3><p>Lái rắn đi <b>ăn chuột</b>. Đừng đụng tường, đừng cắn đuôi mình.</p><ul><li>Máy tính: bốn phím mũi tên</li><li>Điện thoại: vuốt trên hình hoặc bấm nút</li><li>Chuột đội <b>nón vàng</b> là câu hỏi: đúng được 5 điểm và thêm một mạng nếu đang thiếu</li><li>Đủ 40 điểm là thắng</li></ul>`); load().then(() => { if(!G.dead) run(G,step,paint); });
 }
-return {POOL, race, mole, snake, stop, get cur(){ return cur; }};
+return {POOL, race, mole, snake, stop, halt:() => false, pause(){ if(cur) cur.pause(); }, get cur(){ return cur; }};
 })();
+
+G3.halt = () => view==="practice" && pBlind;   // rời màn hình lúc thực hành thì đồng hồ câu hỏi dừng
 
 /* ---------- ngân hàng câu hỏi Buổi 3 ---------- */
 const lanFig = (n, ips, extra) => NET([{id:"s",k:"switch",x:.5,y:.1,t:"Switch"}, ...ips.map((v,k)=>({id:"p"+k,k:"pc",x:.12+k*(.76/Math.max(1,ips.length-1)),y:.85,t:"PC"+(k+1),s:v+"\n255.255.255.0", hot: extra && extra.includes(k)}))], ips.map((_,k)=>["s","p"+k]), 220);
@@ -3012,7 +3045,7 @@ const BANK3 = [
  C_("Kỹ thuật viên ping tới PC3 và nhận Request timed out, trong khi PC3 đang bật, cùng dải mạng, đèn cổng sáng. Em nghi ngờ điều gì trước?",
    ["Tường lửa trên PC3 chặn ping","Địa chỉ MAC của PC3 bị trùng","Cáp quang bị đứt","Router bị sai mật khẩu"])
 ];
-LES[3] = {no:3, bai:"Bài 2: Thiết lập và cấu hình mạng LAN", slides:SL3, bank:BANK3, pick:{A:6, B:7, C:7}, theoryMin:45, practiceMin:60, quiz:{perQ:60, noBack:true}, games:true};
+LES[3] = {no:3, bai:"Bài 2: Thiết lập và cấu hình mạng LAN", slides:SL3, bank:BANK3, pick:{A:6, B:7, C:7}, theoryMin:45, practiceMin:90, quiz:{perQ:60, noBack:true}};
 
 /* ================= Buổi 4: Bài 2 (tiếp theo). Chia sẻ thư mục, tài khoản, phân quyền ================= */
 const folderSvg = (x,y,s,col="#f5b83d",name="") => `<g transform="translate(${x},${y}) scale(${s})"><path d="M0 12 h26 l8 -10 h42 q8 0 8 8 v62 q0 8 -8 8 h-68 q-8 0 -8 -8z" fill="${col}" stroke="#b07d10" stroke-width="3"/><path d="M0 24 h86 v50 q0 8 -8 8 h-70 q-8 0 -8 -8z" fill="#ffd36b" stroke="#b07d10" stroke-width="3"/></g>`;
@@ -3547,7 +3580,7 @@ let pTab = 0, pTick = null, TASKS = [], pBlind = false;
 const el = (tag, props={}) => Object.assign(document.createElement(tag), props);
 const P_FREE = 2, P_PEN = 0.5;      // 2 lần rời màn hình đầu chỉ nhắc, từ lần 3 mỗi lần trừ 0,5 điểm
 const PR = () => S().practice;
-const pMax = () => TASKS.reduce((a,t)=>a+t.max, 0);
+const pMax = () => r1(TASKS.reduce((a,t)=>a+t.max, 0));
 const rawSum = p => r1(p.s.reduce((a,b)=>a+b, 0));
 function newRun(best, sent){
   return {endAt: Date.now()+L.practiceMin*60000, s:TASKS.map(()=>0), d:TASKS.map(()=>false), n:TASKS.map(()=>0), vio:[], best: best||0, sent};
@@ -3557,8 +3590,11 @@ const pracBest = () => { const p = PR(); return p ? r1(Math.max(p.best||0, pracS
 function startPractice(){
   const st = S();
   if(!st.practice || !st.practice.d || st.practice.s.length !== TASKS.length){
-    const old = st.practice ? Math.max(st.practice.best||0, rawSum(st.practice)) : 0;   // lượt cũ (trước khi có "chốt câu") thành điểm cao nhất
-    st.practice = newRun(old, st.practice && st.practice.sent); save(); pTab = 0;
+    const was = st.practice, old = was ? (was.vio ? pracBest() : Math.max(was.best||0, rawSum(was))) : 0;   // lượt cũ thành điểm cao nhất
+    const run = newRun(old, was && was.sent), m = L.old;
+    if(m && was && was.d && was.s.length === m.max.length){ run.endAt = was.endAt > Date.now() ? was.endAt + 18e5 : was.endAt; run.vio = was.vio || []; if(was.lastVio) run.lastVio = was.lastVio; if(was.at) run.at = was.at;
+      m.at.forEach((to,k) => { if(to >= 0 && was.d[k]){ run.d[to] = true; run.n[to] = was.n[k]; run.s[to] = rTask(was.s[k]/m.max[k]*TASKS[to].max); } }); }
+    st.practice = run; save(); pTab = Math.max(0, run.d.indexOf(false));
   }
   pBlind = false; $("#v-practice").classList.remove("blind");
   clearInterval(pTick); pTick = setInterval(pClock, 500);
@@ -3649,7 +3685,7 @@ function commitBtn(i, grade){
 }
 function commit(i, ratio){
   const p = PR(); if(!p || p.d[i]) return;
-  p.d[i] = true; p.n[i]++; p.s[i] = r1(Math.max(0, Math.min(1, ratio)) * TASKS[i].max);
+  p.d[i] = true; p.n[i]++; p.s[i] = rTask(Math.max(0, Math.min(1, ratio)) * TASKS[i].max);
   p.at = new Date().toLocaleString("vi-VN"); save(); queueScore(3000); renderTab();
 }
 /* bộ nhớ tạm cho từng câu, riêng theo học viên và theo lượt làm */
@@ -3662,7 +3698,7 @@ function pViolate(why){
   if(!pWatch() || unloading) return;
   const p = PR();
   if(Date.now() - (p.lastVio||0) > 1500){ p.vio.push({why, t: new Date().toLocaleTimeString("vi-VN")}); p.lastVio = Date.now(); save(); }
-  pBlind = true; $("#v-practice").classList.add("blind");
+  pBlind = true; $("#v-practice").classList.add("blind"); G3.pause();
   const n = p.vio.length;
   $("#p-veil-text").textContent = `Đã ghi nhận lần ${n}: ${why}. ` + (n <= P_FREE ? `Lần này chỉ nhắc nhở. Từ lần thứ ${P_FREE+1}, mỗi lần trừ ${P_PEN} điểm.` : `Em bị trừ ${P_PEN} điểm. Tổng đã trừ ${r1((n-P_FREE)*P_PEN)} điểm.`);
   pClock();
@@ -3712,8 +3748,8 @@ function dnd(i, c){
   const st = mine("dnd"+i, () => ({place:{}, order: shuffle(c.items.map(x=>x.id)), sel:null}));
   const byId = Object.fromEntries(c.items.map(x=>[x.id,x])), zoneOf = Object.fromEntries(c.zones.map(z=>[z.id,z]));
   shell(i, `${c.intro?`<p>${c.intro}</p>`:""}<div class="dnd${c.flip?" fl":""}" id="dnd"><div class="board" id="dboard" style="aspect-ratio:${W}/${H}">${c.art?`<svg viewBox="0 0 ${W} ${H}" class="bg" aria-hidden="true">${c.art}</svg>`:""}`
-    + c.zones.map(z => `<div class="zone${z.cap==="n"?" bin":""}${z.row?" row":""}${z.wide?" wide":""}" data-z="${z.id}" style="left:${z.x/W*100}%;top:${z.y/H*100}%;width:${z.w/W*100}%;height:${z.h/H*100}%"><b class="zl">${z.label||""}</b><div class="zi"></div></div>`).join("")
-    + `</div><p class="muted" style="margin:8px 0 4px">${c.flip ? `Thẻ đang úp, đưa chuột hoặc chạm vào thẻ để xem. Kéo thẻ vào ô${c.flip==="kín" ? "" : " thì thẻ lật ra"}. Hoặc bấm thẻ rồi bấm ô. ` : "Kéo thẻ vào ô. Hoặc bấm thẻ rồi bấm ô. "}Kéo thẻ ra ngoài để lấy lại.</p><div class="tray" data-z="tray" id="dtray"></div></div>`);
+    + c.zones.map((z,n) => `<div class="zone${c.hz?" hz":""}${z.cap==="n"?" bin":""}${z.row?" row":""}${z.wide?" wide":""}" data-z="${z.id}" style="left:${z.x/W*100}%;top:${z.y/H*100}%;width:${z.w/W*100}%;height:${z.h/H*100}%"><b class="zl"${c.hz?` data-n="${n+1}"><span>${z.label}</span>`:`>${z.label||""}`}</b><div class="zi"></div></div>`).join("")
+    + `</div><p class="muted" style="margin:8px 0 4px">${c.flip ? `Thẻ đang úp, đưa chuột hoặc chạm vào thẻ để xem. Kéo thẻ vào ô${c.flip==="kín" ? "" : " thì thẻ lật ra"}. ${c.hz ? (HAS_MOUSE ? "Đưa chuột hoặc kéo thẻ tới ô nào thì ô đó hiện tên. Hoặc bấm thẻ rồi bấm ô. " : "Kéo thẻ tới ô nào thì ô đó hiện tên. Hoặc chạm thẻ, chạm ô để xem tên, chạm ô lần nữa để đặt. ") : "Hoặc bấm thẻ rồi bấm ô. "}` : "Kéo thẻ vào ô. Hoặc bấm thẻ rồi bấm ô. "}Kéo thẻ ra ngoài để lấy lại.</p><div class="tray" data-z="tray" id="dtray"></div></div>`);
   const root = $("#dnd"), tray = $("#dtray");
   const chip = it => { const d = el("div",{className:"dchip"+(c.flip?" flip"+(st.place[it.id] && c.flip!=="kín"?" up"+(st.just===it.id?" new":""):" down")+(c.flip==="kín"?" kin":""):"")+(st.sel===it.id?" sel":""), tabindex:0}); d.dataset.id = it.id; d.setAttribute("role","button"); d.innerHTML = (it.icon?ic(it.icon,40,30):"") + `<span>${it.label}</span>`; return d; };
   const paint = () => {
@@ -3730,8 +3766,11 @@ function dnd(i, c){
   };
   const zoneAt = (x,y) => { const e = document.elementFromPoint(x,y), t = e && e.closest(".zone,.tray"); return t && root.contains(t) ? t.dataset.z : null; };
   const hl = z => root.querySelectorAll(".zone,.tray").forEach(e => e.classList.toggle("hot", e.dataset.z===z));
-  let drag = null;
+  let drag = null, touch = false;
+  const zs = [...root.querySelectorAll(".zone.hz")], look = z => zs.forEach(x => x.classList.toggle("look", x===z));
+  zs.forEach(z => { z.onpointerenter = e => { if(e.pointerType==="mouse" && !drag) look(z); }; z.onpointerleave = e => { if(e.pointerType==="mouse") look(null); }; });
   root.onpointerdown = e => {
+    touch = e.pointerType!=="mouse";
     const ch = e.target.closest(".dchip"); if(!ch || e.button) return;
     drag = {id: ch.dataset.id, ch, x0:e.clientX, y0:e.clientY, moved:false, ghost:null};
     try{ ch.setPointerCapture(e.pointerId); }catch(_){}
@@ -3740,16 +3779,18 @@ function dnd(i, c){
     if(!drag) return;
     if(!drag.moved){
       if(Math.hypot(e.clientX-drag.x0, e.clientY-drag.y0) < 6) return;
-      drag.moved = true; drag.ghost = drag.ch.cloneNode(true); drag.ghost.classList.add("ghost"); document.body.appendChild(drag.ghost); drag.ch.classList.add("src");
+      drag.moved = true; drag.ghost = drag.ch.cloneNode(true); drag.ghost.classList.add("ghost"); document.body.appendChild(drag.ghost); drag.ch.classList.add("src"); look(null);
     }
     drag.ghost.style.left = e.clientX+"px"; drag.ghost.style.top = e.clientY+"px"; hl(zoneAt(e.clientX, e.clientY));
   };
   const end = e => {
     if(!drag) return; const d = drag; drag = null; hl(null);
     if(d.ghost) d.ghost.remove();
-    if(d.moved){ const z = zoneAt(e.clientX, e.clientY); put(d.id, z ? z : (st.place[d.id] ? "tray" : null)); st.sel = null; }
+    if(d.moved){ const z = zoneAt(e.clientX, e.clientY); put(d.id, z ? z : (st.place[d.id] ? "tray" : null)); st.sel = null; look(null); }
     else {
-      const inZone = d.ch.closest(".zone");
+      const inZone = d.ch.closest(".zone"), shut = c.hz && touch && inZone && !inZone.classList.contains("look");
+      if(shut) look(inZone);
+      if(shut && st.sel && st.sel!==d.id) return;   // chạm lần đầu chỉ xem tên ô, chưa đặt thẻ
       if(st.sel && st.sel!==d.id && inZone){ put(st.sel, inZone.dataset.z); st.sel = null; }   // chạm vào thẻ đã nằm trong ô: đặt thẻ đang chọn vào ô đó
       else st.sel = st.sel===d.id ? null : d.id;
     }
@@ -3757,9 +3798,11 @@ function dnd(i, c){
   };
   root.onpointerup = end; root.onpointercancel = () => { if(drag){ if(drag.ghost) drag.ghost.remove(); drag = null; hl(null); paint(); } };
   root.onclick = e => {
-    if(e.target.closest(".dchip") || !st.sel) return;
+    if(e.target.closest(".dchip") || !st.sel && !c.hz) return;
     const t = e.target.closest(".zone,.tray"); if(!t) return;
-    put(st.sel, t.dataset.z); st.sel = null; paint();
+    if(c.hz && touch && t.matches(".zone:not(.look)")){ look(t); return; }
+    if(!st.sel){ if(touch) look(null); return; }
+    put(st.sel, t.dataset.z); st.sel = null; if(touch) look(null); paint();
   };
   root.onkeydown = e => { const ch = e.target.closest(".dchip"); if(ch && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); st.sel = st.sel===ch.dataset.id ? null : ch.dataset.id; paint(); const k = root.querySelector(`.dchip[data-id="${ch.dataset.id}"]`); k && k.focus(); } };
   paint();
@@ -3922,10 +3965,24 @@ function geo(D,x,y){
   const edge = P0 => { const vx = cx-P0[2], vy = cy-P0[3], k = Math.min(68/Math.abs(vx||1e-6), 63/Math.abs(vy||1e-6), .5); return [P0[2]+vx*k, P0[3]+vy*k, Math.atan2(vy,vx)*180/Math.PI]; };
   return {from, d:`M${A[2]} ${A[3]} Q${cx} ${cy} ${Z[2]} ${Z[3]}`, ends:[edge(A), edge(Z)]};
 }
+const HAS_MOUSE = matchMedia("(hover:hover) and (pointer:fine)").matches;
+/* danh sách yêu cầu bị úp: đưa chuột hoặc chạm vào dòng nào thì chỉ dòng đó hiện */
+const lkHtml = list => `<ol class="lk">${list.map((s,k) => `<li tabindex="0" data-h="${HAS_MOUSE?"Đưa chuột vào đây":"Chạm vào đây"} để xem yêu cầu ${k+1}"><span><b>${k+1}.</b> ${s}</span></li>`).join("")}</ol>`;
+function lkInit(){
+  const lis = [...document.querySelectorAll("#p-body ol.lk li")], peek = on => lis.forEach(x => x.classList.toggle("look", x===on)); let touch = false;
+  lis.forEach(li => {
+    li.onpointerenter = e => { if(e.pointerType==="mouse") peek(li); };
+    li.onpointerleave = e => { if(e.pointerType==="mouse") peek(null); };
+    li.onpointerdown = e => { touch = e.pointerType!=="mouse"; };
+    li.onclick = () => { if(touch) peek(li.classList.contains("look") ? null : li); };
+    li.onfocus = () => { if(!touch && li.matches(":focus-visible")) peek(li); };
+    li.onblur = () => { if(!touch) peek(null); };
+  });
+}
 function linkBoard(i, c){
   const D = c.devs, W = c.W || 900, H = c.H || 520, cables = c.cables || ["thang","cheo","quang","wifi"];
   const t3 = mine("link"+i, () => ({links:{}, cable:cables[0], sel:null}));
-  shell(i, `<p>${c.intro}</p>${c.steps?`<ol>${c.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`:""}<div class="bar cab" id="cab"></div><svg id="board" viewBox="0 0 ${W} ${H}"></svg><p><button class="ghost" id="clr">Gỡ hết dây</button></p>`);
+  shell(i, `<p>${c.intro}</p>${!c.steps ? "" : c.hide ? lkHtml(c.steps) : `<ol>${c.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`}<div class="bar cab" id="cab"></div><svg id="board" viewBox="0 0 ${W} ${H}"></svg><p><button class="ghost" id="clr">Gỡ hết dây</button></p>`);
   cables.forEach(k => {
     const b = el("button"); b.innerHTML = `<svg width="34" height="8" style="vertical-align:middle"><line x1="0" y1="4" x2="34" y2="4" stroke="${CABLE[k][1]}" stroke-width="5" stroke-dasharray="${CABLE[k][2]}"/></svg> ${CABLE[k][0]}`;
     if(t3.cable===k) b.className = "on";
@@ -3934,6 +3991,10 @@ function linkBoard(i, c){
   });
   const NS = "http://www.w3.org/2000/svg", board = $("#board");
   const sv = (tag, at) => { const e = document.createElementNS(NS, tag); for(const k in at) e.setAttribute(k, at[k]); return e; };
+  /* xem một thứ mỗi lúc. Chuột: đưa vào là hiện, rời ra là úp. Chạm: lần đầu chỉ mở xem, chạm lần nữa mới chọn để nối */
+  let look = null, touch = false;
+  const see = id => { look = id; if(c.hide) board.querySelectorAll("g.dev").forEach(g => { const k = g.dataset.id, on = k===look || k===t3.sel; g.classList.toggle("look", on); g.setAttribute("aria-label", on ? D[k][0] : "Thiết bị đang úp"); }); };
+  lkInit();
   const paint = () => {
     board.innerHTML = `<pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#e4ebf4"/></pattern><rect width="${W}" height="${H}" fill="url(#grid)"/>`;
     for(const key in t3.links){
@@ -3953,19 +4014,28 @@ function linkBoard(i, c){
       board.appendChild(hit);
     }
     for(const id in D){
-      const [name,icon,x,y] = D[id], g = sv("g", {class:"dev"+(t3.sel===id?" sel":""), tabindex:0, role:"button", "aria-label":name, "data-id":id});
+      const [name,icon,x,y] = D[id], g = sv("g", {class:"dev"+(t3.sel===id?" sel":"")+(c.hide?" hid":""), tabindex:0, role:"button", "aria-label":name, "data-id":id});
       g.appendChild(sv("rect", {x:x-60, y:y-55, width:120, height:110, rx:14, fill:"#fff", stroke:"#b4c4da", "stroke-width":2}));
       const pic = sv("g"); pic.innerHTML = dev(icon, x, y-9, 108); g.appendChild(pic);
-      const t = sv("text", {x, y:y+46, "text-anchor":"middle", "font-size":15, "font-weight":600, fill:"#0f2a55"}); t.textContent = name; g.appendChild(t);
+      const t = sv("text", {x, y:y+46, "text-anchor":"middle", "font-size":15, "font-weight":600, fill:"#0f2a55", class:"nm"}); t.textContent = name; g.appendChild(t);
+      if(c.hide){
+        const m = sv("text", {x, y:y+13, "text-anchor":"middle", "font-size":36, "font-weight":800, fill:"#fff", class:"qm"}); m.textContent = "?"; g.appendChild(m);
+        g.onpointerenter = e => { if(e.pointerType==="mouse") see(id); };
+        g.onpointerleave = e => { if(e.pointerType==="mouse") see(null); };
+        g.onpointerdown = e => { touch = e.pointerType!=="mouse"; };
+        g.onfocus = () => { if(!touch && g.matches(":focus-visible")) see(id); };
+      }
       const pick = () => {
+        if(c.hide && touch && look!==id && t3.sel!==id){ see(id); return; }
         if(!t3.sel) t3.sel = id;
         else if(t3.sel===id) t3.sel = null;
-        else { t3.links[pair(t3.sel,id)] = t3.cable; t3.sel = null; }
+        else { t3.links[pair(t3.sel,id)] = t3.cable; t3.sel = null; if(touch) look = null; }
         paint(); const f = board.querySelector(`[data-id="${id}"]`); f && f.focus({preventScroll:true});
       };
-      g.onclick = pick; g.onkeydown = e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } };
+      g.onclick = pick; g.onkeydown = e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); touch = false; pick(); } };
       board.appendChild(g);
     }
+    see(look);
   };
   paint();
   $("#clr").onclick = () => { t3.links = {}; t3.sel = null; paint(); };
@@ -4287,7 +4357,7 @@ function taskChain(i){
   dnd(i, c);
 }
 function taskLab(i){
-  linkBoard(i, {intro:"Chọn loại cáp, bấm thiết bị thứ nhất rồi thiết bị thứ hai. Bấm vào dây để gỡ. Web không báo dây nào đúng, dây nào sai.",
+  linkBoard(i, {hide:true, intro:(HAS_MOUSE ? "Đưa chuột vào ô nào thì ô đó hiện ra. Chọn loại cáp, bấm thiết bị thứ nhất rồi thiết bị thứ hai." : "Chạm vào ô nào thì ô đó hiện ra. Chọn loại cáp, chạm thiết bị một lần để xem, chạm lần nữa để chọn, rồi làm vậy với thiết bị thứ hai.") + " Bấm vào dây để gỡ. Web không báo dây nào đúng, dây nào sai.",
     steps:["Switch nối vào Router.","PC1, PC2, PC3, PC4 và Máy chủ nối vào Switch.","Laptop A và Laptop B nối trực tiếp với nhau để chép file (không qua switch)."],
     devs:{router:["Router","router",440,75], sw:["Switch","switch",440,235], pc1:["PC1","pc",70,450], pc2:["PC2","pc",215,450], pc3:["PC3","pc",365,450], pc4:["PC4","pc",515,450], srv:["Máy chủ","server",710,235], la:["Laptop A","laptop",650,75], lb:["Laptop B","laptop",825,75]},
     need:[["router","sw","thang"],["sw","pc1","thang"],["sw","pc2","thang"],["sw","pc3","thang"],["sw","pc4","thang"],["sw","srv","thang"],["la","lb","cheo"]]});
@@ -4306,7 +4376,7 @@ function taskPlan(i){
     add(dot(192,168,n,1),"gw"); [11,12,13,14].forEach((h,k) => add(dot(192,168,n,h),"pc"+(k+1))); add(dot(192,168,n,50),"prn");
     [dot(192,168,n,21), dot(192,168,n+1,13), dot(192,168,n,255)].forEach(v => add(v,null));
     const zs = [["gw","Router (gateway)"],["pc1","PC1 giảng viên"],["pc2","PC2 học viên"],["pc3","PC3 học viên"],["pc4","PC4 học viên"],["prn","Máy in mạng"]];
-    return {flip:"kín", W:900, H:250, items, ans, zones: zs.map((q,k)=>({id:q[0],x:6+(k%3)*298,y:6+Math.floor(k/3)*122,w:290,h:112,label:q[1]})),
+    return {flip:"kín", hz:true, W:900, H:250, items, ans, zones: zs.map((q,k)=>({id:q[0],x:6+(k%3)*298,y:6+Math.floor(k/3)*122,w:290,h:112,label:q[1]})),
       intro:`<table><tr><th>Thiết bị</th><th>Địa chỉ trong bảng quy hoạch</th></tr><tr class="peek"><td>Router (gateway)</td><td class="hid"><span>192.168.${n}.1</span></td></tr><tr class="peek"><td>PC1, PC2, PC3, PC4</td><td class="hid"><span>192.168.${n}.11, .12, .13, .14</span></td></tr><tr class="peek"><td>Máy in mạng</td><td class="hid"><span>192.168.${n}.50</span></td></tr></table><p>Kéo địa chỉ IP vào đúng thiết bị theo bảng. Có 3 địa chỉ không nằm trong bảng.</p>`};
   });
   dnd(i, c);
@@ -4334,25 +4404,126 @@ function taskScan(i){
       fields:[{id:"off",label:"Địa chỉ của máy chưa bật hoặc chưa nối (báo Destination host unreachable)",ans:ips[2]},{id:"fw",label:"Địa chỉ của máy bật nhưng chặn ping (báo Request timed out)",ans:ips[3]}]}; });
   cmdTask(i, c);
 }
-function gameCable(i){
-  const c = cfg(i, () => {
-    const mkc = (a,na,b,nb,right) => ({pic: ic(a,90,68)+`<b>?</b>`+ic(b,90,68), q:`<b>${na}</b> nối với <b>${nb}</b>`, o: right==="t" ? ["Cáp thẳng","Cáp chéo"] : right==="c" ? ["Cáp chéo","Cáp thẳng"] : ["Cáp quang","Cáp thẳng"]});
-    const pool = [mkc("pc","PC","switch","Switch","t"), mkc("pc","PC","pc","PC","c"), mkc("laptop","Laptop","laptop","Laptop","c"), mkc("router","Router","switch","Switch","t"), mkc("switch","Switch","switch","Switch","c"), mkc("printer","Máy in","switch","Switch","t"),
-      mkc("server","Máy chủ","switch","Switch","t"), mkc("ap","Access Point","switch","Switch","t"), mkc("pc","PC","router","Router","c"), mkc("server","Tòa nhà A","server","Tòa nhà B cách 500 m","q"), mkc("router","Router","router","Router","c"), mkc("pc","PC","laptop","Laptop","c")];
-    return {items: many(pool,10), sec:10, intro:"Chọn đúng loại cáp. Khác loại thiết bị: cáp thẳng. Cùng loại: cáp chéo (PC nối router cũng chéo). Xa hơn 100 m: cáp quang."};
+/* ---------- Tự dựng mạng LAN: bàn trống, 1 switch, 2 máy tính. Không có tay chỉ, không báo sai.
+   4 phần bằng nhau: nối cáp, đặt địa chỉ, mở tường lửa PC2, ping được từ PC1 sang PC2 ---------- */
+function taskBuild(i){
+  const MASK = "255.255.255.0", ECHO = "Echo Request - ICMPv4-In", W = 730, H = 316, SWP = [365,84], PCP = [[128,196],[602,196]], COL = {t:["#2472cf","#174f94"], c:["#e08a1e","#a45f0c"]};
+  const fresh = () => ({sw:false, pcs:[null,null], links:["",""], tool:"", from:null, open:-1, tab:"ip", good:false});
+  const st = mine("build"+i, () => { const n = rint(11,99), a = rint(11,99); let b = a; while(b===a) b = rint(11,99);
+    return {want:[dot(192,168,n,a), dot(192,168,n,b)], rules:shuffle([ECHO,"File and Printer Sharing (SMB-In)","Network Discovery (NB-Name-In)","Remote Desktop (TCP-In)"]), ...fresh()}; });
+  const req = [`Đặt <b>1 switch</b> và <b>2 máy tính</b> lên bàn. Nối từng máy vào switch bằng đúng loại cáp.`,
+    `Đặt địa chỉ: PC1 là <b>${st.want[0]}</b>, PC2 là <b>${st.want[1]}</b>. Subnet mask <b>${MASK}</b>.`,
+    `Tường lửa của <b>PC2</b> đang chặn ping. Mở đúng <b>một</b> quy tắc cho gói ping đi vào PC2.`,
+    `Làm xong ba việc trên thì từ <b>PC1</b> ping tới PC2 cho tới khi nhận được Reply.`];
+  const cab = (k,x) => { const d = x ? "M12 13C30 13 34 28 52 28M12 28C30 28 34 13 52 13" : "M12 14H52M12 27H52", c = COL[k], j = X => `<rect x="${X}" y="7" width="13" height="27" rx="2.5" fill="#e9f0f8" stroke="#7f93ae" stroke-width="1.5"/>`; return `<svg viewBox="0 0 64 40" width="56" height="35" aria-hidden="true"><path d="${d}" fill="none" stroke="${c[1]}" stroke-width="6"/><path d="${d}" fill="none" stroke="${c[0]}" stroke-width="3.5"/>${j(3)}${j(48)}</svg>`; };
+  const TRAY = [["sw","Switch",ic("switch",60,38)],["pc","Máy tính",ic("pc",52,38)],["t","Cáp thẳng",cab("t")],["c","Cáp chéo",cab("c",1)]];
+  shell(i, `<p>Bài có 4 phần, mỗi phần 0,5 điểm. ${HAS_MOUSE?"Đưa chuột":"Chạm"} vào từng yêu cầu để xem.</p>${lkHtml(req)}
+    <svg id="bd" class="bd" viewBox="0 0 ${W} ${H}" role="group" aria-label="Bàn dựng mạng"></svg>
+    <div class="bd-tray" id="bdt">${TRAY.map(t => `<button type="button" data-t="${t[0]}">${t[2]}<span>${t[1]}</span></button>`).join("")}</div>
+    <p class="muted" style="margin:8px 0">Kéo hoặc bấm để đặt thiết bị lên bàn. Nối dây: bấm loại cáp, rồi bấm hai thiết bị. Bấm vào dây để gỡ. Bấm vào máy tính để mở máy đó.</p>
+    <div id="bdw"></div><p><button class="ghost" id="bdx" type="button">Dọn bàn, làm lại từ đầu</button></p>`);
+  lkInit();
+  const board = $("#bd"), win = $("#bdw"), alive = () => board.isConnected, name = k => "PC"+(k+1);
+  let busy = false;
+  const path = k => { const [x,y] = PCP[k], s = k ? -1 : 1, X = SWP[0]-s*56, Y = SWP[1]+24, a = x+s*50, b = y+14; return `M${a} ${b}C${(a+X)/2} ${b+18} ${X} ${Y+60} ${X} ${Y}`; };
+  const touchd = () => { st.good = false; };
+  function draw(){
+    const slot = (p,w,h,t) => `<g transform="translate(${p})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="12" fill="#eef3fa" stroke="#8fa9c9" stroke-width="2" stroke-dasharray="8 7"/><text y="6" text-anchor="middle" fill="#4a5b76">${t}</text></g>`;
+    board.innerHTML = `<rect width="${W}" height="${H}" fill="#f7fafe"/>`
+      + (st.sw ? "" : slot(SWP,226,90,"Switch")) + st.pcs.map((p,k) => p ? "" : slot(PCP[k],168,124,name(k))).join("")
+      + st.links.map((c,k) => { if(!c) return ""; const d = path(k), [x,y] = d.split(" ").slice(-2); return `<g class="cb" data-c="${k}" tabindex="0" role="button" aria-label="Gỡ dây của ${name(k)}"><path d="${d}" stroke="${COL[c][1]}" stroke-width="9"/><path id="bdp${k}" d="${d}" stroke="${COL[c][0]}" stroke-width="5.5"/><path d="${d}" stroke="transparent" stroke-width="30"/><circle cx="${x}" cy="${+y+12}" r="7.5" fill="${c==="t"?"#2fd272":"#5b6779"}" stroke="#fff" stroke-width="2.5"/></g>`; }).join("")
+      + (st.sw ? `<g class="dv${st.from==="sw"?" from":""}" data-d="sw" tabindex="0" role="button" aria-label="Switch"><rect x="${SWP[0]-116}" y="${SWP[1]-48}" width="232" height="82" rx="12"/>${dev("switch",SWP[0],SWP[1],226)}<text x="${SWP[0]}" y="26" text-anchor="middle">Switch</text></g>` : "")
+      + st.pcs.map((p,k) => p ? `<g class="dv${st.from===k?" from":""}${st.open===k?" cur":""}" data-d="${k}" tabindex="0" role="button" aria-label="${name(k)}"><rect x="${PCP[k][0]-88}" y="${PCP[k][1]-64}" width="176" height="168" rx="12"/>${dev("pc",PCP[k][0],PCP[k][1],158)}<text x="${PCP[k][0]}" y="${PCP[k][1]+84}" text-anchor="middle">${name(k)}</text></g>` : "").join("") + `<g id="bda" pointer-events="none"></g>`;
+    document.querySelectorAll("#bdt button").forEach(b => { const t = b.dataset.t; b.disabled = t==="sw" ? st.sw : t==="pc" ? st.pcs.every(Boolean) : false; b.classList.toggle("on", st.tool===t); });
+  }
+  const put = (t, x) => { if(t==="sw") st.sw = true; else { const free = [0,1].filter(k => !st.pcs[k]); if(!free.length) return; const k = x!=null && free.length>1 ? (x>W/2 ? 1 : 0) : free[0]; st.pcs[k] = {ip:"", mask:"", on:st.rules.map(r => k===0 && r===ECHO)}; } draw(); };
+  /* bấm vào một thiết bị trên bàn: đang cầm cáp thì nối, không thì mở máy đó */
+  function hit(id){
+    if(busy) return;
+    if(!st.tool){ if(id!=="sw"){ st.open = id; draw(); paintWin(); } return; }
+    if(st.from===null){ st.from = id; return draw(); }
+    const a = st.from; st.from = null;
+    if(a!==id && (a==="sw" || id==="sw")){ st.links[a==="sw" ? id : a] = st.tool; touchd(); }
+    draw();
+  }
+  const act = t => { const d = t.closest("[data-d]"), c = t.closest("[data-c]"); if(d) hit(d.dataset.d==="sw" ? "sw" : +d.dataset.d); else if(c && !busy){ st.links[+c.dataset.c] = ""; touchd(); draw(); } };
+  board.onclick = e => act(e.target);
+  board.onkeydown = e => { if(e.key==="Enter" || e.key===" "){ e.preventDefault(); act(e.target); } };
+  document.querySelectorAll("#bdt button").forEach(b => { const t = b.dataset.t, dragable = t==="sw" || t==="pc"; let s = null, g = null, skip = false;
+    const drop = () => { if(g) g.remove(); g = null; s = null; };
+    b.onpointerdown = e => { skip = false; if(!dragable || b.disabled || e.button) return; s = [e.clientX,e.clientY]; try{ b.setPointerCapture(e.pointerId); }catch(_){} };
+    b.onpointermove = e => { if(!s) return; if(!g){ if(Math.hypot(e.clientX-s[0],e.clientY-s[1])<6) return; g = el("div",{className:"bd-ghost"}); g.innerHTML = ic(t==="sw"?"switch":"pc",120,90); document.body.appendChild(g); } g.style.left = e.clientX+"px"; g.style.top = e.clientY+"px"; };
+    b.onpointerup = e => { if(g){ skip = true; const r = board.getBoundingClientRect(), x = e.clientX-r.left; if(x>=0 && x<=r.width && e.clientY>=r.top && e.clientY<=r.bottom) put(t, x/r.width*W); } drop(); };
+    b.onpointercancel = drop;
+    b.onclick = () => { if(skip){ skip = false; return; } if(busy) return; if(dragable) return put(t); st.tool = st.tool===t ? "" : t; st.from = null; draw(); }; });
+  $("#bdx").onclick = () => { if(busy) return; Object.assign(st, fresh()); draw(); paintWin(); };
+
+  /* ---------- cửa sổ của từng máy ---------- */
+  function paintWin(){
+    const k = st.open, p = st.pcs[k]; if(!p){ win.innerHTML = ""; return; }
+    const T = [["ip","Địa chỉ IP"],["fw","Tường lửa"],["cmd","Command Prompt"]];
+    win.innerHTML = `<div class="dlg bd-w"><div class="dlg-bar">Máy ${name(k)}<span class="sp"></span><i>✕</i></div><div class="bd-tabs">${T.map(t => `<button type="button" data-tab="${t[0]}" class="${st.tab===t[0]?"on":""}">${t[1]}</button>`).join("")}</div><div class="dlg-body"></div></div>`;
+    const b = win.querySelector(".dlg-body"); win.querySelector(".dlg-bar i").onclick = () => { if(busy) return; st.open = -1; draw(); paintWin(); };
+    win.querySelectorAll("[data-tab]").forEach(x => x.onclick = () => { if(busy) return; st.tab = x.dataset.tab; paintWin(); });
+    if(st.tab==="ip"){
+      [["ip","IP address"],["mask","Subnet mask"]].forEach(([f,t]) => { const r = el("label",{className:"frow"}), n = el("input",{value:p[f], autocomplete:"off", spellcheck:false, inputMode:"decimal"}); r.append(el("span",{textContent:t}), n); n.oninput = () => { p[f] = n.value.replace(/,/g,".").trim(); touchd(); }; b.appendChild(r); });
+    } else if(st.tab==="fw"){
+      b.innerHTML = `<p class="muted" style="margin:0 0 6px">Inbound Rules: các quy tắc cho gói tin đi vào ${name(k)}</p>` + st.rules.map((r,j) => `<div class="bd-r"><span>${r}</span><b class="${p.on[j]?"y":""}">Enabled: ${p.on[j]?"Yes":"No"}</b><button type="button" class="ghost" data-r="${j}">${p.on[j]?"Disable Rule":"Enable Rule"}</button></div>`).join("");
+      b.querySelectorAll("[data-r]").forEach(x => x.onclick = () => { p.on[+x.dataset.r] = !p.on[+x.dataset.r]; touchd(); paintWin(); });
+    } else {
+      b.innerHTML = `<pre class="bd-o"></pre><form class="bd-c"><span>C:\\&gt;</span><input autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Gõ lệnh"><button>Chạy</button></form>`;
+      const o = b.querySelector("pre"); o.textContent = p.out || "Gõ lệnh rồi bấm Enter. Ví dụ: ipconfig, ping <địa chỉ>\n\n"; o.scrollTop = 1e6;
+      b.querySelector("form").onsubmit = e => { e.preventDefault(); const n = b.querySelector("input"), v = n.value.trim().replace(/\s+/g," "); if(!v || busy) return; n.value = ""; run(k, v, t => { p.out = ((p.out||"")+t).slice(-4000); o.textContent = p.out; o.scrollTop = 1e6; }, () => { p.out = ""; o.textContent = ""; }); };
+    }
+  }
+  const okIp = v => /^\d{1,3}(\.\d{1,3}){3}$/.test(v) && v.split(".").every(x => +x<256), num = v => v.split(".").reduce((a,x) => a*256+(+x), 0), same = (a,b,m) => ((num(a)&num(m))>>>0) === ((num(b)&num(m))>>>0);
+  const ready = k => { const p = st.pcs[k]; return p && okIp(p.ip) && okIp(p.mask); }, wired = k => st.sw && st.links[k]==="t";
+  /* gói tin đi được tới đâu: kết quả giống máy Windows thật */
+  function reach(k, to){
+    const p = st.pcs[k], o = 1-k, q = st.pcs[o]; if(!ready(k)) return "fail"; if(p.ip===to) return "ok"; if(!wired(k) || !same(p.ip,to,p.mask)) return "fail";
+    if(!ready(o) || q.ip!==to || !wired(o)) return "none"; if(!q.on[st.rules.indexOf(ECHO)] || !same(q.ip,p.ip,q.mask)) return "mute"; return "ok";
+  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  function fly(k, back){ return new Promise(res => { const l = document.getElementById("bdp"+k), g = document.getElementById("bda"); if(!l || !g) return res(); const L = l.getTotalLength(), t0 = performance.now();
+    const f = t => { if(!g.isConnected) return res(); const u = Math.min(1,(t-t0)/420), a = l.getPointAtLength(L*(back?1-u:u)); g.innerHTML = `<g transform="translate(${a.x} ${a.y})"><rect x="-16" y="-11" width="32" height="22" rx="3" fill="#fff" stroke="#0f2a55" stroke-width="2"/><path d="M-15-9.5 0 2.5 15-9.5" fill="none" stroke="#0f2a55" stroke-width="2"/></g>`; if(u<1) requestAnimationFrame(f); else { g.innerHTML = ""; res(); } }; requestAnimationFrame(f); }); }
+  async function run(k, v, out, cls){
+    const low = v.toLowerCase(), p = st.pcs[k], m = low.match(/^ping (\S+)$/); if(low==="cls") return cls(); out(`C:\\>${v}\n`);
+    if(low==="ipconfig") return out(`   IPv4 Address . . : ${okIp(p.ip)?p.ip:""}\n   Subnet Mask  . . : ${okIp(p.mask)?p.mask:""}\n\n`);
+    if(low==="ping") return out("Usage: ping <địa chỉ IP>\n\n"); if(!m) return out(`'${v.split(" ")[0]}' is not recognized as an internal or external command.\n\n`);
+    if(!okIp(m[1])) return out(`Ping request could not find host ${m[1]}.\n\n`);
+    busy = true; const to = m[1], r = reach(k,to), o = 1-k, self = p.ip===to; out(`Pinging ${to} with 32 bytes of data:\n`);
+    if(r!=="fail" && !self){ await fly(k,false); if(r!=="none") await fly(o,true); if(r==="ok"){ await fly(o,false); await fly(k,true); } }
+    for(let j=0; j<4; j++){ await wait(r==="mute"?380:200); if(!alive()) return; out(r==="ok" ? `Reply from ${to}: bytes=32 time<1ms TTL=128\n` : r==="mute" ? "Request timed out.\n" : r==="none" ? `Reply from ${p.ip}: Destination host unreachable.\n` : "PING: transmit failed. General failure.\n"); }
+    out("\n"); busy = false; if(r==="ok" && k===0 && !self) st.good = true;
+  }
+  draw(); paintWin();
+  commitBtn(i, () => {
+    const e = st.rules.indexOf(ECHO), q = st.pcs[1]; let s = 0;
+    [0,1].forEach(k => { const p = st.pcs[k]; if(p && wired(k)) s += .125; if(p && p.ip===st.want[k] && p.mask===MASK) s += .125; });
+    if(q && q.on[e]) s += q.on.filter(Boolean).length===1 ? .25 : .125;
+    if(st.good) s += .25;
+    return s;
   });
-  rapid(i, c);
 }
+/* 13 câu, tổng 10 điểm: 8 câu dựng mạng 7,5 điểm, 5 trò chơi 2,5 điểm */
 LES[3].tasks = [
-  {name:"Lắp sơ đồ mạng văn phòng", level:"Dễ", min:8, max:1.5, run:taskChain},
-  {name:"Nối cáp phòng lab", level:"Vừa", min:8, max:1.5, run:taskLab},
-  {name:"Xếp trình tự dựng LAN", level:"Dễ", min:6, max:1, run:taskSteps},
-  {name:"Đặt IP theo bảng quy hoạch", level:"Vừa", min:8, max:1.5, run:taskPlan},
-  {name:"Cấu hình IPv4 và tên máy", level:"Vừa", min:10, max:1.5, run:taskCfg3},
-  {name:"Triệu chứng và nguyên nhân", level:"Dễ", min:6, max:1, run:taskSymptom},
+  {name:"Lắp sơ đồ mạng văn phòng", level:"Dễ", min:8, max:0.75, run:taskChain},
+  {name:"Nối cáp phòng lab", level:"Vừa", min:8, max:1, run:taskLab},
+  {name:"Trò chơi: Đua xe", level:"Dễ", min:4, max:0.5, run:gamePrac3("race")},
+  {name:"Xếp trình tự dựng LAN", level:"Dễ", min:6, max:0.5, run:taskSteps},
+  {name:"Đặt IP theo bảng quy hoạch", level:"Vừa", min:8, max:0.75, run:taskPlan},
+  {name:"Trò chơi: Đập chuột", level:"Dễ", min:3, max:0.5, run:gamePrac3("mole")},
+  {name:"Cấu hình IPv4 và tên máy", level:"Vừa", min:10, max:1, run:taskCfg3},
+  {name:"Triệu chứng và nguyên nhân", level:"Dễ", min:6, max:0.5, run:taskSymptom},
+  {name:"Trò chơi: Rắn săn mồi", level:"Dễ", min:4, max:0.5, run:gamePrac3("snake")},
   {name:"Dò máy trong LAN bằng ping", level:"Vừa", min:8, max:1, run:taskScan},
-  {name:"Trò chơi: chọn đúng loại cáp", level:"Dễ", min:6, max:1, run:gameCable}
+  {name:"Tự dựng mạng LAN", level:"Khó", min:12, max:2, run:taskBuild},
+  {name:"Trò chơi: Chiếc nón kỳ diệu", level:"Dễ", min:6, max:0.5, run:gamePrac("hat")},
+  {name:"Trò chơi: Leo tháp", level:"Dễ", min:8, max:0.5, run:gamePrac("tower")}
 ];
+/* bài làm dở theo danh sách 8 câu trước 29/12/2026: câu nào đã chốt thì chuyển sang câu cùng tên, giữ nguyên mức đúng.
+   at là số thứ tự câu trong danh sách mới, -1 là câu đã bỏ (chọn đúng loại cáp) */
+LES[3].old = {max:[1.5,1.5,1,1.5,1.5,1,1,1], at:[0,1,3,4,6,7,9,-1]};
 
 /* ================= Buổi 4: thực hành chia sẻ thư mục và phân quyền ================= */
 function stepsBoard4(i, steps, intro){
